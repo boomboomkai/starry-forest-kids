@@ -50,7 +50,7 @@ export const MascotCompanion: React.FC<MascotCompanionProps> = ({
   };
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex max-w-full items-center gap-2.5 sm:gap-3">
       <button
         type="button"
         onClick={handleClick}
@@ -71,9 +71,9 @@ export const MascotCompanion: React.FC<MascotCompanionProps> = ({
       </button>
 
       {message && (
-        <div className="animate-pop-in relative max-w-xs rounded-3xl border-3 border-[#FFD88A] bg-white/95 px-4 py-2.5 text-base font-bold text-[#4A3728] shadow-md sm:text-lg">
+        <div className="animate-pop-in relative min-w-0 max-w-xs flex-1 rounded-3xl border-3 border-[#FFD88A] bg-white/95 px-3.5 py-2 text-sm font-bold leading-snug text-[#4A3728] shadow-md sm:px-4 sm:py-2.5 sm:text-lg">
           <span className="block text-xs font-semibold text-[#E68A2E]">{name}說：</span>
-          <span>{message}</span>
+          <span className="break-words">{message}</span>
         </div>
       )}
     </div>

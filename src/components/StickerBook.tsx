@@ -80,28 +80,28 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
 
   return (
     <div className="min-h-screen w-full bg-gradient-to-b from-[#FFF0D9] to-[#FFF9EC]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-12 pt-4 sm:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pb-12 sm:pt-4">
         {/* ───── 頂部 ───── */}
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
+        <header className="flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <button
               type="button"
               onClick={handleBack}
               aria-label="回到地圖"
-              className="btn-candy flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E]"
+              className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
             >
-              <ArrowLeft className="h-9 w-9" strokeWidth={3} />
+              <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
             </button>
-            <h1 className="text-3xl font-extrabold text-[#E0731B] sm:text-5xl">📒 我的貼紙簿</h1>
+            <h1 className="truncate text-2xl font-extrabold text-[#E0731B] sm:text-5xl">📒 我的貼紙簿</h1>
           </div>
-          <div className="flex h-16 items-center gap-2 rounded-full border-4 border-[#FFE08A] bg-white px-5 text-2xl font-extrabold text-[#E8A317] shadow-md">
+          <div className="flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-[#FFE08A] bg-white px-3.5 text-lg font-extrabold text-[#E8A317] shadow-md sm:h-16 sm:gap-2 sm:px-5 sm:text-2xl">
             <span className="animate-twinkle inline-block">✨</span>
             {ownedCount}/{STICKERS_DATA.length}
           </div>
         </header>
 
         {/* ───── 分類篩選 ───── */}
-        <nav className="flex gap-3 overflow-x-auto pb-3 pt-1" aria-label="貼紙分類">
+        <nav className="flex gap-2.5 overflow-x-auto pb-3 pt-1 sm:gap-3" aria-label="貼紙分類">
           {FILTERS.map((f) => {
             const active = filter === f.id;
             return (
@@ -110,12 +110,12 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
                 type="button"
                 onClick={() => handleFilter(f)}
                 aria-pressed={active}
-                className={`btn-candy flex h-16 shrink-0 items-center gap-2 rounded-full border-4 border-white px-5 text-xl font-extrabold ${
+                className={`btn-candy flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white px-4 text-base font-extrabold sm:h-16 sm:gap-2 sm:px-5 sm:text-xl ${
                   active ? 'text-white' : 'bg-white/90 text-[#8A6A4F]'
                 }`}
                 style={active ? { backgroundColor: f.color } : undefined}
               >
-                <span className="text-2xl">{f.emoji}</span>
+                <span className="text-xl sm:text-2xl">{f.emoji}</span>
                 {f.label}
               </button>
             );

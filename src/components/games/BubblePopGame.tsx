@@ -199,7 +199,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
         soundEngine.playClick();
         onBack();
       }}
-      className="btn-candy min-h-16 rounded-full bg-white px-6 text-xl font-black text-[#6E5644]"
+      className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
       aria-label="回上一頁"
     >
       ⬅️ 回去
@@ -217,21 +217,21 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 pb-10 pt-4">
-      <header className="flex items-center justify-between gap-3">
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-3.5 px-3 pb-24 pt-3 sm:gap-4 sm:px-4 sm:pb-10 sm:pt-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="text-2xl font-black text-[#4A3728] sm:text-3xl">🫧 {ISLAND_TITLE[island]}找一找</h1>
+        <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">🫧 {ISLAND_TITLE[island]}找一找</h1>
         {/* 進度星星 */}
-        <div className="flex gap-1 rounded-full bg-white/90 px-3 py-2 shadow" aria-label={`第 ${qIndex + 1} 題，共 ${ROUND_SIZE} 題`}>
+        <div className="flex shrink-0 gap-0.5 rounded-full bg-white/90 px-2.5 py-1.5 shadow sm:gap-1 sm:px-3 sm:py-2" aria-label={`第 ${qIndex + 1} 題，共 ${ROUND_SIZE} 題`}>
           {Array.from({ length: questions.length }).map((_, i) => (
-            <span key={i} className={`text-2xl transition-all ${i < score ? '' : 'opacity-25 grayscale'}`}>
+            <span key={i} className={`text-lg transition-all sm:text-2xl ${i < score ? '' : 'opacity-25 grayscale'}`}>
               ⭐
             </span>
           ))}
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <MascotCompanion character="bear" mood={mood} message={message} size="md" onTap={() => speakTarget(true)} />
         <button
           type="button"
@@ -239,15 +239,15 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
             soundEngine.playClick();
             speakTarget(true);
           }}
-          className="btn-candy flex min-h-20 items-center gap-3 rounded-full bg-[#FFD166] px-8 text-2xl font-black text-[#5D4037]"
+          className="btn-candy flex min-h-14 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFD166] px-5 text-lg font-black text-[#5D4037] sm:min-h-20 sm:gap-3 sm:px-8 sm:text-2xl"
           aria-label="再聽一次"
         >
-          <span className="text-4xl">🔊</span> 再聽一次
+          <span className="text-2xl sm:text-4xl">🔊</span> 再聽一次
         </button>
       </div>
 
       {/* 泡泡區 */}
-      <main className="storybook-card relative flex min-h-[26rem] flex-wrap content-center items-center justify-center gap-x-6 gap-y-8 overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-[#E3F6FF]/80 to-[#FFF6FB]/80 p-6">
+      <main className="storybook-card relative flex min-h-[22rem] flex-wrap content-center items-center justify-center gap-x-4 gap-y-5 overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#E3F6FF]/80 to-[#FFF6FB]/80 p-4 sm:min-h-[26rem] sm:gap-x-6 sm:gap-y-8 sm:rounded-[2.5rem] sm:p-6">
         {question.bubbles.map((bubble) => {
           const popped = poppedId === bubble.item.id;
           const shaking = shakingId === bubble.item.id;
@@ -255,13 +255,13 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
             <div
               key={`${qIndex}-${bubble.item.id}`}
               className="animate-bubble-float relative"
-              style={{ animationDelay: `${bubble.delay}s`, marginTop: `${bubble.offset}px` }}
+              style={{ animationDelay: `${bubble.delay}s`, marginTop: `${Math.round(bubble.offset * 0.5)}px` }}
             >
               <button
                 type="button"
                 onClick={() => handleTap(bubble)}
                 aria-label={`泡泡 ${bubble.item.symbol}`}
-                className={`relative flex h-32 w-32 items-center justify-center rounded-full border-4 border-white/80 transition-all duration-300 sm:h-36 sm:w-36 ${
+                className={`relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-white/80 transition-all duration-300 sm:h-36 sm:w-36 ${
                   popped ? 'scale-150 opacity-0' : 'hover:scale-105 active:scale-95'
                 } ${shaking ? 'animate-mascot-wiggle' : ''}`}
                 style={{
@@ -269,11 +269,11 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
                   boxShadow: `0 10px 24px ${bubble.color}66, inset -8px -10px 18px rgba(0,0,0,0.08)`,
                 }}
               >
-                <span className="text-6xl font-black text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.18)]">
+                <span className="text-4xl font-black text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.18)] sm:text-6xl">
                   {bubble.item.symbol}
                 </span>
                 {island === 'alphabet' && bubble.item.secondarySymbol && (
-                  <span className="absolute bottom-4 right-6 text-2xl font-black text-white/90">
+                  <span className="absolute bottom-2.5 right-3.5 text-lg font-black text-white/90 sm:bottom-4 sm:right-6 sm:text-2xl">
                     {bubble.item.secondarySymbol}
                   </span>
                 )}

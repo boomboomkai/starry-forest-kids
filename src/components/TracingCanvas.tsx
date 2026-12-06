@@ -336,10 +336,10 @@ function TracingBoard({
         {strokes.length > 0 && (step === strokes.length ? '全部畫好了！' : hint || `第 ${step + 1} 筆，共 ${strokes.length} 筆`)}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" className={`${buttonClass} bg-amber-200 text-amber-950`} onClick={startDemo} disabled={!strokes.length}>
+        <button type="button" className={`${buttonClass} whitespace-nowrap bg-amber-200 text-amber-950`} onClick={startDemo} disabled={!strokes.length}>
           {hasDemo ? '👀 再示範一次' : '👀 看小鉛筆示範'}
         </button>
-        <button type="button" className={`${buttonClass} bg-rose-100 text-rose-950`} onClick={reset}>
+        <button type="button" className={`${buttonClass} whitespace-nowrap bg-rose-100 text-rose-950`} onClick={reset}>
           🧹 擦掉重寫
         </button>
       </div>

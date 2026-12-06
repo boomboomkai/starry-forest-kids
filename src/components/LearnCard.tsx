@@ -179,36 +179,38 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
       className="min-h-screen w-full"
       style={{ background: `linear-gradient(180deg, ${item.color}33 0%, #FFF9EC 55%)` }}
     >
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pb-12 pt-4 sm:px-8">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pb-12 sm:pt-4">
         {/* ───── 頂部：返回與小熊 ───── */}
-        <header className="flex items-center justify-between gap-3">
+        <header className="flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={handleBack}
             aria-label="回到島上"
-            className="btn-candy flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E]"
+            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
           >
-            <ArrowLeft className="h-9 w-9" strokeWidth={3} />
+            <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
-          <MascotCompanion
-            character={isAlphabet ? 'owl' : 'bear'}
-            mood={mood}
-            size="sm"
-            message={item.storyHint}
-            onTap={handleStoryHint}
-          />
+          <div className="min-w-0 flex-1">
+            <MascotCompanion
+              character={isAlphabet ? 'owl' : 'bear'}
+              mood={mood}
+              size="sm"
+              message={item.storyHint}
+              onTap={handleStoryHint}
+            />
+          </div>
         </header>
 
         {/* ───── 新貼紙提示 ───── */}
         {newSticker && (
-          <div className="animate-pop-in flex items-center justify-center gap-3 rounded-3xl border-4 border-[#FFD88A] bg-white px-5 py-3 text-xl font-extrabold text-[#E68A2E] shadow-lg">
-            <span className="animate-twinkle text-4xl">{newSticker.emoji}</span>
+          <div className="animate-pop-in flex items-center justify-center gap-3 rounded-3xl border-4 border-[#FFD88A] bg-white px-4 py-3 text-lg font-extrabold text-[#E68A2E] shadow-lg sm:px-5 sm:text-xl">
+            <span className="animate-twinkle text-3xl sm:text-4xl">{newSticker.emoji}</span>
             <span>得到新貼紙「{newSticker.name}」！</span>
           </div>
         )}
 
         {/* ───── 大字發音卡 ───── */}
-        <section className="storybook-card flex flex-col items-center gap-4 rounded-[2.5rem] p-6 sm:p-8">
+        <section className="storybook-card flex flex-col items-center gap-4 rounded-[2rem] p-4 sm:rounded-[2.5rem] sm:p-8">
           <div className="flex w-full items-center justify-between gap-2">
             <button
               type="button"
@@ -218,29 +220,29 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
               }}
               disabled={!onPrev}
               aria-label="上一個"
-              className="btn-candy flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30"
+              className="btn-candy flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30 sm:h-16 sm:w-16"
             >
-              <ChevronLeft className="h-10 w-10" strokeWidth={3} />
+              <ChevronLeft className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={3} />
             </button>
 
             <button
               type="button"
               onClick={handleSymbolTap}
               aria-label={`點我唸 ${item.name}`}
-              className="btn-candy relative flex aspect-square w-full max-w-[18rem] flex-col items-center justify-center rounded-[2.5rem] border-[6px] border-white text-white"
+              className="btn-candy relative flex aspect-square w-full max-w-[13.5rem] flex-col items-center justify-center rounded-[2rem] border-[5px] border-white text-white sm:max-w-[18rem] sm:rounded-[2.5rem] sm:border-[6px]"
               style={{ backgroundColor: item.color }}
             >
               <span
                 key={`${displaySymbol}-${symbolTap}`}
-                className="animate-pop-in text-[9rem] font-extrabold leading-none drop-shadow-[0_6px_0_rgba(0,0,0,0.15)] sm:text-[11rem]"
+                className="animate-pop-in text-[5.5rem] font-extrabold leading-none drop-shadow-[0_6px_0_rgba(0,0,0,0.15)] sm:text-[10.5rem]"
               >
                 {displaySymbol}
               </span>
-              <span className="absolute bottom-3 right-4 flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-base font-bold" style={{ color: item.color }}>
-                <Volume2 className="h-5 w-5" strokeWidth={2.8} />
+              <span className="absolute bottom-2.5 right-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-sm font-bold sm:bottom-3 sm:right-4 sm:px-3 sm:py-1 sm:text-base" style={{ color: item.color }}>
+                <Volume2 className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.8} />
                 點我
               </span>
-              <span className="animate-float-slow absolute -left-3 -top-3 text-5xl">{item.emoji}</span>
+              <span className="animate-float-slow absolute -left-2 -top-2 text-4xl sm:-left-3 sm:-top-3 sm:text-5xl">{item.emoji}</span>
             </button>
 
             <button
@@ -251,9 +253,9 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
               }}
               disabled={!onNext}
               aria-label="下一個"
-              className="btn-candy flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30"
+              className="btn-candy flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30 sm:h-16 sm:w-16"
             >
-              <ChevronRight className="h-10 w-10" strokeWidth={3} />
+              <ChevronRight className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={3} />
             </button>
           </div>
 
@@ -266,12 +268,12 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
 
           {/* 英文：大小寫切換與自然發音 */}
           {isAlphabet && (
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => handleCase(false)}
                 aria-pressed={!showLower}
-                className={`btn-candy h-16 min-w-24 rounded-full border-4 border-white px-5 text-2xl font-extrabold ${
+                className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-16 sm:min-w-24 sm:px-5 sm:text-2xl ${
                   !showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
                 }`}
                 style={!showLower ? { backgroundColor: item.color } : undefined}
@@ -282,7 +284,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                 type="button"
                 onClick={() => handleCase(true)}
                 aria-pressed={showLower}
-                className={`btn-candy h-16 min-w-24 rounded-full border-4 border-white px-5 text-2xl font-extrabold ${
+                className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-16 sm:min-w-24 sm:px-5 sm:text-2xl ${
                   showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
                 }`}
                 style={showLower ? { backgroundColor: item.color } : undefined}
@@ -293,9 +295,9 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                 <button
                   type="button"
                   onClick={handlePhonics}
-                  className="btn-candy flex h-16 items-center gap-2 rounded-full border-4 border-white bg-[#B388FF] px-5 text-xl font-extrabold text-white"
+                  className="btn-candy flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#B388FF] px-4 text-base font-extrabold text-white sm:h-16 sm:gap-2 sm:px-5 sm:text-xl"
                 >
-                  <span className="text-2xl">👄</span>
+                  <span className="text-xl sm:text-2xl">👄</span>
                   自然發音
                 </button>
               )}
@@ -305,11 +307,11 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
 
         {/* ───── 數字：互動點一點數數板 ───── */}
         {isNumbers && countTotal > 0 && (
-          <section className="storybook-card flex flex-col gap-4 rounded-[2.5rem] p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-2xl font-extrabold text-[#4A3728]">
+          <section className="storybook-card flex flex-col gap-3 rounded-[2rem] p-4 sm:gap-4 sm:rounded-[2.5rem] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold text-[#4A3728] sm:text-2xl">
                 👆 點一點，數數看！
-                <span className="ml-2 text-xl" style={{ color: item.color }}>
+                <span className="ml-1.5 text-base sm:ml-2 sm:text-xl" style={{ color: item.color }}>
                   {countedSoFar}/{countTotal}
                 </span>
               </h2>
@@ -317,14 +319,14 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                 type="button"
                 onClick={handleCountReset}
                 aria-label="重新數"
-                className="btn-candy flex h-14 items-center gap-1 rounded-full border-4 border-white bg-[#FFD166] px-4 text-lg font-bold text-[#6B4A1E]"
+                className="btn-candy flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] px-3.5 text-sm font-bold text-[#6B4A1E] sm:h-14 sm:px-4 sm:text-lg"
               >
-                <RotateCcw className="h-6 w-6" strokeWidth={2.8} />
+                <RotateCcw className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={2.8} />
                 再數一次
               </button>
             </div>
 
-            <div className="grid grid-cols-5 gap-3">
+            <div className="grid grid-cols-5 gap-2 sm:gap-3">
               {Array.from({ length: countTotal }, (_, i) => {
                 const mark = countMarks[i] ?? 0;
                 return (
@@ -333,17 +335,17 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                     type="button"
                     onClick={() => handleCountTap(i)}
                     aria-label={mark > 0 ? `第 ${mark} 個` : '點我數數'}
-                    className={`btn-candy relative flex aspect-square items-center justify-center rounded-3xl border-4 ${
+                    className={`btn-candy relative flex aspect-square items-center justify-center rounded-2xl border-3 sm:rounded-3xl sm:border-4 ${
                       mark > 0 ? 'border-white' : 'border-dashed border-[#E9D5B8] bg-white'
                     }`}
                     style={mark > 0 ? { backgroundColor: `${item.color}55` } : undefined}
                   >
-                    <span key={bounceStamps[i] ?? 0} className="animate-pop-in text-5xl sm:text-6xl">
+                    <span key={bounceStamps[i] ?? 0} className="animate-pop-in text-3xl sm:text-6xl">
                       {item.emoji}
                     </span>
                     {mark > 0 && (
                       <span
-                        className="animate-pop-in absolute -right-2 -top-2 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white text-xl font-extrabold text-white shadow"
+                        className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs font-extrabold text-white shadow sm:-right-2 sm:-top-2 sm:h-10 sm:w-10 sm:border-4 sm:text-xl"
                         style={{ backgroundColor: item.color }}
                       >
                         {mark}

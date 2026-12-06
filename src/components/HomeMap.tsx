@@ -141,49 +141,53 @@ export const HomeMap: React.FC<HomeMapProps> = ({ onSelectIsland, onOpenStickers
   };
 
   return (
-    <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 pb-10 pt-4 sm:px-8">
-      {/* ───── 頂部工具列：音樂、家長設定、星星總數 ───── */}
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+    <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-5 px-3 pb-24 pt-3 sm:gap-6 sm:px-8 sm:pb-12 sm:pt-4">
+      {/* ───── 頂部工具列：音樂、家長設定、貼紙簿、星星總數 ───── */}
+      <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleToggleMusic}
             aria-label={settings.bgmEnabled ? '關閉音樂' : '打開音樂'}
-            className={`btn-candy flex h-16 w-16 items-center justify-center rounded-full border-4 border-white text-white ${
+            className={`btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white text-white sm:h-16 sm:w-16 ${
               settings.bgmEnabled ? 'bg-[#B388FF]' : 'bg-[#C9BFB5]'
             }`}
           >
-            {settings.bgmEnabled ? <Music className="h-8 w-8" strokeWidth={2.6} /> : <VolumeX className="h-8 w-8" strokeWidth={2.6} />}
+            {settings.bgmEnabled ? (
+              <Music className="h-6 w-6 sm:h-8 sm:w-8" strokeWidth={2.6} />
+            ) : (
+              <VolumeX className="h-6 w-6 sm:h-8 sm:w-8" strokeWidth={2.6} />
+            )}
           </button>
           <button
             type="button"
             onClick={handleSettings}
             aria-label="家長設定"
-            className="btn-candy flex h-16 items-center gap-2 rounded-full border-4 border-white bg-[#FFD166] px-4 text-lg font-bold text-[#6B4A1E]"
+            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-lg font-bold text-[#6B4A1E] sm:h-16 sm:w-auto sm:px-4"
           >
-            <Settings className="h-7 w-7" strokeWidth={2.6} />
+            <Settings className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.6} />
             <span className="hidden sm:inline">家長</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleStickers}
             aria-label="貼紙簿"
-            className="btn-candy flex h-16 items-center gap-2 rounded-full border-4 border-white bg-[#FF9F45] px-5 text-lg font-bold text-white"
+            className="btn-candy flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#FF9F45] px-3 text-sm font-bold text-white sm:h-16 sm:gap-2 sm:px-5 sm:text-lg"
           >
-            <BookHeart className="h-8 w-8" strokeWidth={2.6} />
+            <BookHeart className="h-5 w-5 shrink-0 sm:h-8 sm:w-8" strokeWidth={2.6} />
             <span>貼紙簿</span>
-            <span className="rounded-full bg-white/90 px-2 py-0.5 text-sm text-[#E0731B]">
+            <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-xs font-extrabold text-[#E0731B] sm:px-2 sm:text-sm">
               {unlockedStickers.length}/{STICKERS_DATA.length}
             </span>
           </button>
           <div
-            className="flex h-16 items-center gap-2 rounded-full border-4 border-[#FFE08A] bg-white px-5 text-2xl font-extrabold text-[#E8A317] shadow-md"
+            className="flex h-12 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-[#FFE08A] bg-white px-3 text-lg font-extrabold text-[#E8A317] shadow-md sm:h-16 sm:gap-2 sm:px-5 sm:text-2xl"
             aria-label={`星星總數 ${stars} 顆`}
           >
-            <span className="animate-twinkle inline-block text-3xl">⭐</span>
+            <span className="animate-twinkle inline-block text-xl sm:text-3xl">⭐</span>
             <span>{stars}</span>
           </div>
         </div>

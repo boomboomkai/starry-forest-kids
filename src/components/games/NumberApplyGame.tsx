@@ -315,14 +315,14 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
       key={idx}
       type="button"
       onClick={() => tapFruit(idx)}
-      className={`relative flex h-20 w-20 items-center justify-center rounded-3xl text-5xl transition-transform active:scale-90 ${
+      className={`relative flex h-14 w-14 items-center justify-center rounded-2xl text-3xl transition-transform active:scale-90 sm:h-20 sm:w-20 sm:rounded-3xl sm:text-5xl ${
         marks[idx] > 0 ? 'bg-[#FFF3C4]' : 'bg-white'
       } shadow-md`}
       aria-label={marks[idx] > 0 ? `第 ${marks[idx]} 個` : `數一數這個${challenge.emoji}`}
     >
       {challenge.emoji}
       {marks[idx] > 0 && (
-        <span className="animate-pop-in absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#4D96FF] text-base font-black text-white">
+        <span className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#4D96FF] text-xs font-black text-white sm:-right-2 sm:-top-2 sm:h-8 sm:w-8 sm:text-base">
           {marks[idx]}
         </span>
       )}
@@ -330,18 +330,18 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
   );
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-        <div className="flex max-w-[14rem] flex-wrap justify-center gap-2 rounded-[2rem] bg-[#FFEBEE]/80 p-3">
+    <div className="flex flex-col items-center gap-5 sm:gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-5">
+        <div className="flex max-w-[11rem] flex-wrap justify-center gap-1.5 rounded-[1.5rem] bg-[#FFEBEE]/80 p-2.5 sm:max-w-[14rem] sm:gap-2 sm:rounded-[2rem] sm:p-3">
           {Array.from({ length: left }).map((_, i) => fruit(i))}
         </div>
-        <span className="text-6xl font-black text-[#FF7043]">＋</span>
-        <div className="flex max-w-[14rem] flex-wrap justify-center gap-2 rounded-[2rem] bg-[#E3F2FD]/80 p-3">
+        <span className="text-4xl font-black text-[#FF7043] sm:text-6xl">＋</span>
+        <div className="flex max-w-[11rem] flex-wrap justify-center gap-1.5 rounded-[1.5rem] bg-[#E3F2FD]/80 p-2.5 sm:max-w-[14rem] sm:gap-2 sm:rounded-[2rem] sm:p-3">
           {Array.from({ length: right }).map((_, i) => fruit(left + i))}
         </div>
-        <span className="text-6xl font-black text-[#FF7043]">＝</span>
+        <span className="text-4xl font-black text-[#FF7043] sm:text-6xl">＝</span>
         <span
-          className={`flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-dashed text-6xl font-black ${
+          className={`flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-dashed text-4xl font-black sm:h-24 sm:w-24 sm:rounded-3xl sm:text-6xl ${
             solved ? 'animate-pop-in border-[#6BCB77] bg-[#E8F5E9] text-[#2E7D32]' : 'border-[#FFB74D] bg-white text-[#FFB74D]'
           }`}
         >
@@ -384,7 +384,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
   const car = (content: number | null, highlight = false) => (
     <div className="flex flex-col items-center">
       <div
-        className={`flex h-24 w-24 items-center justify-center rounded-2xl border-4 text-5xl font-black shadow-md sm:h-28 sm:w-28 ${
+        className={`flex h-18 w-18 items-center justify-center rounded-2xl border-4 text-3xl font-black shadow-md sm:h-28 sm:w-28 sm:text-5xl ${
           content === null
             ? 'border-dashed border-[#FFB74D] bg-white text-[#FFB74D]'
             : highlight
@@ -394,7 +394,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
       >
         {content === null ? '?' : content}
       </div>
-      <div className="-mt-2 flex gap-6 text-2xl" aria-hidden="true">
+      <div className="-mt-1.5 flex gap-4 text-base sm:-mt-2 sm:gap-6 sm:text-2xl" aria-hidden="true">
         <span>⚫</span>
         <span>⚫</span>
       </div>
@@ -402,12 +402,12 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
   );
 
   return (
-    <div className="flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center gap-6 sm:gap-8">
       <div
-        className={`flex items-end gap-2 overflow-x-auto px-2 pb-2 sm:gap-3 ${solved ? 'animate-float-slow' : ''}`}
+        className={`flex max-w-full items-end gap-1.5 overflow-x-auto px-2 pb-2 sm:gap-3 ${solved ? 'animate-float-slow' : ''}`}
         aria-label={`小火車：${left}、缺少的車廂、${right}`}
       >
-        <div className="text-[6rem] leading-none" aria-hidden="true">🚂</div>
+        <div className="text-6xl leading-none sm:text-[6rem]" aria-hidden="true">🚂</div>
         {car(left)}
         {car(solved ? challenge.targetNumber : null, solved)}
         {car(right)}
@@ -509,7 +509,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
         soundEngine.playClick();
         onBack();
       }}
-      className="btn-candy min-h-16 rounded-full bg-white px-6 text-xl font-black text-[#6E5644]"
+      className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
       aria-label="回上一頁"
     >
       ⬅️ 回去
@@ -530,20 +530,20 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
   const key = `${roundId}-${qIndex}-${challenge.id}`;
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 pb-10 pt-4">
-      <header className="flex items-center justify-between gap-3">
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-3.5 px-3 pb-24 pt-3 sm:gap-4 sm:px-4 sm:pb-10 sm:pt-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="text-2xl font-black text-[#4A3728] sm:text-3xl">🔢 數字大冒險</h1>
-        <div className="flex gap-1 rounded-full bg-white/90 px-3 py-2 shadow" aria-label={`第 ${qIndex + 1} 題，共 ${round.length} 題`}>
+        <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">🔢 數字大冒險</h1>
+        <div className="flex shrink-0 gap-0.5 rounded-full bg-white/90 px-2.5 py-1.5 shadow sm:gap-1 sm:px-3 sm:py-2" aria-label={`第 ${qIndex + 1} 題，共 ${round.length} 題`}>
           {round.map((_, i) => (
-            <span key={i} className={`text-2xl ${i < qIndex || (i === qIndex && solved) ? '' : 'opacity-25 grayscale'}`}>
+            <span key={i} className={`text-lg sm:text-2xl ${i < qIndex || (i === qIndex && solved) ? '' : 'opacity-25 grayscale'}`}>
               ⭐
             </span>
           ))}
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <MascotCompanion
           character={challenge.animal === 'owl' ? 'owl' : 'bear'}
           mood={mood}
@@ -557,7 +557,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
             soundEngine.playClick();
             speak(challenge.speechPrompt);
           }}
-          className="btn-candy flex min-h-20 items-center gap-3 rounded-full bg-[#FFD166] px-8 text-2xl font-black text-[#5D4037]"
+          className="btn-candy flex min-h-14 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFD166] px-5 text-lg font-black text-[#5D4037] sm:min-h-20 sm:gap-3 sm:px-8 sm:text-2xl"
           aria-label="再聽一次題目"
         >
           <span className="text-4xl">🔊</span> 再聽一次

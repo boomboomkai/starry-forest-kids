@@ -118,18 +118,18 @@ export const IslandHub: React.FC<IslandHubProps> = ({
 
   return (
     <div className="min-h-screen w-full" style={{ background: meta.bg }}>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-12 pt-4 sm:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pb-12 sm:pt-4">
         {/* ───── 頂部：返回鍵與島嶼標題 ───── */}
-        <header className="flex items-center gap-4">
+        <header className="flex items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={handleBack}
             aria-label="回到地圖"
-            className="btn-candy flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E]"
+            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
           >
-            <ArrowLeft className="h-9 w-9" strokeWidth={3} />
+            <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
-          <h1 className="flex items-center gap-2 text-4xl font-extrabold sm:text-5xl" style={{ color: meta.color }}>
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold sm:text-5xl" style={{ color: meta.color }}>
             <span className="animate-float-slow inline-block">{meta.emoji}</span>
             {meta.title}
           </h1>
@@ -144,7 +144,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
         />
 
         {/* ───── 群組頁籤 ───── */}
-        <nav className="flex gap-3 overflow-x-auto pb-3 pt-1" aria-label="學習群組">
+        <nav className="flex gap-2.5 overflow-x-auto pb-3 pt-1 sm:gap-3" aria-label="學習群組">
           {groups.map((g) => {
             const active = g.group === current?.group;
             const doneCount = g.items.filter((i) => learned.has(i.id)).length;
@@ -154,13 +154,13 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                 type="button"
                 onClick={() => handleTab(g.group, g.name)}
                 aria-pressed={active}
-                className={`btn-candy flex min-h-16 shrink-0 flex-col items-center justify-center rounded-3xl border-4 px-5 py-2 text-lg font-extrabold ${
+                className={`btn-candy flex min-h-14 shrink-0 flex-col items-center justify-center whitespace-nowrap rounded-3xl border-4 px-4 py-1.5 text-base font-extrabold sm:min-h-16 sm:px-5 sm:py-2 sm:text-lg ${
                   active ? 'border-white text-white' : 'border-white bg-white/85 text-[#8A6A4F]'
                 }`}
                 style={active ? { backgroundColor: meta.color } : undefined}
               >
                 <span>{g.name}</span>
-                <span className={`text-sm font-bold ${active ? 'text-white/90' : 'text-[#B9A089]'}`}>
+                <span className={`text-xs font-bold sm:text-sm ${active ? 'text-white/90' : 'text-[#B9A089]'}`}>
                   ⭐ {doneCount}/{g.items.length}
                 </span>
               </button>
@@ -170,7 +170,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
 
         {/* ───── 學習項目大卡片 ───── */}
         {current ? (
-          <section key={current.group} className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+          <section key={current.group} className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
             {current.items.map((item, idx) => {
               const isLearned = learned.has(item.id);
               const isTraced = traced.has(item.id);
@@ -184,27 +184,27 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                     type="button"
                     onClick={() => handleItem(item, 'learn')}
                     aria-label={`學習 ${item.name}`}
-                    className="btn-candy flex aspect-square w-full flex-col items-center justify-center rounded-[2rem] border-4 border-white text-white"
+                    className="btn-candy flex aspect-square w-full flex-col items-center justify-center rounded-[1.75rem] border-4 border-white text-white sm:rounded-[2rem]"
                     style={{ backgroundColor: item.color }}
                   >
-                    <span className="text-7xl font-extrabold leading-none drop-shadow-[0_4px_0_rgba(0,0,0,0.15)] sm:text-8xl">
+                    <span className="text-5xl font-extrabold leading-none drop-shadow-[0_4px_0_rgba(0,0,0,0.15)] sm:text-8xl">
                       {item.symbol}
                       {island === 'alphabet' && item.secondarySymbol && (
-                        <span className="ml-1 text-5xl sm:text-6xl">{item.secondarySymbol}</span>
+                        <span className="ml-0.5 text-3xl sm:ml-1 sm:text-6xl">{item.secondarySymbol}</span>
                       )}
                     </span>
-                    <span className="mt-2 text-4xl">{item.emoji}</span>
+                    <span className="mt-2 text-3xl sm:text-4xl">{item.emoji}</span>
                   </button>
 
                   {/* 徽章：已認識／已書寫 */}
-                  <div className="pointer-events-none absolute -top-2 left-2 flex gap-1">
+                  <div className="pointer-events-none absolute -top-2 left-2 flex flex-wrap gap-1">
                     {isLearned && (
-                      <span className="rounded-full border-2 border-white bg-[#FFD166] px-2 py-0.5 text-sm font-extrabold text-[#6B4A1E] shadow">
+                      <span className="rounded-full border-2 border-white bg-[#FFD166] px-2 py-0.5 text-xs font-extrabold text-[#6B4A1E] shadow sm:text-sm">
                         ✓ 認識
                       </span>
                     )}
                     {isTraced && (
-                      <span className="rounded-full border-2 border-white bg-[#B388FF] px-2 py-0.5 text-sm font-extrabold text-white shadow">
+                      <span className="rounded-full border-2 border-white bg-[#B388FF] px-2 py-0.5 text-xs font-extrabold text-white shadow sm:text-sm">
                         ✏️ 寫過
                       </span>
                     )}
@@ -215,7 +215,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                     type="button"
                     onClick={() => handleItem(item, 'trace')}
                     aria-label={`描紅寫 ${item.name}`}
-                    className="btn-candy absolute -bottom-3 -right-2 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-white"
+                    className="btn-candy absolute -bottom-2.5 -right-1.5 flex h-11 w-11 items-center justify-center rounded-full border-4 border-white bg-white sm:-bottom-3 sm:-right-2 sm:h-14 sm:w-14"
                     style={{ color: item.color }}
                   >
                     <PencilLine className="h-7 w-7" strokeWidth={2.8} />

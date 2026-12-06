@@ -136,24 +136,24 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
   const alreadyTraced = progress.tracedIds.includes(item.id);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 pb-10 pt-4">
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-3 pb-24 pt-3 sm:px-4 sm:pb-10 sm:pt-4">
       {/* 頂部列：返回、標題、發音 */}
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex items-center justify-between gap-2 sm:gap-3">
         <button
           type="button"
           onClick={() => {
             soundEngine.playClick();
             onBack();
           }}
-          className="btn-candy min-h-16 rounded-full bg-white px-6 text-xl font-black text-[#6E5644]"
+          className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
           aria-label="回上一頁"
         >
           ⬅️ 回去
         </button>
-        <h1 className="flex items-center gap-2 text-2xl font-black text-[#4A3728] sm:text-3xl">
-          <span className="text-4xl">{item.emoji}</span>
-          <span>描一描「{symbol}」</span>
-          {alreadyTraced && <span className="text-2xl" title="已經寫過囉">✅</span>}
+        <h1 className="flex min-w-0 items-center gap-1.5 truncate text-xl font-black text-[#4A3728] sm:gap-2 sm:text-3xl">
+          <span className="shrink-0 text-2xl sm:text-4xl">{item.emoji}</span>
+          <span className="truncate">描一描「{symbol}」</span>
+          {alreadyTraced && <span className="shrink-0 text-xl sm:text-2xl" title="已經寫過囉">✅</span>}
         </h1>
         <button
           type="button"
@@ -161,7 +161,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
             soundEngine.playClick();
             speakSymbol();
           }}
-          className="btn-candy min-h-16 min-w-16 rounded-full px-5 text-2xl font-black text-white"
+          className="btn-candy flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full px-3 text-xl font-black text-white sm:min-h-16 sm:min-w-16 sm:px-5 sm:text-2xl"
           style={{ backgroundColor: item.color }}
           aria-label={`聽聽看 ${item.name} 的發音`}
         >
