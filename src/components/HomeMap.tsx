@@ -1,0 +1,278 @@
+/**
+ * 星星森林小樂園 — 首頁島嶼地圖
+ * 由 Claude 負責：可愛標題、小熊波波歡迎互動、三座繪本島嶼卡片（含進度條與星星）、
+ * 右上角星星總數、貼紙簿入口、音樂開關與家長設定按鈕。
+ */
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookHeart, Music, Settings, VolumeX } from 'lucide-react';
+import type { IslandId } from '../types/game';
+import { useGameProgress } from '../store/gameStore';
+import { soundEngine } from '../audio/soundEngine';
+import { speechEngine } from '../engine/speechEngine';
+import { getItemsByIsland, STICKERS_DATA } from '../data';
+import { MascotCompanion, type MascotMood } from './animations/MascotCompanion';
+
+interface HomeMapProps {
+  onSelectIsland: (island: IslandId) => void;
+  onOpenStickers: () => void;
+  onOpenSettings: () => void;
+}
+
+/** 三座島嶼的顯示資訊 */
+const ISLANDS: {
+  id: IslandId;
+  title: string;
+  subtitle: string;
+  image: string;
+  emoji: string;
+  color: string;
+  softColor: string;
+  speech: string;
+}[] = [
+  {
+    id: 'bopomofo',
+    title: '注音島',
+    subtitle: 'ㄅㄆㄇ 唱唱跳跳',
+    image: `${import.meta.env.BASE_URL}assets/images/island-bopomofo.jpg`,
+    emoji: '🐱',
+    color: '#FF7EB6',
+    softColor: '#FFE3EF',
+    speech: '注音島，我們一起唸ㄅㄆㄇ！',
+  },
+  {
+    id: 'alphabet',
+    title: '字母島',
+    subtitle: 'ABC 英文好好玩',
+    image: `${import.meta.env.BASE_URL}assets/images/island-alphabet.jpg`,
+    emoji: '🐶',
+    color: '#4D96FF',
+    softColor: '#E1EEFF',
+    speech: '字母島，一起來學 ABC！',
+  },
+  {
+    id: 'numbers',
+    title: '數字島',
+    subtitle: '1、2、3 數一數',
+    image: `${import.meta.env.BASE_URL}assets/images/island-numbers.jpg`,
+    emoji: '🐰',
+    color: '#6BCB77',
+    softColor: '#E3F7E6',
+    speech: '數字島，我們來數數吧！',
+  },
+];
+
+/** 小熊波波輪流說的歡迎話 */
+const WELCOME_LINES = [
+  '歡迎來到星星森林！想去哪一座島玩呢？',
+  '點一點島嶼，我們一起去探險吧！',
+  '你今天好棒喔！再收集更多星星吧！',
+  '打開貼紙簿，看看你收集了哪些可愛貼紙！',
+];
+
+export const HomeMap: React.FC<HomeMapProps> = ({ onSelectIsland, onOpenStickers, onOpenSettings }) => {
+  const { progress, updateSettings } = useGameProgress();
+  const { stars, learnedIds, tracedIds, unlockedStickers, settings } = progress;
+  const [lineIndex, setLineIndex] = useState(0);
+  const [mood, setMood] = useState<MascotMood>('idle');
+
+  // 進入首頁播放首頁背景音樂（離開時不中斷朗讀，讓「前往某島」的語音能唸完）
+  useEffect(() => {
+    soundEngine.startBgm('home');
+  }, []);
+
+  // 開心動作維持一下就回到待機
+  useEffect(() => {
+    if (mood === 'idle') return;
+    const timer = window.setTimeout(() => setMood('idle'), 1800);
+    return () => window.clearTimeout(timer);
+  }, [mood]);
+
+  /** 計算每座島的學習進度與星星（0~3 顆） */
+  const islandStats = useMemo(() => {
+    const learned = new Set(learnedIds);
+    const traced = new Set(tracedIds);
+    const result = {} as Record<IslandId, { total: number; learned: number; traced: number; percent: number; stars: number }>;
+    for (const island of ISLANDS) {
+      const items = getItemsByIsland(island.id);
+      const total = items.length;
+      const l = items.filter((i) => learned.has(i.id)).length;
+      const t = items.filter((i) => traced.has(i.id)).length;
+      const percent = total === 0 ? 0 : Math.round(((l + t) / (total * 2)) * 100);
+      const islandStars = percent >= 100 ? 3 : percent >= 60 ? 2 : percent >= 20 ? 1 : 0;
+      result[island.id] = { total, learned: l, traced: t, percent, stars: islandStars };
+    }
+    return result;
+  }, [learnedIds, tracedIds]);
+
+  const handleMascotTap = () => {
+    soundEngine.init();
+    const next = (lineIndex + 1) % WELCOME_LINES.length;
+    setLineIndex(next);
+    setMood('happy');
+    speechEngine.speak(WELCOME_LINES[next], 'zh-TW', settings.speechRate);
+  };
+
+  const handleIsland = (island: (typeof ISLANDS)[number]) => {
+    soundEngine.init();
+    soundEngine.playClick();
+    speechEngine.speak(island.speech, 'zh-TW', settings.speechRate);
+    onSelectIsland(island.id);
+  };
+
+  const handleToggleMusic = () => {
+    soundEngine.init();
+    soundEngine.playClick();
+    const enabled = !settings.bgmEnabled;
+    updateSettings({ bgmEnabled: enabled });
+    if (enabled) soundEngine.startBgm('home');
+  };
+
+  const handleStickers = () => {
+    soundEngine.init();
+    soundEngine.playClick();
+    onOpenStickers();
+  };
+
+  const handleSettings = () => {
+    soundEngine.init();
+    soundEngine.playClick();
+    onOpenSettings();
+  };
+
+  return (
+    <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 pb-10 pt-4 sm:px-8">
+      {/* ───── 頂部工具列：音樂、家長設定、星星總數 ───── */}
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleToggleMusic}
+            aria-label={settings.bgmEnabled ? '關閉音樂' : '打開音樂'}
+            className={`btn-candy flex h-16 w-16 items-center justify-center rounded-full border-4 border-white text-white ${
+              settings.bgmEnabled ? 'bg-[#B388FF]' : 'bg-[#C9BFB5]'
+            }`}
+          >
+            {settings.bgmEnabled ? <Music className="h-8 w-8" strokeWidth={2.6} /> : <VolumeX className="h-8 w-8" strokeWidth={2.6} />}
+          </button>
+          <button
+            type="button"
+            onClick={handleSettings}
+            aria-label="家長設定"
+            className="btn-candy flex h-16 items-center gap-2 rounded-full border-4 border-white bg-[#FFD166] px-4 text-lg font-bold text-[#6B4A1E]"
+          >
+            <Settings className="h-7 w-7" strokeWidth={2.6} />
+            <span className="hidden sm:inline">家長</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleStickers}
+            aria-label="貼紙簿"
+            className="btn-candy flex h-16 items-center gap-2 rounded-full border-4 border-white bg-[#FF9F45] px-5 text-lg font-bold text-white"
+          >
+            <BookHeart className="h-8 w-8" strokeWidth={2.6} />
+            <span>貼紙簿</span>
+            <span className="rounded-full bg-white/90 px-2 py-0.5 text-sm text-[#E0731B]">
+              {unlockedStickers.length}/{STICKERS_DATA.length}
+            </span>
+          </button>
+          <div
+            className="flex h-16 items-center gap-2 rounded-full border-4 border-[#FFE08A] bg-white px-5 text-2xl font-extrabold text-[#E8A317] shadow-md"
+            aria-label={`星星總數 ${stars} 顆`}
+          >
+            <span className="animate-twinkle inline-block text-3xl">⭐</span>
+            <span>{stars}</span>
+          </div>
+        </div>
+      </header>
+
+      {/* ───── 可愛標題 ───── */}
+      <div className="flex flex-col items-center gap-2 text-center">
+        <h1 className="animate-pop-in text-4xl font-extrabold tracking-wide sm:text-6xl">
+          <span className="text-[#FF7EB6] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">星星</span>
+          <span className="text-[#6BCB77] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">森林</span>
+          <span className="text-[#4D96FF] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">小樂園</span>
+          <span className="animate-twinkle ml-2 inline-block">🌟</span>
+        </h1>
+        <p className="text-lg font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
+      </div>
+
+      {/* ───── 小熊波波歡迎互動 ───── */}
+      <div className="flex justify-center">
+        <MascotCompanion character="bear" mood={mood} size="lg" message={WELCOME_LINES[lineIndex]} onTap={handleMascotTap} />
+      </div>
+
+      {/* ───── 三座島嶼卡片 ───── */}
+      <main className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {ISLANDS.map((island, idx) => {
+          const stat = islandStats[island.id];
+          return (
+            // 外層負責進場動畫，內層按鈕負責糖果按壓效果（避免 animation fill 覆蓋 hover transform）
+            <div key={island.id} className="animate-pop-in" style={{ animationDelay: `${idx * 0.12}s`, opacity: 0 }}>
+            <button
+              type="button"
+              onClick={() => handleIsland(island)}
+              aria-label={`前往${island.title}`}
+              className="storybook-card btn-candy group flex h-full w-full flex-col overflow-hidden rounded-[2rem] text-left"
+              style={{ borderColor: island.softColor }}
+            >
+              {/* 島嶼插圖 */}
+              <div className="relative aspect-[4/3] w-full overflow-hidden" style={{ backgroundColor: island.softColor }}>
+                <img
+                  src={island.image}
+                  alt={island.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  onError={(e) => {
+                    // 圖片載入失敗時隱藏，保留柔和底色與 Emoji
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+                <span className="animate-float-slow absolute bottom-2 right-3 text-5xl drop-shadow-md">{island.emoji}</span>
+                {/* 三顆星評等 */}
+                <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-white/90 px-3 py-1 shadow">
+                  {[0, 1, 2].map((s) => (
+                    <span key={s} className={`text-2xl ${s < stat.stars ? '' : 'opacity-25 grayscale'}`}>
+                      ⭐
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* 島嶼名稱與進度 */}
+              <div className="flex flex-col gap-3 p-5">
+                <div>
+                  <h2 className="text-3xl font-extrabold" style={{ color: island.color }}>
+                    {island.title}
+                  </h2>
+                  <p className="text-lg font-bold text-[#8A6A4F]">{island.subtitle}</p>
+                </div>
+
+                <div className="h-6 w-full overflow-hidden rounded-full border-2 border-white bg-[#F3E7D6] shadow-inner">
+                  <div
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{ width: `${stat.percent}%`, backgroundColor: island.color, minWidth: stat.percent > 0 ? '1.5rem' : 0 }}
+                  />
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-base font-bold">
+                  <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[#B9771E]">
+                    👀 認識 {stat.learned}/{stat.total}
+                  </span>
+                  <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[#B9771E]">
+                    ✏️ 寫過 {stat.traced}/{stat.total}
+                  </span>
+                </div>
+              </div>
+            </button>
+            </div>
+          );
+        })}
+      </main>
+    </div>
+  );
+};
+
+export default HomeMap;

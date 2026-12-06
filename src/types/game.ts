@@ -1,0 +1,154 @@
+/**
+ * 星星森林小樂園 — 三方 AI 協作共用型別契約
+ * 由 Antigravity 定義，Claude 與 Codex 嚴格遵守此介面
+ */
+
+export type IslandId = 'bopomofo' | 'alphabet' | 'numbers';
+
+export type ActivityMode = 'learn' | 'trace' | 'bubble' | 'apply';
+
+/** 正規化座標點（範圍 0..100，對應正方形書寫畫布） */
+export interface StrokePoint {
+  x: number;
+  y: number;
+}
+
+/** 單一筆畫定義（起點至終點的折線點列） */
+export interface StrokePath {
+  /** 筆畫點列（至少 2 點，範圍 0..100） */
+  points: StrokePoint[];
+  /** 筆順口訣提示（給家長或語音朗讀，例如「由上往下畫直線」） */
+  hint?: string;
+}
+
+/** 單字／生活詞彙範例 */
+export interface ExampleWord {
+  /** 顯示文字，如「爸爸」或「Apple」 */
+  word: string;
+  /** 補充讀音或翻譯，如「ㄅㄚˋ ㄅㄚ˙」或「蘋果」 */
+  subtext: string;
+  /** 語音朗讀用文字 */
+  speechText: string;
+  /** 可愛圖示 Emoji */
+  emoji: string;
+  /** 朗讀語言 */
+  lang: 'zh-TW' | 'en-US';
+}
+
+/** 通用學習項目（涵蓋注音、英文字母、數字） */
+export interface LearningItem {
+  id: string;
+  island: IslandId;
+  /** 群組編號（從 1 開始，方便 3-5 歲分組遊玩） */
+  group: number;
+  /** 群組名稱，如「第一站：ㄅㄆㄇㄈ」 */
+  groupName: string;
+  /** 主顯示符號，如「ㄅ」、「A」、「1」 */
+  symbol: string;
+  /** 副顯示符號（例如英文小寫 'a'，數字中文 '一'） */
+  secondarySymbol?: string;
+  /** 符號名稱（唸出來給小朋友聽） */
+  name: string;
+  /** 發音文字（供 TTS 朗讀該符號） */
+  speechText: string;
+  /** 英文 Phonics 自然發音提示（僅 alphabet） */
+  phonicsText?: string;
+  /** 語音語言 */
+  lang: 'zh-TW' | 'en-US';
+  /** 主題代表色（Hex） */
+  color: string;
+  /** 代表可愛圖示 Emoji */
+  emoji: string;
+  /** 可愛小口訣／介紹語（唸給 3-5 歲小朋友聽） */
+  storyHint: string;
+  /** 標準筆畫路徑（座標 0..100） */
+  strokes: StrokePath[];
+  /** 副符號筆畫路徑（例如英文小寫） */
+  secondaryStrokes?: StrokePath[];
+  /** 生活範例詞彙（每項 2~3 個） */
+  examples: ExampleWord[];
+  /** 數字專屬數值（1..10） */
+  numericValue?: number;
+  /** 數字專屬計數物品名稱，如「顆草莓」 */
+  countUnit?: string;
+}
+
+/** 數字應用概念題（多與少、數數餵食、簡單圖像加法） */
+export interface NumberChallenge {
+  id: string;
+  type: 'count-feed' | 'compare-more' | 'simple-add' | 'find-missing';
+  prompt: string;
+  speechPrompt: string;
+  emoji: string;
+  targetNumber: number;
+  /** 選項或題目視覺參數 */
+  leftCount?: number;
+  rightCount?: number;
+  options: number[];
+  animal: 'bear' | 'bunny' | 'fox' | 'owl';
+}
+
+/** 貼紙獎勵項目 */
+export interface StickerItem {
+  id: string;
+  name: string;
+  emoji: string;
+  category: IslandId | 'special';
+  description: string;
+  unlockRequirement: string;
+}
+
+/** 使用者進度與設定 */
+export interface UserProgress {
+  /** 已認識的項目 ID */
+  learnedIds: string[];
+  /** 已完成描紅書寫的項目 ID */
+  tracedIds: string[];
+  /** 已透過應用遊戲通關的項目 ID */
+  appliedIds: string[];
+  /** 總星星數 */
+  stars: number;
+  /** 已解鎖貼紙 ID */
+  unlockedStickers: string[];
+  /** 偏好設定 */
+  settings: {
+    bgmEnabled: boolean;
+    sfxEnabled: boolean;
+    bgmVolume: number;
+    sfxVolume: number;
+    speechRate: number; // 0.65 ~ 1.0，預設 0.8 適合幼兒
+    brushColor: string;
+  };
+}
+
+/** 描紅畫布回呼與屬性 */
+export interface TracingCanvasProps {
+  strokes: StrokePath[];
+  symbol: string;
+  accentColor: string;
+  brushColor: string;
+  onStrokeComplete?: (strokeIndex: number, totalStrokes: number) => void;
+  onAllStrokesComplete?: (accuracy: number) => void;
+  onDrawMove?: (x: number, y: number) => void;
+  onStrokeStart?: () => void;
+}
+
+/** 音效引擎介面（由 Antigravity 實作，Claude/Codex 直接呼叫） */
+export interface SoundEngineAPI {
+  init(): void;
+  playClick(): void;
+  playPop(): void;
+  playStrokeStep(stepIndex: number): void;
+  playStrokeComplete(): void;
+  playSuccessFanfare(): void;
+  playGentleOops(): void;
+  playStarCollect(): void;
+  playStickerUnlock(): void;
+  playBrushSparkle(): void;
+  startBgm(theme: 'home' | IslandId): void;
+  stopBgm(): void;
+  setBgmEnabled(enabled: boolean): void;
+  setSfxEnabled(enabled: boolean): void;
+  setBgmVolume(vol: number): void;
+  setSfxVolume(vol: number): void;
+}

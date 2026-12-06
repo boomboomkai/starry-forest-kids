@@ -1,0 +1,307 @@
+/**
+ * 星星森林小樂園 — 泡泡聽音找一找
+ * 由 Claude 負責：聽發音、在漂浮泡泡中找出正確符號，一輪 5 題。
+ * 點對：戳破泡泡音效＋加分；點錯：泡泡輕輕晃一晃，再聽一次就好，不責備。
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { IslandId, LearningItem } from '../../types/game';
+import { soundEngine } from '../../audio/soundEngine';
+import { speechEngine } from '../../engine/speechEngine';
+import { useGameProgress } from '../../store/gameStore';
+import { CelebrationOverlay } from '../animations/CelebrationOverlay';
+import { MascotCompanion, type MascotMood } from '../animations/MascotCompanion';
+
+interface BubblePopGameProps {
+  island: IslandId;
+  items: LearningItem[];
+  onBack: () => void;
+}
+
+const ROUND_SIZE = 5;
+
+/** 泡泡糖果色 */
+const BUBBLE_COLORS = ['#FF8FB1', '#FFC75F', '#7BD389', '#6EC6FF', '#B79CFF', '#FFA36C'];
+
+const ISLAND_TITLE: Record<IslandId, string> = {
+  bopomofo: '注音泡泡',
+  alphabet: '字母泡泡',
+  numbers: '數字泡泡',
+};
+
+const RIGHT_CHEERS = ['答對了！好棒！', '哇！你找到了！', '耳朵好靈敏喔！', '太厲害了！'];
+const WRONG_CHEERS = ['沒關係，再聽一次喔！', '差一點點，再找找看！', '慢慢來，你可以的！'];
+
+function shuffle<T>(list: T[]): T[] {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+interface Bubble {
+  item: LearningItem;
+  color: string;
+  delay: number;
+  offset: number;
+}
+
+interface Question {
+  target: LearningItem;
+  bubbles: Bubble[];
+}
+
+/** 產生一輪 5 題（題目盡量不重複，每題 4~6 顆泡泡，越後面泡泡越多） */
+function buildRound(items: LearningItem[]): Question[] {
+  if (items.length === 0) return [];
+  const targets: LearningItem[] = [];
+  while (targets.length < ROUND_SIZE) {
+    const batch = shuffle(items).filter((it) => it.id !== targets[targets.length - 1]?.id);
+    targets.push(...batch.slice(0, ROUND_SIZE - targets.length));
+    if (batch.length === 0) break;
+  }
+
+  return targets.map((target, qi) => {
+    const wanted = Math.min(items.length, 4 + (qi >= 2 ? 1 : 0) + (qi >= 4 ? 1 : 0));
+    const distractors = shuffle(items.filter((it) => it.id !== target.id)).slice(0, Math.max(0, wanted - 1));
+    const colors = shuffle(BUBBLE_COLORS);
+    const bubbles = shuffle([target, ...distractors]).map((item, i) => ({
+      item,
+      color: colors[i % colors.length],
+      delay: -Math.random() * 3.4,
+      offset: Math.round(Math.random() * 28 - 14),
+    }));
+    return { target, bubbles };
+  });
+}
+
+export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
+  const { progress, markApplied, addStars } = useGameProgress();
+  const speechRate = progress.settings.speechRate;
+
+  const [round, setRound] = useState(0);
+  const questions = useMemo(() => buildRound(items), [items, round]);
+  const [qIndex, setQIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [poppedId, setPoppedId] = useState<string | null>(null);
+  const [shakingId, setShakingId] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [mood, setMood] = useState<MascotMood>('idle');
+  const [message, setMessage] = useState('仔細聽，找出對的泡泡！');
+  const [finished, setFinished] = useState(false);
+  const [sticker, setSticker] = useState<{ emoji: string; name: string } | null>(null);
+  const timers = useRef<number[]>([]);
+
+  const question = questions[qIndex];
+
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      speechEngine.stop();
+    },
+    []
+  );
+
+  /** 朗讀目標：「請找出」＋符號發音 */
+  const speakTarget = useCallback(
+    (withPrompt = true) => {
+      if (!question) return;
+      const seq: { text: string; lang: 'zh-TW' | 'en-US' }[] = [];
+      if (withPrompt) seq.push({ text: '請找出', lang: 'zh-TW' });
+      seq.push({ text: question.target.speechText, lang: question.target.lang });
+      speechEngine.speakSequence(seq, speechRate);
+    },
+    [question, speechRate]
+  );
+
+  // 每換一題自動朗讀
+  useEffect(() => {
+    if (!question || finished) return;
+    const t = window.setTimeout(() => speakTarget(true), 450);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qIndex, round]);
+
+  const finishRound = () => {
+    let unlocked: { emoji: string; name: string } | null = null;
+    const ids = Array.from(new Set(questions.map((q) => q.target.id)));
+    for (const id of ids) {
+      const r = markApplied(id);
+      if (r.unlockedSticker && !unlocked) unlocked = r.unlockedSticker;
+    }
+    const r = addStars(3);
+    if (r.unlockedSticker && !unlocked) unlocked = r.unlockedSticker;
+    setSticker(unlocked);
+    setFinished(true);
+  };
+
+  const handleTap = (bubble: Bubble) => {
+    if (!question || locked || finished) return;
+    if (bubble.item.id === question.target.id) {
+      setLocked(true);
+      setPoppedId(bubble.item.id);
+      soundEngine.playPop();
+      later(() => soundEngine.playStarCollect(), 180);
+      setScore((s) => s + 1);
+      setMood('happy');
+      const cheer = pick(RIGHT_CHEERS);
+      setMessage(cheer);
+      speechEngine.speak(cheer, 'zh-TW', speechRate);
+      later(() => {
+        setPoppedId(null);
+        setLocked(false);
+        setMood('idle');
+        if (qIndex + 1 >= questions.length) {
+          finishRound();
+        } else {
+          setMessage('再聽下一個喔！');
+          setQIndex((i) => i + 1);
+        }
+      }, 1300);
+    } else {
+      soundEngine.playGentleOops();
+      setShakingId(bubble.item.id);
+      setMood('encourage');
+      const cheer = pick(WRONG_CHEERS);
+      setMessage(cheer);
+      later(() => setShakingId((id) => (id === bubble.item.id ? null : id)), 650);
+      later(() => speakTarget(false), 500);
+    }
+  };
+
+  const restart = () => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    setFinished(false);
+    setSticker(null);
+    setScore(0);
+    setQIndex(0);
+    setLocked(false);
+    setPoppedId(null);
+    setShakingId(null);
+    setMood('idle');
+    setMessage('仔細聽，找出對的泡泡！');
+    setRound((r) => r + 1);
+  };
+
+  const backButton = (
+    <button
+      type="button"
+      onClick={() => {
+        soundEngine.playClick();
+        onBack();
+      }}
+      className="btn-candy min-h-16 rounded-full bg-white px-6 text-xl font-black text-[#6E5644]"
+      aria-label="回上一頁"
+    >
+      ⬅️ 回去
+    </button>
+  );
+
+  if (!question) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 p-6 text-center">
+        <div className="text-7xl">🫧</div>
+        <p className="text-2xl font-black text-[#6E5644]">泡泡還在準備中，等一下再來玩喔！</p>
+        {backButton}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 pb-10 pt-4">
+      <header className="flex items-center justify-between gap-3">
+        {backButton}
+        <h1 className="text-2xl font-black text-[#4A3728] sm:text-3xl">🫧 {ISLAND_TITLE[island]}找一找</h1>
+        {/* 進度星星 */}
+        <div className="flex gap-1 rounded-full bg-white/90 px-3 py-2 shadow" aria-label={`第 ${qIndex + 1} 題，共 ${ROUND_SIZE} 題`}>
+          {Array.from({ length: questions.length }).map((_, i) => (
+            <span key={i} className={`text-2xl transition-all ${i < score ? '' : 'opacity-25 grayscale'}`}>
+              ⭐
+            </span>
+          ))}
+        </div>
+      </header>
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <MascotCompanion character="bear" mood={mood} message={message} size="md" onTap={() => speakTarget(true)} />
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            speakTarget(true);
+          }}
+          className="btn-candy flex min-h-20 items-center gap-3 rounded-full bg-[#FFD166] px-8 text-2xl font-black text-[#5D4037]"
+          aria-label="再聽一次"
+        >
+          <span className="text-4xl">🔊</span> 再聽一次
+        </button>
+      </div>
+
+      {/* 泡泡區 */}
+      <main className="storybook-card relative flex min-h-[26rem] flex-wrap content-center items-center justify-center gap-x-6 gap-y-8 overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-[#E3F6FF]/80 to-[#FFF6FB]/80 p-6">
+        {question.bubbles.map((bubble) => {
+          const popped = poppedId === bubble.item.id;
+          const shaking = shakingId === bubble.item.id;
+          return (
+            <div
+              key={`${qIndex}-${bubble.item.id}`}
+              className="animate-bubble-float relative"
+              style={{ animationDelay: `${bubble.delay}s`, marginTop: `${bubble.offset}px` }}
+            >
+              <button
+                type="button"
+                onClick={() => handleTap(bubble)}
+                aria-label={`泡泡 ${bubble.item.symbol}`}
+                className={`relative flex h-32 w-32 items-center justify-center rounded-full border-4 border-white/80 transition-all duration-300 sm:h-36 sm:w-36 ${
+                  popped ? 'scale-150 opacity-0' : 'hover:scale-105 active:scale-95'
+                } ${shaking ? 'animate-mascot-wiggle' : ''}`}
+                style={{
+                  background: `radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95) 0 12%, ${bubble.color}cc 45%, ${bubble.color} 100%)`,
+                  boxShadow: `0 10px 24px ${bubble.color}66, inset -8px -10px 18px rgba(0,0,0,0.08)`,
+                }}
+              >
+                <span className="text-6xl font-black text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.18)]">
+                  {bubble.item.symbol}
+                </span>
+                {island === 'alphabet' && bubble.item.secondarySymbol && (
+                  <span className="absolute bottom-4 right-6 text-2xl font-black text-white/90">
+                    {bubble.item.secondarySymbol}
+                  </span>
+                )}
+              </button>
+              {popped && (
+                <span
+                  className="pointer-events-none absolute inset-0 flex animate-pop-in items-center justify-center text-6xl"
+                  aria-hidden="true"
+                >
+                  ✨
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </main>
+
+      <CelebrationOverlay
+        visible={finished}
+        title="泡泡全部找到了！"
+        subtitle={`你答對了 ${score} 題，耳朵好棒！`}
+        starsEarned={3}
+        stickerUnlocked={sticker}
+        onReplay={restart}
+        onClose={onBack}
+      />
+    </div>
+  );
+}
+
+export default BubblePopGame;

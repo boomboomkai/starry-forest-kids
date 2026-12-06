@@ -1,0 +1,592 @@
+/**
+ * 星星森林小樂園 — 數字概念大冒險
+ * 由 Claude 負責：每輪 5 題，優先挑選 1~4 的題目，完整支援四種題型：
+ * - count-feed：一顆一顆餵小動物，邊點邊數
+ * - compare-more：左右籃子比多少
+ * - simple-add：水果圖像加法（可點水果輔助計數）
+ * - find-missing：小火車找缺少的車廂號碼
+ * 答對大聲歡呼，答錯溫柔提示，絕不責備。
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { NumberChallenge } from '../../types/game';
+import { soundEngine } from '../../audio/soundEngine';
+import { speechEngine } from '../../engine/speechEngine';
+import { useGameProgress } from '../../store/gameStore';
+import { CelebrationOverlay } from '../animations/CelebrationOverlay';
+import { MascotCompanion, type MascotMood } from '../animations/MascotCompanion';
+
+interface NumberApplyGameProps {
+  challenges: NumberChallenge[];
+  onBack: () => void;
+}
+
+const ROUND_SIZE = 5;
+
+/** 中文數字（朗讀計數用） */
+const ZH_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const zh = (n: number) => ZH_NUM[n] ?? String(n);
+
+const ANIMALS: Record<NumberChallenge['animal'], { emoji: string; name: string }> = {
+  bear: { emoji: '🐻', name: '小熊' },
+  bunny: { emoji: '🐰', name: '小兔子' },
+  fox: { emoji: '🦊', name: '小狐狸' },
+  owl: { emoji: '🦉', name: '貓頭鷹' },
+};
+
+const RIGHT_CHEERS = ['答對了！你好聰明！', '哇！完全正確！', '太棒了，數得好清楚！', '好厲害，拍拍手！'];
+
+const TYPE_LABEL: Record<NumberChallenge['type'], string> = {
+  'count-feed': '🍽️ 數一數餵食',
+  'compare-more': '🧺 比一比多少',
+  'simple-add': '➕ 合起來有幾個',
+  'find-missing': '🚂 小火車找號碼',
+};
+
+function shuffle<T>(list: T[]): T[] {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+/** 是否為 1~4 的入門題 */
+const isEasy = (c: NumberChallenge) =>
+  c.targetNumber <= 4 && (c.leftCount ?? 0) <= 4 && (c.rightCount ?? 0) <= 4;
+
+/** 挑出一輪題目：先從 1~4 題中盡量涵蓋不同題型，不足再用進階題補滿 */
+function pickRound(all: NumberChallenge[]): NumberChallenge[] {
+  const easy = shuffle(all.filter(isEasy));
+  const hard = shuffle(all.filter((c) => !isEasy(c)));
+  const chosen: NumberChallenge[] = [];
+  const types = new Set<string>();
+  for (const c of easy) {
+    if (chosen.length >= ROUND_SIZE) break;
+    if (!types.has(c.type)) {
+      types.add(c.type);
+      chosen.push(c);
+    }
+  }
+  for (const c of [...easy, ...hard]) {
+    if (chosen.length >= ROUND_SIZE) break;
+    if (!chosen.includes(c)) chosen.push(c);
+  }
+  return shuffle(chosen);
+}
+
+// ───────── 共用小元件 ─────────
+
+interface ChallengeProps {
+  challenge: NumberChallenge;
+  solved: boolean;
+  onCorrect: () => void;
+  onWrong: (hint: string) => void;
+  speak: (text: string) => void;
+}
+
+/** 超大數字選項按鈕列 */
+function NumberOptions({
+  options,
+  disabled,
+  onPick,
+}: {
+  options: number[];
+  disabled: boolean;
+  onPick: (n: number) => void;
+}) {
+  const [wiggle, setWiggle] = useState<number | null>(null);
+  return (
+    <div className="flex flex-wrap justify-center gap-4">
+      {options.map((n, i) => (
+        <button
+          key={`${n}-${i}`}
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            setWiggle(n);
+            window.setTimeout(() => setWiggle((w) => (w === n ? null : w)), 600);
+            onPick(n);
+          }}
+          className={`btn-candy flex h-24 w-24 items-center justify-center rounded-3xl text-5xl font-black text-white disabled:opacity-60 sm:h-28 sm:w-28 ${
+            wiggle === n && !disabled ? 'animate-mascot-wiggle' : ''
+          }`}
+          style={{ backgroundColor: ['#FF8A80', '#FFB74D', '#4FC3F7', '#81C784', '#BA68C8'][i % 5] }}
+          aria-label={`答案 ${n}`}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ───────── 題型一：數數餵食 ─────────
+
+function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengeProps) {
+  const animal = ANIMALS[challenge.animal];
+  const target = challenge.targetNumber;
+  const trayTotal = Math.min(10, Math.max(target + 2, ...challenge.options));
+  const [fed, setFed] = useState(0);
+
+  const feedOne = () => {
+    if (solved || fed >= trayTotal) return;
+    const next = fed + 1;
+    setFed(next);
+    soundEngine.playStrokeStep(next - 1);
+    speak(zh(next));
+  };
+
+  const takeBack = () => {
+    if (solved || fed === 0) return;
+    soundEngine.playClick();
+    setFed(fed - 1);
+    speak(`拿回來一個，現在是${zh(fed - 1)}個`);
+  };
+
+  const check = () => {
+    if (solved) return;
+    if (fed === target) onCorrect();
+    else if (fed < target) onWrong(`還不夠喔！${animal.name}想要 ${target} 個，再餵 ${target - fed} 個吧！`);
+    else onWrong(`太多囉！點一下盤子裡的${challenge.emoji}，拿回來一些吧！`);
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      {/* 小動物與盤子 */}
+      <div className="flex flex-wrap items-center justify-center gap-6">
+        <div className={`text-[7rem] leading-none ${solved ? 'animate-mascot-bounce' : 'animate-float-slow'}`} aria-hidden="true">
+          {animal.emoji}
+        </div>
+        <div className="flex min-h-36 min-w-64 max-w-md flex-wrap items-center justify-center gap-2 rounded-full border-4 border-dashed border-[#FFCC80] bg-white/90 px-6 py-4">
+          {fed === 0 && <span className="text-xl font-bold text-[#BCA58E]">空盤子 🍽️</span>}
+          {Array.from({ length: fed }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={takeBack}
+              disabled={solved}
+              className="animate-pop-in relative flex h-16 w-16 items-center justify-center text-5xl"
+              aria-label="拿回來一個"
+            >
+              {challenge.emoji}
+              <span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#FF7043] text-sm font-black text-white">
+                {i + 1}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="text-3xl font-black text-[#4A3728]" aria-live="polite">
+        餵了 <span className="text-5xl text-[#FF7043]">{fed}</span> 個
+      </div>
+
+      {/* 水果籃 */}
+      <div className="flex max-w-2xl flex-wrap justify-center gap-3 rounded-[2rem] bg-[#FFF3E0] p-4">
+        {Array.from({ length: trayTotal - fed }).map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={feedOne}
+            disabled={solved}
+            className="btn-candy flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl"
+            aria-label={`餵一個${challenge.emoji}`}
+          >
+            {challenge.emoji}
+          </button>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={check}
+        disabled={solved || fed === 0}
+        className="btn-candy min-h-20 rounded-full bg-[#6BCB77] px-10 text-3xl font-black text-white disabled:opacity-50"
+      >
+        🍽️ 餵好了！
+      </button>
+    </div>
+  );
+}
+
+// ───────── 題型二：比多少 ─────────
+
+function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: ChallengeProps) {
+  const left = challenge.leftCount ?? 0;
+  const right = challenge.rightCount ?? 0;
+  const [showCount, setShowCount] = useState(false);
+  const [chosen, setChosen] = useState<'left' | 'right' | null>(null);
+
+  const choose = (side: 'left' | 'right') => {
+    if (solved) return;
+    setChosen(side);
+    const count = side === 'left' ? left : right;
+    if (count === challenge.targetNumber) {
+      setShowCount(true);
+      onCorrect();
+    } else {
+      setShowCount(true);
+      onWrong(`我們一起數數看：這邊有 ${count} 個，另一邊有 ${side === 'left' ? right : left} 個，哪邊比較多呢？`);
+    }
+  };
+
+  const basket = (side: 'left' | 'right', count: number) => {
+    const isAnswer = solved && count === challenge.targetNumber;
+    return (
+      <button
+        type="button"
+        onClick={() => choose(side)}
+        disabled={solved}
+        aria-label={side === 'left' ? '左邊的籃子' : '右邊的籃子'}
+        className={`btn-candy flex min-h-64 w-full max-w-xs flex-col items-center justify-end gap-3 rounded-[2.5rem] border-4 bg-white/90 p-5 ${
+          isAnswer ? 'border-[#6BCB77] ring-4 ring-[#6BCB77]/50' : chosen === side && !solved ? 'animate-mascot-wiggle border-[#FFB74D]' : 'border-[#FFE0B2]'
+        }`}
+      >
+        <div className="flex flex-wrap items-end justify-center gap-1">
+          {Array.from({ length: count }).map((_, i) => (
+            <span key={i} className="text-5xl">
+              {challenge.emoji}
+            </span>
+          ))}
+        </div>
+        <div className="text-7xl leading-none" aria-hidden="true">🧺</div>
+        {showCount && <div className="animate-pop-in text-4xl font-black text-[#FF7043]">{count} 個</div>}
+      </button>
+    );
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="grid w-full grid-cols-2 place-items-center gap-4 sm:gap-10">
+        {basket('left', left)}
+        {basket('right', right)}
+      </div>
+      {!showCount && (
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            setShowCount(true);
+            speak(`左邊有${zh(left)}個，右邊有${zh(right)}個`);
+          }}
+          className="btn-candy min-h-16 rounded-full bg-[#FFE082] px-8 text-2xl font-black text-[#5D4037]"
+        >
+          🔢 幫我數一數
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ───────── 題型三：圖像加法 ─────────
+
+function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengeProps) {
+  const left = challenge.leftCount ?? 0;
+  const right = challenge.rightCount ?? 0;
+  /** 每顆水果被點到時的計數順序（0 表示還沒數） */
+  const [marks, setMarks] = useState<number[]>(() => Array(left + right).fill(0));
+  const counted = marks.filter((m) => m > 0).length;
+
+  const tapFruit = (idx: number) => {
+    if (marks[idx] > 0) return;
+    const n = counted + 1;
+    setMarks((prev) => prev.map((m, i) => (i === idx ? n : m)));
+    soundEngine.playStrokeStep(n - 1);
+    speak(zh(n));
+  };
+
+  const resetCount = () => {
+    soundEngine.playClick();
+    setMarks(Array(left + right).fill(0));
+  };
+
+  const pickAnswer = (n: number) => {
+    if (solved) return;
+    if (n === challenge.targetNumber) onCorrect();
+    else onWrong(`再數一次看看！點一下每個${challenge.emoji}，一個一個數喔！`);
+  };
+
+  const fruit = (idx: number) => (
+    <button
+      key={idx}
+      type="button"
+      onClick={() => tapFruit(idx)}
+      className={`relative flex h-20 w-20 items-center justify-center rounded-3xl text-5xl transition-transform active:scale-90 ${
+        marks[idx] > 0 ? 'bg-[#FFF3C4]' : 'bg-white'
+      } shadow-md`}
+      aria-label={marks[idx] > 0 ? `第 ${marks[idx]} 個` : `數一數這個${challenge.emoji}`}
+    >
+      {challenge.emoji}
+      {marks[idx] > 0 && (
+        <span className="animate-pop-in absolute -right-2 -top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#4D96FF] text-base font-black text-white">
+          {marks[idx]}
+        </span>
+      )}
+    </button>
+  );
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        <div className="flex max-w-[14rem] flex-wrap justify-center gap-2 rounded-[2rem] bg-[#FFEBEE]/80 p-3">
+          {Array.from({ length: left }).map((_, i) => fruit(i))}
+        </div>
+        <span className="text-6xl font-black text-[#FF7043]">＋</span>
+        <div className="flex max-w-[14rem] flex-wrap justify-center gap-2 rounded-[2rem] bg-[#E3F2FD]/80 p-3">
+          {Array.from({ length: right }).map((_, i) => fruit(left + i))}
+        </div>
+        <span className="text-6xl font-black text-[#FF7043]">＝</span>
+        <span
+          className={`flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-dashed text-6xl font-black ${
+            solved ? 'animate-pop-in border-[#6BCB77] bg-[#E8F5E9] text-[#2E7D32]' : 'border-[#FFB74D] bg-white text-[#FFB74D]'
+          }`}
+        >
+          {solved ? challenge.targetNumber : '?'}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <span className="text-2xl font-black text-[#6E5644]" aria-live="polite">
+          👆 點水果數一數：<span className="text-4xl text-[#4D96FF]">{counted}</span>
+        </span>
+        {counted > 0 && (
+          <button
+            type="button"
+            onClick={resetCount}
+            className="btn-candy min-h-14 rounded-full bg-[#FFE0E0] px-5 text-lg font-black text-[#C62828]"
+          >
+            🔄 重新數
+          </button>
+        )}
+      </div>
+
+      <NumberOptions options={challenge.options} disabled={solved} onPick={pickAnswer} />
+    </div>
+  );
+}
+
+// ───────── 題型四：小火車找號碼 ─────────
+
+function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) {
+  const left = challenge.leftCount ?? challenge.targetNumber - 1;
+  const right = challenge.rightCount ?? challenge.targetNumber + 1;
+
+  const pickAnswer = (n: number) => {
+    if (solved) return;
+    if (n === challenge.targetNumber) onCorrect();
+    else onWrong(`沒關係！跟我一起數：${zh(left)}、再來是……？在 ${left} 的後面、${right} 的前面，是幾號車廂呢？`);
+  };
+
+  const car = (content: number | null, highlight = false) => (
+    <div className="flex flex-col items-center">
+      <div
+        className={`flex h-24 w-24 items-center justify-center rounded-2xl border-4 text-5xl font-black shadow-md sm:h-28 sm:w-28 ${
+          content === null
+            ? 'border-dashed border-[#FFB74D] bg-white text-[#FFB74D]'
+            : highlight
+              ? 'animate-pop-in border-[#6BCB77] bg-[#E8F5E9] text-[#2E7D32]'
+              : 'border-[#90CAF9] bg-[#E3F2FD] text-[#1565C0]'
+        }`}
+      >
+        {content === null ? '?' : content}
+      </div>
+      <div className="-mt-2 flex gap-6 text-2xl" aria-hidden="true">
+        <span>⚫</span>
+        <span>⚫</span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col items-center gap-8">
+      <div
+        className={`flex items-end gap-2 overflow-x-auto px-2 pb-2 sm:gap-3 ${solved ? 'animate-float-slow' : ''}`}
+        aria-label={`小火車：${left}、缺少的車廂、${right}`}
+      >
+        <div className="text-[6rem] leading-none" aria-hidden="true">🚂</div>
+        {car(left)}
+        {car(solved ? challenge.targetNumber : null, solved)}
+        {car(right)}
+      </div>
+      <NumberOptions options={challenge.options} disabled={solved} onPick={pickAnswer} />
+    </div>
+  );
+}
+
+// ───────── 主遊戲 ─────────
+
+export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
+  const { progress, markApplied, addStars } = useGameProgress();
+  const speechRate = progress.settings.speechRate;
+
+  const [round, setRound] = useState(() => pickRound(challenges));
+  const [qIndex, setQIndex] = useState(0);
+  const [solved, setSolved] = useState(false);
+  const [mood, setMood] = useState<MascotMood>('idle');
+  const [message, setMessage] = useState('一起來玩數字大冒險吧！');
+  const [finished, setFinished] = useState(false);
+  const [sticker, setSticker] = useState<{ emoji: string; name: string } | null>(null);
+  const [roundId, setRoundId] = useState(0);
+  const firstSticker = useRef<{ emoji: string; name: string } | null>(null);
+  const timers = useRef<number[]>([]);
+
+  const challenge = round[qIndex];
+
+  const speak = useCallback((text: string) => speechEngine.speak(text, 'zh-TW', speechRate), [speechRate]);
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((t) => window.clearTimeout(t));
+      speechEngine.stop();
+    },
+    []
+  );
+
+  // 換題時朗讀題目
+  useEffect(() => {
+    if (!challenge || finished) return;
+    setMessage(challenge.prompt);
+    const t = window.setTimeout(() => speak(challenge.speechPrompt), 400);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qIndex, roundId]);
+
+  const handleCorrect = () => {
+    if (!challenge || solved) return;
+    setSolved(true);
+    setMood('happy');
+    soundEngine.playStarCollect();
+    const cheer = pick(RIGHT_CHEERS);
+    setMessage(cheer);
+    speak(cheer);
+    const r = markApplied(challenge.id);
+    if (r.unlockedSticker && !firstSticker.current) firstSticker.current = r.unlockedSticker;
+
+    timers.current.push(
+      window.setTimeout(() => {
+        setMood('idle');
+        if (qIndex + 1 >= round.length) {
+          const s = addStars(3);
+          if (s.unlockedSticker && !firstSticker.current) firstSticker.current = s.unlockedSticker;
+          setSticker(firstSticker.current);
+          setFinished(true);
+        } else {
+          setSolved(false);
+          setQIndex((i) => i + 1);
+        }
+      }, 1800)
+    );
+  };
+
+  const handleWrong = (hint: string) => {
+    soundEngine.playGentleOops();
+    setMood('encourage');
+    setMessage(hint);
+    speak(hint);
+  };
+
+  const restart = () => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    firstSticker.current = null;
+    setRound(pickRound(challenges));
+    setQIndex(0);
+    setSolved(false);
+    setFinished(false);
+    setSticker(null);
+    setMood('idle');
+    setRoundId((n) => n + 1);
+  };
+
+  const backButton = (
+    <button
+      type="button"
+      onClick={() => {
+        soundEngine.playClick();
+        onBack();
+      }}
+      className="btn-candy min-h-16 rounded-full bg-white px-6 text-xl font-black text-[#6E5644]"
+      aria-label="回上一頁"
+    >
+      ⬅️ 回去
+    </button>
+  );
+
+  if (!challenge) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 p-6 text-center">
+        <div className="text-7xl">🔢</div>
+        <p className="text-2xl font-black text-[#6E5644]">數字冒險還在準備中，等一下再來玩喔！</p>
+        {backButton}
+      </div>
+    );
+  }
+
+  const props: ChallengeProps = { challenge, solved, onCorrect: handleCorrect, onWrong: handleWrong, speak };
+  const key = `${roundId}-${qIndex}-${challenge.id}`;
+
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-4 pb-10 pt-4">
+      <header className="flex items-center justify-between gap-3">
+        {backButton}
+        <h1 className="text-2xl font-black text-[#4A3728] sm:text-3xl">🔢 數字大冒險</h1>
+        <div className="flex gap-1 rounded-full bg-white/90 px-3 py-2 shadow" aria-label={`第 ${qIndex + 1} 題，共 ${round.length} 題`}>
+          {round.map((_, i) => (
+            <span key={i} className={`text-2xl ${i < qIndex || (i === qIndex && solved) ? '' : 'opacity-25 grayscale'}`}>
+              ⭐
+            </span>
+          ))}
+        </div>
+      </header>
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <MascotCompanion
+          character={challenge.animal === 'owl' ? 'owl' : 'bear'}
+          mood={mood}
+          message={message}
+          size="md"
+          onTap={() => speak(challenge.speechPrompt)}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            speak(challenge.speechPrompt);
+          }}
+          className="btn-candy flex min-h-20 items-center gap-3 rounded-full bg-[#FFD166] px-8 text-2xl font-black text-[#5D4037]"
+          aria-label="再聽一次題目"
+        >
+          <span className="text-4xl">🔊</span> 再聽一次
+        </button>
+      </div>
+
+      <main className="storybook-card flex flex-col gap-5 rounded-[2.5rem] p-5 sm:p-8">
+        <div className="text-center">
+          <span className="rounded-full bg-[#FFF3C4] px-4 py-1 text-lg font-black text-[#C97A00]">{TYPE_LABEL[challenge.type]}</span>
+          <h2 className="mt-3 text-2xl font-black text-[#4A3728] sm:text-3xl">{challenge.prompt}</h2>
+        </div>
+
+        {challenge.type === 'count-feed' && <CountFeed key={key} {...props} />}
+        {challenge.type === 'compare-more' && <CompareMore key={key} {...props} />}
+        {challenge.type === 'simple-add' && <SimpleAdd key={key} {...props} />}
+        {challenge.type === 'find-missing' && <FindMissing key={key} {...props} />}
+      </main>
+
+      <CelebrationOverlay
+        visible={finished}
+        title="數字大冒險成功！"
+        subtitle="你會數數、會比較，還會加法，真厲害！"
+        starsEarned={3}
+        stickerUnlocked={sticker}
+        onReplay={restart}
+        onClose={onBack}
+      />
+    </div>
+  );
+}
+
+export default NumberApplyGame;

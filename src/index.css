@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Fredoka', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    background-color: #FFF9EC;
+    color: #3B2F2F;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+/* 繪本糖果立體按鈕效果 */
+.btn-candy {
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.08);
+}
+.btn-candy:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15), 0 14px 24px rgba(0, 0, 0, 0.1);
+}
+.btn-candy:active {
+  transform: translateY(4px) scale(0.97);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* 繪本卡片柔和邊框與陰影 */
+.storybook-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 4px solid #FFE4B5;
+  box-shadow: 0 10px 0 rgba(217, 179, 130, 0.28), 0 18px 36px rgba(105, 76, 48, 0.12);
+}
+
+/* 動畫關鍵影格 */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes floatCloud {
+  0% { transform: translateX(-12%); }
+  50% { transform: translateX(12%); }
+  100% { transform: translateX(-12%); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
+}
+
+@keyframes mascotBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-14px) scale(0.96, 1.05); }
+  60% { transform: translateY(0) scale(1.04, 0.96); }
+}
+
+@keyframes mascotWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.65) translateY(16px); }
+  70% { opacity: 1; transform: scale(1.06) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0.2; }
+}
+
+@keyframes bubbleFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+  33% { transform: translateY(-12px) translateX(6px) scale(1.03); }
+  66% { transform: translateY(-5px) translateX(-6px) scale(0.98); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.85); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-float-cloud {
+  animation: floatCloud 18s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.animate-mascot-bounce {
+  animation: mascotBounce 0.75s ease-in-out infinite;
+}
+
+.animate-mascot-wiggle {
+  animation: mascotWiggle 0.6s ease-in-out infinite;
+}
+
+.animate-pop-in {
+  animation: popIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-bubble-float {
+  animation: bubbleFloat 3.4s ease-in-out infinite;
+}
