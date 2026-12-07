@@ -9,6 +9,7 @@ import { ArrowLeft } from 'lucide-react';
 import type { IslandId } from '../types/game';
 import { ExampleVisual } from './ExampleVisual';
 import { EMOJI_TO_UI_ICON, UiIcon } from './UiIcon';
+import { useGameProgress } from '../store/gameStore';
 
 /** 三座島的主題色（頁籤與卡片共用） */
 export const ISLAND_THEME: Record<IslandId, { color: string; soft: string; emoji: string; name: string }> = {
@@ -42,43 +43,47 @@ export const HubShell: React.FC<HubShellProps> = ({
   background,
   onBack,
   children,
-}) => (
-  <div className="min-h-[100dvh] w-full" style={{ background }}>
-    <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
-      <header className="flex items-center gap-3 sm:gap-4">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="回到地圖"
-          className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
-        >
-          <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
-        </button>
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white shadow-md sm:h-16 sm:w-16">
-          {EMOJI_TO_UI_ICON[iconEmoji] ? (
-            <UiIcon name={EMOJI_TO_UI_ICON[iconEmoji]} className="h-7 w-7 sm:h-10 sm:w-10" />
-          ) : (
-            <ExampleVisual
-              word={iconWord}
-              emoji={iconEmoji}
-              alt={title}
-              shape="circle"
-              sizeClass="h-full w-full"
-              emojiClass="text-2xl sm:text-4xl"
-            />
-          )}
-        </span>
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-extrabold leading-tight sm:text-5xl" style={{ color }}>
-            {title}
-          </h1>
-          <p className="truncate text-sm font-bold text-[#8A6A4F] sm:text-lg">{subtitle}</p>
-        </div>
-      </header>
-      {children}
+}) => {
+  const { progress } = useGameProgress();
+  const isDark = progress.settings.themeMode === 'dark';
+  return (
+    <div className="min-h-[100dvh] w-full" style={isDark ? undefined : { background }}>
+      <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
+        <header className="flex items-center gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="回到地圖"
+            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
+          >
+            <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
+          </button>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white shadow-md sm:h-16 sm:w-16">
+            {EMOJI_TO_UI_ICON[iconEmoji] ? (
+              <UiIcon name={EMOJI_TO_UI_ICON[iconEmoji]} className="h-7 w-7 sm:h-10 sm:w-10" />
+            ) : (
+              <ExampleVisual
+                word={iconWord}
+                emoji={iconEmoji}
+                alt={title}
+                shape="circle"
+                sizeClass="h-full w-full"
+                emojiClass="text-2xl sm:text-4xl"
+              />
+            )}
+          </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-extrabold leading-tight sm:text-5xl" style={{ color }}>
+              {title}
+            </h1>
+            <p className="theme-surface-subtext truncate text-sm font-bold text-[#8A6A4F] sm:text-lg">{subtitle}</p>
+          </div>
+        </header>
+        {children}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 interface IslandTabsProps {
   active: IslandId;

@@ -82,7 +82,11 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-[100dvh] w-full bg-gradient-to-b from-[#FFF0D9] to-[#FFF9EC]">
+    <div
+      className={`min-h-[100dvh] w-full ${
+        progress.settings.themeMode === 'dark' ? '' : 'bg-gradient-to-b from-[#FFF0D9] to-[#FFF9EC]'
+      }`}
+    >
       <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
         {/* ───── 頂部 ───── */}
         <header className="flex items-center justify-between gap-2 sm:gap-3">

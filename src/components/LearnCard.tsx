@@ -399,7 +399,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
             {/* ───── 生活詞彙卡 ───── */}
             {item.examples.length > 0 && (
               <section className="flex flex-col gap-1.5 sm:gap-2">
-                <h2 className="text-base font-extrabold text-[#4A3728] sm:text-xl"><UiIcon name="rainbow" className="h-6 w-6 sm:h-7 sm:w-7" /> 生活裡的 {item.symbol}</h2>
+                <h2 className="theme-surface-text text-base font-extrabold text-[#4A3728] sm:text-xl"><UiIcon name="rainbow" className="h-6 w-6 sm:h-7 sm:w-7" /> 生活裡的 {item.symbol}</h2>
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:grid-cols-1">
                   {item.examples.slice(0, 3).map((ex, i) => (
                     <button

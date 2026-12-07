@@ -200,6 +200,47 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
             </div>
           </section>
 
+          {/* ───── 畫面背景主題 ───── */}
+          <section className="flex flex-col gap-3">
+            <h3 className="text-xl font-extrabold text-[#4A3728]">
+              <UiIcon name={settings.themeMode === 'dark' ? 'moon' : 'sun'} className="h-7 w-7" /> 背景主題
+            </h3>
+            <div className="grid grid-cols-2 gap-3 rounded-3xl border-2 border-[#FFE4B5] bg-white p-3">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  updateSettings({ themeMode: 'dark' });
+                }}
+                aria-pressed={settings.themeMode === 'dark'}
+                className={`btn-candy flex min-h-14 items-center justify-center gap-2 rounded-2xl border-3 px-4 text-base font-extrabold ${
+                  settings.themeMode === 'dark'
+                    ? 'border-[#35407A] bg-[#242C58] text-[#FFE8A3]'
+                    : 'border-[#F0E3CE] bg-[#FFFDF8] text-[#6E5644]'
+                }`}
+              >
+                <UiIcon name="moon" className="h-6 w-6" />
+                深色星空（預設）
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  updateSettings({ themeMode: 'light' });
+                }}
+                aria-pressed={settings.themeMode === 'light'}
+                className={`btn-candy flex min-h-14 items-center justify-center gap-2 rounded-2xl border-3 px-4 text-base font-extrabold ${
+                  settings.themeMode === 'light'
+                    ? 'border-[#FFB74D] bg-[#FFF3C4] text-[#8A5A00]'
+                    : 'border-[#F0E3CE] bg-[#FFFDF8] text-[#6E5644]'
+                }`}
+              >
+                <UiIcon name="sun" className="h-6 w-6" />
+                淺色晴天
+              </button>
+            </div>
+          </section>
+
           {/* ───── 聲音設定 ───── */}
           <section className="flex flex-col gap-4">
             <h3 className="text-xl font-extrabold text-[#4A3728]"><UiIcon name="music" className="h-7 w-7" /> 聲音設定</h3>

@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS: Settings = {
   sfxVolume: 0.6,
   speechRate: 0.8,
   brushColor: '#FF7EB6',
+  themeMode: 'dark',
 };
 
 function createDefaultProgress(settings: Settings = DEFAULT_SETTINGS): UserProgress {
@@ -72,6 +73,7 @@ function sanitizeSettings(raw: unknown): Settings {
       typeof s.brushColor === 'string' && s.brushColor.trim() !== ''
         ? s.brushColor
         : DEFAULT_SETTINGS.brushColor,
+    themeMode: s.themeMode === 'light' || s.themeMode === 'dark' ? s.themeMode : DEFAULT_SETTINGS.themeMode,
   };
 }
 

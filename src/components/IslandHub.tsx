@@ -119,7 +119,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
   };
 
   return (
-    <div className="min-h-[100dvh] w-full" style={{ background: meta.bg }}>
+    <div className="min-h-[100dvh] w-full" style={progress.settings.themeMode === 'dark' ? undefined : { background: meta.bg }}>
       <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
         {/* ───── 頂部：返回鍵與島嶼標題 ───── */}
         <header className="flex items-center gap-3 sm:gap-4">

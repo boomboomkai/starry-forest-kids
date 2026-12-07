@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { IslandId, LearningItem, StoryBook } from './types/game';
-import { GameProgressProvider } from './store/gameStore';
+import { GameProgressProvider, useGameProgress } from './store/gameStore';
 import { NUMBER_CHALLENGES, getItemsByIsland } from './data';
 import { getStoryByItemId } from './data/stories';
 import { soundEngine } from './audio/soundEngine';
@@ -82,11 +82,20 @@ function pickItemsForGroup(island: IslandId, group?: number): LearningItem[] {
 }
 
 function AppContent() {
+  const { progress } = useGameProgress();
+  const themeMode = progress.settings.themeMode;
   const [view, setView] = useState<View>({ name: 'home' });
   const [parentOpen, setParentOpen] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
 
   const theme: 'home' | IslandId = islandOfView(view) ?? 'home';
+
+  // 同步深色／淺色背景主題到 <html>，供全域樣式即時切換
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = themeMode;
+    }
+  }, [themeMode]);
 
   // 首次使用者互動時啟動音效引擎
   useEffect(() => {
@@ -252,7 +261,7 @@ function AppContent() {
 
   return (
     <div className="relative min-h-screen select-none">
-      <FloatingScenery variant={theme} />
+      <FloatingScenery variant={theme} themeMode={themeMode} />
       {renderView()}
       <ParentModal isOpen={parentOpen} onClose={() => setParentOpen(false)} />
     </div>

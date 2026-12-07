@@ -11,13 +11,38 @@
     min-height: 100%;
     min-height: 100dvh;
     font-family: 'Fredoka', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-    background-color: #FFF9EC;
-    color: #3B2F2F;
+    background-color: #181D38;
+    color: #FFF7E6;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
+
+  html[data-theme='light'] body {
+    background-color: #FFF9EC;
+    color: #3B2F2F;
+  }
+}
+
+/* 深色主題下：卡片內部維持溫柔繪本深褐字色，背景上的頂部標題／提示自動轉為明亮星光色 */
+html[data-theme='dark'] .storybook-card {
+  background: rgba(255, 251, 242, 0.95);
+  border-color: #F5C77E;
+  color: #3B2F2F;
+  box-shadow: 0 10px 0 rgba(10, 12, 32, 0.45), 0 18px 36px rgba(8, 10, 28, 0.45);
+}
+
+html[data-theme='dark'] header h1,
+html[data-theme='dark'] header p,
+html[data-theme='dark'] .theme-surface-text {
+  color: #FFF7E6 !important;
+  text-shadow: 0 2px 10px rgba(10, 14, 38, 0.55);
+}
+
+html[data-theme='dark'] .theme-surface-subtext {
+  color: #D7DEF7 !important;
 }
 
 /* 全裝置安全區域與響應式容器輔助類別 */

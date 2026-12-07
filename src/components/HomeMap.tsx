@@ -194,6 +194,13 @@ export const HomeMap: React.FC<HomeMapProps> = ({
     onOpenSettings();
   };
 
+  const isDark = settings.themeMode === 'dark';
+  const handleToggleTheme = () => {
+    soundEngine.init();
+    soundEngine.playClick();
+    updateSettings({ themeMode: isDark ? 'light' : 'dark' });
+  };
+
   return (
     // 外層負責安全區域與整頁高度，內層容器依螢幕寬度放大（筆電／桌機充分運用橫向空間）
     <div className="safe-pt safe-pb min-h-[100dvh] w-full">
@@ -214,6 +221,17 @@ export const HomeMap: React.FC<HomeMapProps> = ({
             ) : (
               <VolumeX className="h-6 w-6 sm:h-8 sm:w-8" strokeWidth={2.6} />
             )}
+          </button>
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label={isDark ? '切換為淺色背景' : '切換為深色背景'}
+            className={`btn-candy flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white px-2.5 text-sm font-extrabold sm:h-16 sm:px-4 sm:text-lg lg:h-14 2xl:h-16 ${
+              isDark ? 'bg-[#35407A] text-[#FFE8A3]' : 'bg-[#FFF3C4] text-[#8A5A00]'
+            }`}
+          >
+            <UiIcon name={isDark ? 'moon' : 'sun'} className="h-6 w-6 sm:h-7 sm:w-7" />
+            <span className="hidden sm:inline">{isDark ? '深色' : '淺色'}</span>
           </button>
           <button
             type="button"
@@ -259,7 +277,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
           <span className="text-[#4D96FF] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">小樂園</span>
           <UiIcon name="star" className="animate-twinkle ml-2 h-7 w-7 sm:h-10 sm:w-10" />
         </h1>
-        <p className="text-base font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
+        <p className="theme-surface-subtext text-base font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
       </div>
 
       {/* ───── 小熊波波歡迎互動 ───── */}

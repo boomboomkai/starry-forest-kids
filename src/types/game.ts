@@ -118,6 +118,8 @@ export interface UserProgress {
     sfxVolume: number;
     speechRate: number; // 0.65 ~ 1.0，預設 0.8 適合幼兒
     brushColor: string;
+    /** 背景主題模式：預設深色星空（dark），可切換為淺色晴天（light） */
+    themeMode: 'dark' | 'light';
   };
 }
 
