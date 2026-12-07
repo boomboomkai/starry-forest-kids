@@ -23,7 +23,7 @@ function lookupAudioUrl(text: string, lang: Language): string | null {
   const key = `${lang}|${text.trim()}`;
   const file = AUDIO_MANIFEST[key];
   if (!file) return null;
-  return `${getAudioBaseUrl()}${file}?v=6`;
+  return `${getAudioBaseUrl()}${file}?v=7`;
 }
 
 class SpeechEngine {
