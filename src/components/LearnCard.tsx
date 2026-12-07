@@ -11,6 +11,7 @@ import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { MascotCompanion, type MascotMood } from './animations/MascotCompanion';
+import { ExampleVisual } from './ExampleVisual';
 
 interface LearnCardProps {
   item: LearningItem;
@@ -378,12 +379,14 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                   className="storybook-card btn-candy flex items-center gap-4 rounded-[2rem] p-4 text-left sm:flex-col sm:text-center"
                   style={tappedExample === i ? { borderColor: item.color } : undefined}
                 >
-                  <span
-                    key={tappedExample === i ? `tap-${exampleTap}` : 'idle'}
-                    className={`text-6xl ${tappedExample === i ? 'animate-pop-in' : ''}`}
-                  >
-                    {ex.emoji}
-                  </span>
+                  <ExampleVisual
+                    word={ex.word}
+                    emoji={ex.emoji}
+                    sizeClass="h-20 w-20 sm:h-28 sm:w-28"
+                    emojiClass="text-6xl"
+                    animKey={tappedExample === i ? `tap-${exampleTap}` : 'idle'}
+                    animatePop={tappedExample === i}
+                  />
                   <span className="flex flex-col">
                     <span className="text-2xl font-extrabold text-[#4A3728]">{ex.word}</span>
                     <span className="text-lg font-bold text-[#8A6A4F]">{ex.subtext}</span>

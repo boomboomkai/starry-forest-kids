@@ -11,6 +11,7 @@ import { speechEngine } from '../../engine/speechEngine';
 import { useGameProgress } from '../../store/gameStore';
 import { CelebrationOverlay } from '../animations/CelebrationOverlay';
 import { MascotCompanion, type MascotMood } from '../animations/MascotCompanion';
+import { ExampleVisual } from '../ExampleVisual';
 
 interface MatchTrainGameProps {
   island: 'bopomofo' | 'alphabet';
@@ -264,9 +265,14 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
           className="flex flex-col items-center gap-1.5 rounded-[1.75rem] bg-[#FFF8E1] px-8 py-4 transition-transform active:scale-95 sm:gap-2 sm:rounded-[2rem] sm:px-10 sm:py-5"
           aria-label={`聽聽看：${question.example.word}`}
         >
-          <span key={`${roundId}-${qIndex}`} className="animate-pop-in text-[5rem] leading-none sm:text-[7rem]">
-            {question.example.emoji}
-          </span>
+          <ExampleVisual
+            word={question.example.word}
+            emoji={question.example.emoji}
+            sizeClass="h-28 w-28 sm:h-36 sm:w-36"
+            emojiClass="text-[5rem] sm:text-[7rem]"
+            animKey={`${roundId}-${qIndex}`}
+            animatePop
+          />
           <span className="text-3xl font-black text-[#4A3728] sm:text-4xl">{question.example.word}</span>
           <span className="text-lg font-bold text-[#A07856] sm:text-xl">{question.example.subtext}</span>
         </button>
