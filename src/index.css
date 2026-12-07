@@ -109,3 +109,32 @@
 .animate-bubble-float {
   animation: bubbleFloat 3.4s ease-in-out infinite;
 }
+
+/* 繪本翻頁進場與彩蛋粒子動畫 */
+@keyframes pageTurnIn {
+  0% { opacity: 0; transform: perspective(900px) rotateY(-12deg) scale(0.96); }
+  100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+}
+
+@keyframes floatBurst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+  100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -44px)) scale(1.25); }
+}
+
+@keyframes sunSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.animate-page-turn {
+  animation: pageTurnIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-burst {
+  animation: floatBurst 0.85s ease-out forwards;
+}
+
+.animate-sun-spin {
+  animation: sunSpin 16s linear infinite;
+}

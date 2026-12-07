@@ -19,6 +19,8 @@ interface LearnCardProps {
   onGoTrace: () => void;
   onPrev?: () => void;
   onNext?: () => void;
+  /** 有專屬繪本時才傳入：開啟互動繪本故事 */
+  onOpenStory?: () => void;
 }
 
 /** 數數用中文數字（索引即數值） */
@@ -27,7 +29,7 @@ const CN_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八
 /** 量詞前的數字讀法（2 要唸「兩」） */
 const quantityWord = (n: number) => (n === 2 ? '兩' : CN_NUMBERS[n] ?? String(n));
 
-export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, onPrev, onNext }) => {
+export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, onPrev, onNext, onOpenStory }) => {
   const { progress, markLearned } = useGameProgress();
   const rate = progress.settings.speechRate;
   const isAlphabet = item.island === 'alphabet';
@@ -165,6 +167,12 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
     if (unlockedSticker) setNewSticker(unlockedSticker);
     speechEngine.stop();
     onGoTrace();
+  };
+
+  const handleOpenStory = () => {
+    soundEngine.playClick();
+    speechEngine.stop();
+    onOpenStory?.();
   };
 
   const handleBack = () => {
@@ -395,6 +403,21 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
               ))}
             </div>
           </section>
+        )}
+
+        {/* ───── 聽繪本故事糖果大按鈕（有專屬繪本才顯示） ───── */}
+        {onOpenStory && (
+          <button
+            type="button"
+            onClick={handleOpenStory}
+            className="btn-candy mt-2 flex min-h-20 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#FFD166] via-[#FFB347] to-[#FF8C42] px-3 text-lg font-extrabold text-white min-[380px]:text-xl sm:min-h-24 sm:gap-3 sm:px-6 sm:text-3xl"
+          >
+            <span className="animate-float-slow shrink-0 text-2xl sm:text-4xl">📖</span>
+            <span className="shrink-0 whitespace-nowrap [text-shadow:0_2px_0_rgba(160,82,20,0.35)]">
+              聽『{item.symbol}』的繪本故事
+            </span>
+            <span className="animate-twinkle shrink-0 text-2xl sm:text-4xl">🌟</span>
+          </button>
         )}
 
         {/* ───── 去描紅大按鈕 ───── */}

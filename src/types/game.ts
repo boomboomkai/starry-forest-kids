@@ -133,11 +133,56 @@ export interface TracingCanvasProps {
   onStrokeStart?: () => void;
 }
 
+/** 繪本頁面上的可點擊互動彩蛋 */
+export interface StoryHotspot {
+  id: string;
+  /** 對應繪本元素視覺類型（由 StorySceneStage 渲染動畫） */
+  visualKey: 'dad' | 'cup' | 'icecream' | 'bear' | 'bopomofo-b' | 'sun' | 'butterfly';
+  /** 畫布相對位置百分比 (0..100) */
+  x: number;
+  y: number;
+  /** 點擊時顯示的小泡泡文字 */
+  label: string;
+  /** 點擊時朗讀的可愛台詞 */
+  speechText: string;
+}
+
+/** 繪本單頁資料 */
+export interface StoryPage {
+  pageNumber: number;
+  /** 舞台場景主題（由 Antigravity 動畫舞台渲染） */
+  sceneId: 'sunny-park' | 'picnic-cup' | 'icecream-magic' | 'b-hug-ending';
+  /** 頁面小標題 */
+  title: string;
+  /** 說故事旁白文字（溫柔短句，適合 3-5 歲） */
+  narration: string;
+  /** 畫面下方給家長或小朋友的互動提示 */
+  interactionHint: string;
+  /** 本頁強調的學習關鍵字 */
+  highlightWords: string[];
+  /** 可點擊觸發動畫與配音的互動彩蛋 */
+  hotspots: StoryHotspot[];
+}
+
+/** 單一學習項目的專屬互動繪本（可擴充至全部 37 注音 + 26 字母 + 10 數字） */
+export interface StoryBook {
+  id: string;
+  /** 對應的學習項目 ID（例如 'bpmf-b'） */
+  itemId: string;
+  symbol: string;
+  title: string;
+  subtitle: string;
+  accentColor: string;
+  pages: StoryPage[];
+}
+
 /** 音效引擎介面（由 Antigravity 實作，Claude/Codex 直接呼叫） */
 export interface SoundEngineAPI {
   init(): void;
   playClick(): void;
   playPop(): void;
+  playPageTurn(): void;
+  playMagicChime(): void;
   playStrokeStep(stepIndex: number): void;
   playStrokeComplete(): void;
   playSuccessFanfare(): void;
@@ -145,7 +190,7 @@ export interface SoundEngineAPI {
   playStarCollect(): void;
   playStickerUnlock(): void;
   playBrushSparkle(): void;
-  startBgm(theme: 'home' | IslandId): void;
+  startBgm(theme: 'home' | 'story' | IslandId): void;
   stopBgm(): void;
   setBgmEnabled(enabled: boolean): void;
   setSfxEnabled(enabled: boolean): void;

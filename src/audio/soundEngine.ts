@@ -5,7 +5,7 @@
 
 import type { IslandId, SoundEngineAPI } from '../types/game';
 
-type BgmTheme = 'home' | IslandId;
+type BgmTheme = 'home' | 'story' | IslandId;
 
 interface MelodyNote {
   freq: number;
@@ -98,6 +98,32 @@ const THEMES: Record<BgmTheme, { tempo: number; notes: MelodyNote[] }> = {
       { freq: N.C5, beats: 2, bassFreq: N.C3 },
     ],
   },
+  // 繪本故事專屬：慢板溫暖搖籃音樂盒旋律（3/4 拍圓舞曲感，不搶旁白人聲）
+  story: {
+    tempo: 88,
+    notes: [
+      { freq: N.E5, beats: 1.5, bassFreq: N.C3 },
+      { freq: N.G5, beats: 0.5 },
+      { freq: N.C5, beats: 1 },
+      { freq: N.D5, beats: 1.5, bassFreq: N.G3 },
+      { freq: N.F5, beats: 0.5 },
+      { freq: N.B4, beats: 1 },
+      { freq: N.C5, beats: 1.5, bassFreq: N.A3 },
+      { freq: N.E5, beats: 0.5 },
+      { freq: N.A4, beats: 1 },
+      { freq: N.G4, beats: 2, bassFreq: N.F3 },
+      { freq: N.REST, beats: 1 },
+      { freq: N.F4, beats: 1, bassFreq: N.F3 },
+      { freq: N.A4, beats: 1 },
+      { freq: N.C5, beats: 1 },
+      { freq: N.E5, beats: 1.5, bassFreq: N.C3 },
+      { freq: N.D5, beats: 0.5 },
+      { freq: N.C5, beats: 1 },
+      { freq: N.D5, beats: 2, bassFreq: N.G3 },
+      { freq: N.C5, beats: 2, bassFreq: N.C3 },
+      { freq: N.REST, beats: 2 },
+    ],
+  },
 };
 
 class SoundEngine implements SoundEngineAPI {
@@ -177,6 +203,42 @@ class SoundEngine implements SoundEngineAPI {
     if (!this.sfxEnabled) return;
     this.playTone(360, 0.12, this.sfxVolume * 0.45, 'sine', 0, 880);
     this.playTone(720, 0.07, this.sfxVolume * 0.2, 'triangle', 0.04, 1100);
+  }
+
+  /** 繪本翻頁紙張輕柔沙沙聲 + 溫柔木琴尾音 */
+  public playPageTurn(): void {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureContext();
+    if (ctx) {
+      const length = Math.floor(ctx.sampleRate * 0.18);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        const env = Math.sin((i / length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.22;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, ctx.currentTime);
+      filter.Q.setValueAtTime(1.2, ctx.currentTime);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(this.sfxVolume * 0.35, ctx.currentTime);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    }
+    this.playTone(N.E5, 0.14, this.sfxVolume * 0.2, 'sine', 0.05, N.G5);
+  }
+
+  /** 繪本彩蛋互動魔法風鈴音 */
+  public playMagicChime(): void {
+    if (!this.sfxEnabled) return;
+    [N.E5, N.G5, N.B4 * 2, N.C6].forEach((f, idx) => {
+      this.playTone(f, 0.26, this.sfxVolume * 0.28, 'sine', idx * 0.055);
+    });
   }
 
   public playStrokeStep(stepIndex: number): void {

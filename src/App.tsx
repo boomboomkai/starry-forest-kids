@@ -6,9 +6,10 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import type { IslandId, LearningItem } from './types/game';
+import type { IslandId, LearningItem, StoryBook } from './types/game';
 import { GameProgressProvider } from './store/gameStore';
 import { NUMBER_CHALLENGES, getItemsByIsland } from './data';
+import { getStoryByItemId } from './data/stories';
 import { soundEngine } from './audio/soundEngine';
 import { speechEngine } from './engine/speechEngine';
 import { FloatingScenery } from './components/animations/FloatingScenery';
@@ -16,6 +17,7 @@ import { HomeMap } from './components/HomeMap';
 import { IslandHub } from './components/IslandHub';
 import { LearnCard } from './components/LearnCard';
 import { TracePracticeView } from './components/TracePracticeView';
+import { StoryBookPlayer } from './components/StoryBookPlayer';
 import { StickerBook } from './components/StickerBook';
 import { ParentModal } from './components/ParentModal';
 import { BubblePopGame } from './components/games/BubblePopGame';
@@ -28,11 +30,12 @@ type View =
   | { name: 'island'; island: IslandId }
   | { name: 'learn'; item: LearningItem }
   | { name: 'trace'; item: LearningItem }
+  | { name: 'story'; item: LearningItem; story: StoryBook }
   | { name: 'bubble'; island: IslandId; group?: number }
   | { name: 'apply'; island: IslandId; group?: number }
   | { name: 'stickers' };
 
-/** 取得畫面所屬的島嶼（決定背景音樂與場景） */
+/** 取得畫面所屬的島嶼（決定背景場景；繪本畫面的背景音樂另外切換為故事音樂盒） */
 function islandOfView(view: View): IslandId | null {
   switch (view.name) {
     case 'island':
@@ -41,6 +44,7 @@ function islandOfView(view: View): IslandId | null {
       return view.island;
     case 'learn':
     case 'trace':
+    case 'story':
       return view.item.island;
     default:
       return null;
@@ -86,10 +90,11 @@ function AppContent() {
     return () => events.forEach((e) => window.removeEventListener(e, unlock));
   }, [audioReady]);
 
-  // 依所在島嶼切換背景音樂
+  // 依所在島嶼切換背景音樂；繪本畫面改播溫柔的故事音樂盒
+  const bgmTheme: 'home' | 'story' | IslandId = view.name === 'story' ? 'story' : theme;
   useEffect(() => {
-    if (audioReady) soundEngine.startBgm(theme);
-  }, [audioReady, theme]);
+    if (audioReady) soundEngine.startBgm(bgmTheme);
+  }, [audioReady, bgmTheme]);
 
   // 換畫面時停止上一頁的朗讀並捲回頂端
   const go = useCallback((next: View) => {
@@ -125,6 +130,8 @@ function AppContent() {
 
       case 'learn': {
         const { prev, next } = neighborItemsOf(view.item);
+        // 只有準備好專屬繪本的項目才顯示「聽繪本故事」按鈕
+        const story = getStoryByItemId(view.item.id);
         return (
           <LearnCard
             key={view.item.id}
@@ -133,9 +140,20 @@ function AppContent() {
             onGoTrace={() => go({ name: 'trace', item: view.item })}
             onPrev={prev ? () => go({ name: 'learn', item: prev }) : undefined}
             onNext={next ? () => go({ name: 'learn', item: next }) : undefined}
+            onOpenStory={story ? () => go({ name: 'story', item: view.item, story }) : undefined}
           />
         );
       }
+
+      case 'story':
+        return (
+          <StoryBookPlayer
+            key={view.story.id}
+            story={view.story}
+            onBack={() => go({ name: 'learn', item: view.item })}
+            onGoTrace={() => go({ name: 'trace', item: view.item })}
+          />
+        );
 
       case 'trace': {
         const { next } = neighborItemsOf(view.item);

@@ -15,6 +15,10 @@ interface CelebrationOverlayProps {
   onReplay?: () => void;
   onNext?: () => void;
   onClose?: () => void;
+  /** 自訂「再玩一次」按鈕文字（選填） */
+  replayLabel?: string;
+  /** 自訂「下一個」按鈕文字（選填） */
+  nextLabel?: string;
 }
 
 const CONFETTI_COLORS = ['#FF7BA9', '#FFD166', '#6BCB77', '#4D96FF', '#B388FF', '#FF9F45'];
@@ -29,6 +33,8 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
   onReplay,
   onNext,
   onClose,
+  replayLabel = '🔄 再玩一次',
+  nextLabel = '下一個 ➡️',
 }) => {
   useEffect(() => {
     if (visible) {
@@ -121,9 +127,9 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
                 soundEngine.playClick();
                 onReplay();
               }}
-              className="btn-candy rounded-full bg-[#FFE082] px-6 py-3 text-lg font-black text-[#5D4037]"
+              className="btn-candy shrink-0 whitespace-nowrap rounded-full bg-[#FFE082] px-6 py-3 text-lg font-black text-[#5D4037]"
             >
-              🔄 再玩一次
+              {replayLabel}
             </button>
           )}
           {onNext && (
@@ -133,9 +139,9 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
                 soundEngine.playClick();
                 onNext();
               }}
-              className="btn-candy rounded-full bg-[#6BCB77] px-7 py-3 text-lg font-black text-white"
+              className="btn-candy shrink-0 whitespace-nowrap rounded-full bg-[#6BCB77] px-7 py-3 text-lg font-black text-white"
             >
-              下一個 ➡️
+              {nextLabel}
             </button>
           )}
           {!onNext && onClose && (
