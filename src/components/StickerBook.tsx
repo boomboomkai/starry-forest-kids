@@ -10,6 +10,7 @@ import type { StickerItem } from '../types/game';
 import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
+import { ExampleVisual } from './ExampleVisual';
 import { STICKERS_DATA } from '../data';
 
 interface StickerBookProps {
@@ -144,14 +145,16 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
                         ✨
                       </span>
                     )}
-                    <span
-                      key={isTapped ? `tap-${tapped?.stamp}` : 'idle'}
-                      className={`text-7xl sm:text-8xl ${isTapped ? 'animate-pop-in' : ''} ${
-                        isOwned ? 'drop-shadow-[0_4px_0_rgba(255,255,255,1)]' : 'opacity-20 brightness-0'
-                      }`}
-                    >
-                      {sticker.emoji}
-                    </span>
+                    <ExampleVisual
+                      emoji={sticker.emoji}
+                      alt={sticker.name}
+                      shape="circle"
+                      sizeClass="h-20 w-20 sm:h-24 sm:w-24"
+                      emojiClass="text-7xl sm:text-8xl"
+                      animKey={isTapped ? `tap-${tapped?.stamp}` : 'idle'}
+                      animatePop={isTapped}
+                      silhouette={!isOwned}
+                    />
                     {!isOwned && (
                       <span className="absolute text-4xl font-extrabold text-[#B9A089]" aria-hidden>
                         ?

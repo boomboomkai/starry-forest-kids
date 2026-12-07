@@ -1,5 +1,5 @@
 /**
- * 生活範例詞彙 -> 原創水彩繪本插畫對照表（自動產生）
+ * 生活範例詞彙與 Emoji -> 原創水彩繪本插畫對照表（自動產生）
  * 圖片存放於 public/assets/examples/
  */
 
@@ -179,10 +179,134 @@ export const EXAMPLE_IMAGE_MAP: Record<string, string> = {
   "Pig": "ex-116.jpg"
 };
 
-/** 取得詞彙對應的繪本插畫 URL（若尚未生成則回傳 null，自動降級顯示 Emoji） */
-export function getExampleImageUrl(word: string): string | null {
-  const file = EXAMPLE_IMAGE_MAP[word];
-  if (!file) return null;
+export const EMOJI_IMAGE_MAP: Record<string, string> = {
+  "👨": "ex-001.jpg",
+  "🥤": "ex-002.jpg",
+  "🍦": "ex-003.jpg",
+  "🍇": "ex-004.jpg",
+  "🍎": "ex-005.jpg",
+  "🦀": "ex-006.jpg",
+  "👩": "ex-007.jpg",
+  "🐱": "ex-008.jpg",
+  "👒": "ex-009.jpg",
+  "✈️": "ex-010.jpg",
+  "🍯": "ex-011.jpg",
+  "🏠": "ex-012.jpg",
+  "🐘": "ex-013.jpg",
+  "🎂": "ex-014.jpg",
+  "👦": "ex-015.jpg",
+  "🐰": "ex-016.jpg",
+  "☀️": "ex-017.jpg",
+  "🍬": "ex-018.jpg",
+  "🥛": "ex-019.jpg",
+  "🍋": "ex-020.jpg",
+  "🎃": "ex-021.jpg",
+  "🐯": "ex-022.jpg",
+  "🏀": "ex-023.jpg",
+  "🕯️": "ex-024.jpg",
+  "🐶": "ex-026.jpg",
+  "🕊️": "ex-027.jpg",
+  "🦖": "ex-028.jpg",
+  "👖": "ex-029.jpg",
+  "🥢": "ex-030.jpg",
+  "🦛": "ex-031.jpg",
+  "🌸": "ex-032.jpg",
+  "🦋": "ex-033.jpg",
+  "🥚": "ex-034.jpg",
+  "🍊": "ex-035.jpg",
+  "🐠": "ex-036.jpg",
+  "🎈": "ex-037.jpg",
+  "🐸": "ex-038.jpg",
+  "🐧": "ex-039.jpg",
+  "🍉": "ex-040.jpg",
+  "⭐": "ex-041.jpg",
+  "🐼": "ex-042.jpg",
+  "🕷️": "ex-043.jpg",
+  "🎋": "ex-044.jpg",
+  "🐙": "ex-045.jpg",
+  "🦒": "ex-046.jpg",
+  "🍴": "ex-047.jpg",
+  "🍚": "ex-048.jpg",
+  "🦁": "ex-049.jpg",
+  "📖": "ex-050.jpg",
+  "🍓": "ex-058.jpg",
+  "🌅": "ex-052.jpg",
+  "🐄": "ex-053.jpg",
+  "🌭": "ex-054.jpg",
+  "🟣": "ex-055.jpg",
+  "👄": "ex-056.jpg",
+  "⚽": "ex-057.jpg",
+  "🦔": "ex-059.jpg",
+  "🌈": "ex-060.jpg",
+  "🌳": "ex-061.jpg",
+  "🐿️": "ex-062.jpg",
+  "🥪": "ex-063.jpg",
+  "👕": "ex-064.jpg",
+  "🦆": "ex-065.jpg",
+  "👓": "ex-066.jpg",
+  "🐢": "ex-067.jpg",
+  "🧦": "ex-068.jpg",
+  "🐟": "ex-070.jpg",
+  "☂️": "ex-071.jpg",
+  "🌙": "ex-072.jpg",
+  "🛋️": "ex-074.jpg",
+  "📯": "ex-075.jpg",
+  "👵": "ex-076.jpg",
+  "🍍": "ex-077.jpg",
+  "🤗": "ex-078.jpg",
+  "🦢": "ex-079.jpg",
+  "🎤": "ex-080.jpg",
+  "💧": "ex-081.jpg",
+  "🦅": "ex-082.jpg",
+  "🏃": "ex-083.jpg",
+  "🐒": "ex-084.jpg",
+  "🧤": "ex-085.jpg",
+  "🐕": "ex-026.jpg",
+  "⛵": "ex-086.jpg",
+  "🍽️": "ex-087.jpg",
+  "🧺": "ex-088.jpg",
+  "🚪": "ex-089.jpg",
+  "🪴": "ex-090.jpg",
+  "☁️": "ex-091.jpg",
+  "🍌": "ex-092.jpg",
+  "🐑": "ex-093.jpg",
+  "🎹": "ex-094.jpg",
+  "🏮": "ex-095.jpg",
+  "🐝": "ex-096.jpg",
+  "🪁": "ex-097.jpg",
+  "👂": "ex-098.jpg",
+  "🧒": "ex-099.jpg",
+  "2️⃣": "ex-112.jpg",
+  "🐜": "ex-100.jpg",
+  "🚗": "ex-101.jpg",
+  "🍩": "ex-102.jpg",
+  "🧝": "ex-103.jpg",
+  "🎁": "ex-104.jpg",
+  "🐐": "ex-105.jpg",
+  "🐴": "ex-106.jpg",
+  "🐞": "ex-107.jpg",
+  "🧊": "ex-108.jpg",
+  "🛩️": "ex-010.jpg",
+  "🐂": "ex-053.jpg",
+  "🐷": "ex-116.jpg",
+  "6️⃣": "ex-113.jpg",
+  "0️⃣": "ex-114.jpg",
+  "📅": "ex-109.jpg",
+  "🦶": "ex-110.jpg",
+  "🎳": "ex-111.jpg",
+  "👧": "ex-099.jpg",
+  "👶": "ex-015.jpg",
+  "🌟": "ex-041.jpg"
+};
+
+function toExampleUrl(file: string): string {
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
   return `${base.endsWith('/') ? base : `${base}/`}assets/examples/${file}`;
+}
+
+/** 取得詞彙（或對應 Emoji）的繪本插畫 URL（若尚未生成則回傳 null，自動降級顯示 Emoji） */
+export function getExampleImageUrl(word?: string, emoji?: string): string | null {
+  const file = (word && EXAMPLE_IMAGE_MAP[word]) || (emoji && EMOJI_IMAGE_MAP[emoji]);
+  if (!file) return null;
+  return toExampleUrl(file);
 }

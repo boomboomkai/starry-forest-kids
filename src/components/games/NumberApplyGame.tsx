@@ -15,6 +15,7 @@ import { speechEngine } from '../../engine/speechEngine';
 import { useGameProgress } from '../../store/gameStore';
 import { CelebrationOverlay } from '../animations/CelebrationOverlay';
 import { MascotCompanion, type MascotMood } from '../animations/MascotCompanion';
+import { ExampleVisual } from '../ExampleVisual';
 
 interface NumberApplyGameProps {
   challenges: NumberChallenge[];
@@ -179,7 +180,7 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
               className="animate-pop-in relative flex h-16 w-16 items-center justify-center text-5xl"
               aria-label="拿回來一個"
             >
-              {challenge.emoji}
+              <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-12 w-12 sm:h-14 sm:w-14" emojiClass="text-5xl" />
               <span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#FF7043] text-sm font-black text-white">
                 {i + 1}
               </span>
@@ -203,7 +204,7 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
             className="btn-candy flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl"
             aria-label={`餵一個${challenge.emoji}`}
           >
-            {challenge.emoji}
+            <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-14 w-14 sm:h-16 sm:w-16" emojiClass="text-5xl" />
           </button>
         ))}
       </div>
@@ -255,9 +256,7 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
       >
         <div className="flex flex-wrap items-end justify-center gap-1">
           {Array.from({ length: count }).map((_, i) => (
-            <span key={i} className="text-5xl">
-              {challenge.emoji}
-            </span>
+            <ExampleVisual key={i} emoji={challenge.emoji} shape="circle" sizeClass="h-11 w-11 sm:h-14 sm:w-14" emojiClass="text-5xl" />
           ))}
         </div>
         <div className="text-7xl leading-none" aria-hidden="true">🧺</div>
@@ -337,7 +336,7 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
       } shadow-md`}
       aria-label={marks[idx] > 0 ? `第 ${marks[idx]} 個` : `數一數這個${challenge.emoji}`}
     >
-      {challenge.emoji}
+      <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-11 w-11 sm:h-16 sm:w-16" emojiClass="text-3xl sm:text-5xl" />
       {marks[idx] > 0 && (
         <span className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#4D96FF] text-xs font-black text-white sm:-right-2 sm:-top-2 sm:h-8 sm:w-8 sm:text-base">
           {marks[idx]}

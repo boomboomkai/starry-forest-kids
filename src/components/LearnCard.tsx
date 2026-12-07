@@ -251,7 +251,15 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                 <Volume2 className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.8} />
                 點我
               </span>
-              <span className="animate-float-slow absolute -left-2 -top-2 text-4xl sm:-left-3 sm:-top-3 sm:text-5xl">{item.emoji}</span>
+              <ExampleVisual
+                word={item.examples[0]?.word}
+                emoji={item.emoji}
+                alt={item.name}
+                shape="circle"
+                sizeClass="h-12 w-12 sm:h-16 sm:w-16"
+                emojiClass="text-4xl sm:text-5xl"
+                className="animate-float-slow absolute -left-3 -top-3 shadow-md"
+              />
             </button>
 
             <button
@@ -349,9 +357,15 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                     }`}
                     style={mark > 0 ? { backgroundColor: `${item.color}55` } : undefined}
                   >
-                    <span key={bounceStamps[i] ?? 0} className="animate-pop-in text-3xl sm:text-6xl">
-                      {item.emoji}
-                    </span>
+                    <ExampleVisual
+                      emoji={item.emoji}
+                      alt={item.name}
+                      shape="rounded"
+                      sizeClass="h-10 w-10 sm:h-16 sm:w-16"
+                      emojiClass="text-3xl sm:text-6xl"
+                      animKey={bounceStamps[i] ?? 0}
+                      animatePop
+                    />
                     {mark > 0 && (
                       <span
                         className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs font-extrabold text-white shadow sm:-right-2 sm:-top-2 sm:h-10 sm:w-10 sm:border-4 sm:text-xl"

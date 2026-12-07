@@ -12,6 +12,7 @@ import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { getItemsByIsland, STICKERS_DATA } from '../data';
 import { MascotCompanion, type MascotMood } from './animations/MascotCompanion';
+import { ExampleVisual } from './ExampleVisual';
 
 interface HomeMapProps {
   onSelectIsland: (island: IslandId) => void;
@@ -234,7 +235,14 @@ export const HomeMap: React.FC<HomeMapProps> = ({ onSelectIsland, onOpenStickers
                     e.currentTarget.style.display = 'none';
                   }}
                 />
-                <span className="animate-float-slow absolute bottom-2 right-3 text-5xl drop-shadow-md">{island.emoji}</span>
+                <ExampleVisual
+                  emoji={island.emoji}
+                  alt={island.title}
+                  shape="circle"
+                  sizeClass="h-14 w-14 sm:h-16 sm:w-16"
+                  emojiClass="text-5xl"
+                  className="animate-float-slow absolute bottom-2 right-3 shadow-md"
+                />
                 {/* 三顆星評等 */}
                 <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-white/90 px-3 py-1 shadow">
                   {[0, 1, 2].map((s) => (

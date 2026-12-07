@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LearningItem } from '../types/game';
 import { TracingCanvas } from './TracingCanvas';
 import { MascotCompanion, type MascotMood } from './animations/MascotCompanion';
+import { ExampleVisual } from './ExampleVisual';
 import { CelebrationOverlay } from './animations/CelebrationOverlay';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
@@ -150,8 +151,15 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
         >
           ⬅️ 回去
         </button>
-        <h1 className="flex min-w-0 items-center gap-1.5 truncate text-xl font-black text-[#4A3728] sm:gap-2 sm:text-3xl">
-          <span className="shrink-0 text-2xl sm:text-4xl">{item.emoji}</span>
+        <h1 className="flex min-w-0 items-center gap-2 truncate text-xl font-black text-[#4A3728] sm:text-3xl">
+          <ExampleVisual
+            word={item.examples[0]?.word}
+            emoji={item.emoji}
+            alt={item.name}
+            shape="circle"
+            sizeClass="h-9 w-9 sm:h-12 sm:w-12"
+            emojiClass="text-2xl sm:text-4xl"
+          />
           <span className="truncate">描一描「{symbol}」</span>
           {alreadyTraced && <span className="shrink-0 text-xl sm:text-2xl" title="已經寫過囉">✅</span>}
         </h1>

@@ -12,6 +12,7 @@ import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { getItemsByIsland } from '../data';
 import { MascotCompanion } from './animations/MascotCompanion';
+import { ExampleVisual } from './ExampleVisual';
 
 interface IslandHubProps {
   island: IslandId;
@@ -129,8 +130,15 @@ export const IslandHub: React.FC<IslandHubProps> = ({
           >
             <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold sm:text-5xl" style={{ color: meta.color }}>
-            <span className="animate-float-slow inline-block">{meta.emoji}</span>
+          <h1 className="flex items-center gap-2.5 text-2xl font-extrabold sm:text-5xl" style={{ color: meta.color }}>
+            <ExampleVisual
+              emoji={meta.emoji}
+              alt={meta.title}
+              shape="circle"
+              sizeClass="h-11 w-11 sm:h-14 sm:w-14"
+              emojiClass="text-3xl sm:text-5xl"
+              className="animate-float-slow"
+            />
             {meta.title}
           </h1>
         </header>
@@ -193,7 +201,14 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                         <span className="ml-0.5 text-3xl sm:ml-1 sm:text-6xl">{item.secondarySymbol}</span>
                       )}
                     </span>
-                    <span className="mt-2 text-3xl sm:text-4xl">{item.emoji}</span>
+                    <ExampleVisual
+                      word={item.examples[0]?.word}
+                      emoji={item.emoji}
+                      alt={item.name}
+                      shape="circle"
+                      sizeClass="mt-2 h-14 w-14 sm:h-20 sm:w-20"
+                      emojiClass="mt-2 text-3xl sm:text-4xl"
+                    />
                   </button>
 
                   {/* 徽章：已認識／已書寫 */}

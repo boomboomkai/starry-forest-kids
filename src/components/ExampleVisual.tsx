@@ -1,52 +1,66 @@
 /**
- * 生活詞彙繪本插畫顯示元件
- * 優先顯示原創水彩繪本風插畫，若該詞彙尚未生成插畫或載入失敗則自動平滑降級為 Emoji
+ * 繪本水彩插畫顯示元件（支援以詞彙 word 或 Emoji 雙重查表）
+ * 優先顯示原創水彩繪本風插畫，若該項目尚未生成插畫或載入失敗則自動平滑降級為 Emoji
  */
 
 import React, { useState } from 'react';
 import { getExampleImageUrl } from '../data/exampleImages';
 
 interface ExampleVisualProps {
-  word: string;
+  word?: string;
   emoji: string;
+  alt?: string;
   sizeClass?: string;
   emojiClass?: string;
+  shape?: 'rounded' | 'circle';
   animKey?: string | number;
   animatePop?: boolean;
+  silhouette?: boolean;
+  className?: string;
 }
 
 export const ExampleVisual: React.FC<ExampleVisualProps> = ({
   word,
   emoji,
+  alt,
   sizeClass = 'h-20 w-20 sm:h-24 sm:w-24',
   emojiClass = 'text-6xl',
+  shape = 'rounded',
   animKey,
   animatePop = false,
+  silhouette = false,
+  className = '',
 }) => {
-  const url = getExampleImageUrl(word);
+  const url = getExampleImageUrl(word, emoji);
   const [failed, setFailed] = useState(false);
 
   if (url && !failed) {
+    const radius = shape === 'circle' ? 'rounded-full' : 'rounded-2xl';
     return (
       <div
         key={animKey}
-        className={`shrink-0 overflow-hidden rounded-2xl border-3 border-white bg-[#FFF9EC] shadow-sm ${sizeClass} ${
+        className={`inline-flex shrink-0 overflow-hidden border-3 border-white bg-[#FFF9EC] shadow-sm ${radius} ${sizeClass} ${
           animatePop ? 'animate-pop-in' : ''
-        }`}
+        } ${className}`}
       >
         <img
           src={url}
-          alt={word}
+          alt={alt ?? word ?? emoji}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className={`h-full w-full object-cover ${silhouette ? 'opacity-20 brightness-0' : ''}`}
         />
       </div>
     );
   }
 
   return (
-    <span key={animKey} className={`${emojiClass} leading-none ${animatePop ? 'animate-pop-in' : ''}`}>
+    <span
+      key={animKey}
+      className={`inline-flex items-center justify-center leading-none ${emojiClass} ${
+        animatePop ? 'animate-pop-in' : ''
+      } ${silhouette ? 'opacity-20 brightness-0' : ''} ${className}`}
+    >
       {emoji}
     </span>
   );
