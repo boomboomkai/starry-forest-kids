@@ -176,7 +176,9 @@ export const EXAMPLE_IMAGE_MAP: Record<string, string> = {
   "Six": "ex-113.jpg",
   "Zero": "ex-114.jpg",
   "三隻小豬": "ex-116.jpg",
-  "Pig": "ex-116.jpg"
+  "Pig": "ex-116.jpg",
+  "Whale": "ex-118.jpg",
+  "鯨魚": "ex-118.jpg"
 };
 
 export const EMOJI_IMAGE_MAP: Record<string, string> = {
@@ -296,7 +298,8 @@ export const EMOJI_IMAGE_MAP: Record<string, string> = {
   "🎳": "ex-111.jpg",
   "👧": "ex-099.jpg",
   "👶": "ex-015.jpg",
-  "🌟": "ex-041.jpg"
+  "🌟": "ex-041.jpg",
+  "🐳": "ex-118.jpg"
 };
 
 function toExampleUrl(file: string): string {

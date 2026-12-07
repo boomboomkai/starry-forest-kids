@@ -291,14 +291,14 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                 )}
               </p>
 
-              {/* 英文：大小寫切換與自然發音 */}
+              {/* 英文：大小寫切換與自然發音（全 26 字母統一單列不折行） */}
               {isAlphabet && (
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <div className="flex w-full flex-nowrap items-center justify-center gap-1.5 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => handleCase(false)}
                     aria-pressed={!showLower}
-                    className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-12 sm:px-4 sm:text-xl ${
+                    className={`btn-candy h-10 shrink-0 whitespace-nowrap rounded-full border-3 border-white px-2.5 text-sm font-extrabold sm:h-12 sm:border-4 sm:px-4 sm:text-xl ${
                       !showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
                     }`}
                     style={!showLower ? { backgroundColor: item.color } : undefined}
@@ -309,7 +309,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                     type="button"
                     onClick={() => handleCase(true)}
                     aria-pressed={showLower}
-                    className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-12 sm:px-4 sm:text-xl ${
+                    className={`btn-candy h-10 shrink-0 whitespace-nowrap rounded-full border-3 border-white px-2.5 text-sm font-extrabold sm:h-12 sm:border-4 sm:px-4 sm:text-xl ${
                       showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
                     }`}
                     style={showLower ? { backgroundColor: item.color } : undefined}
@@ -320,9 +320,9 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                     <button
                       type="button"
                       onClick={handlePhonics}
-                      className="btn-candy flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#B388FF] px-4 text-base font-extrabold text-white sm:h-12 sm:gap-2 sm:px-4 sm:text-lg"
+                      className="btn-candy flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-3 border-white bg-[#B388FF] px-2.5 text-sm font-extrabold text-white sm:h-12 sm:gap-2 sm:border-4 sm:px-4 sm:text-lg"
                     >
-                      <UiIcon name="mouth" className="h-5 w-5 sm:h-6 sm:w-6" />
+                      <UiIcon name="mouth" className="h-4 w-4 sm:h-6 sm:w-6" />
                       自然發音
                     </button>
                   )}
@@ -413,14 +413,14 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                       <ExampleVisual
                         word={ex.word}
                         emoji={ex.emoji}
-                        sizeClass="h-8 w-8 sm:h-16 sm:w-16"
+                        sizeClass="h-10 w-10 sm:h-16 sm:w-16"
                         emojiClass="text-2xl sm:text-5xl"
                         animKey={tappedExample === i ? `tap-${exampleTap}` : 'idle'}
                         animatePop={tappedExample === i}
                       />
-                      <span className="flex min-w-0 flex-col leading-tight">
-                        <span className="text-base font-extrabold text-[#4A3728] sm:text-xl">{ex.word}</span>
-                        <span className="text-xs font-bold text-[#8A6A4F] sm:text-base">{ex.subtext}</span>
+                      <span className="flex w-full min-w-0 flex-col leading-tight">
+                        <span className="truncate text-sm font-extrabold text-[#4A3728] sm:text-xl">{ex.word}</span>
+                        <span className="truncate text-xs font-bold text-[#8A6A4F] sm:text-base">{ex.subtext}</span>
                       </span>
                     </button>
                   ))}
