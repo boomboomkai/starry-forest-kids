@@ -228,7 +228,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
         <div className="flex shrink-0 gap-0.5 rounded-full bg-white/90 px-2.5 py-1.5 shadow sm:gap-1 sm:px-3 sm:py-2" aria-label={`第 ${qIndex + 1} 題，共 ${ROUND_SIZE} 題`}>
           {Array.from({ length: questions.length }).map((_, i) => (
             <span key={i} className={`text-lg transition-all sm:text-2xl ${i < score ? '' : 'opacity-25 grayscale'}`}>
-              <UiIcon name="star" className="sm:size-6" />
+              <UiIcon name="star" className="size-5 sm:size-6" />
             </span>
           ))}
         </div>
