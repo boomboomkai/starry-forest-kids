@@ -4,6 +4,7 @@
  * 點擊彩蛋觸發彈跳、對話泡泡、星星愛心粒子與魔法風鈴音。
  */
 
+import { UiIcon, EMOJI_TO_UI_ICON } from '../UiIcon';
 import React, { useState } from 'react';
 import type { StoryHotspot, StoryPage, StorySceneId } from '../../types/game';
 import { getExampleImageUrl } from '../../data/exampleImages';
@@ -14,6 +15,8 @@ interface StorySceneStageProps {
   accentColor: string;
   onHotspotTap: (hotspot: StoryHotspot) => void;
 }
+
+const BURST_ICONS = ['sparkle', 'heart', 'star'] as const;
 
 const SCENE_BG: Record<StorySceneId, string> = {
   'sunny-park': 'from-[#CBEFFF] via-[#E9FAFF] to-[#D8F5C4]',
@@ -89,8 +92,8 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
       {/* 8 種場景專屬動態裝飾層 */}
       {page.sceneId === 'sunny-park' && (
         <>
-          <div className="animate-float-cloud pointer-events-none absolute left-[8%] top-[10%] text-4xl opacity-80 sm:text-5xl">☁️</div>
-          <div className="animate-float-cloud pointer-events-none absolute right-[12%] top-[14%] text-3xl opacity-75 sm:text-4xl" style={{ animationDelay: '-5s' }}>☁️</div>
+          <div className="animate-float-cloud pointer-events-none absolute left-[8%] top-[10%] text-4xl opacity-80 sm:text-5xl"><UiIcon name="cloud" className="size-9 sm:size-12" /></div>
+          <div className="animate-float-cloud pointer-events-none absolute right-[12%] top-[14%] text-3xl opacity-75 sm:text-4xl" style={{ animationDelay: '-5s' }}><UiIcon name="cloud" className="size-8 sm:size-9" /></div>
           <svg viewBox="0 0 400 100" className="pointer-events-none absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,55 Q100,15 200,48 T400,40 L400,100 L0,100 Z" fill="#A8E6A3" opacity="0.85" />
             <path d="M0,72 Q130,40 260,72 T400,62 L400,100 L0,100 Z" fill="#8CD986" opacity="0.9" />
@@ -110,17 +113,17 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
               backgroundSize: '28px 28px',
             }}
           />
-          <div className="animate-twinkle pointer-events-none absolute left-[12%] top-[14%] text-2xl sm:text-3xl">✨</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[14%] top-[18%] text-2xl sm:text-3xl" style={{ animationDelay: '0.7s' }}>🫧</div>
+          <div className="animate-twinkle pointer-events-none absolute left-[12%] top-[14%] text-2xl sm:text-3xl"><UiIcon name="sparkle" className="size-6 sm:size-8" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[14%] top-[18%] text-2xl sm:text-3xl" style={{ animationDelay: '0.7s' }}><UiIcon name="bubble" className="size-6 sm:size-8" /></div>
         </>
       )}
 
       {page.sceneId === 'icecream-magic' && (
         <>
-          <div className="animate-twinkle pointer-events-none absolute left-[10%] top-[12%] text-3xl">⭐</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[12%] top-[12%] text-3xl" style={{ animationDelay: '0.5s' }}>💖</div>
-          <div className="animate-float-slow pointer-events-none absolute left-[18%] bottom-[12%] text-2xl opacity-80">✨</div>
-          <div className="animate-float-slow pointer-events-none absolute right-[18%] bottom-[12%] text-2xl opacity-80" style={{ animationDelay: '1s' }}>🌈</div>
+          <div className="animate-twinkle pointer-events-none absolute left-[10%] top-[12%] text-3xl"><UiIcon name="star" className="size-8" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[12%] top-[12%] text-3xl" style={{ animationDelay: '0.5s' }}><UiIcon name="heart" className="size-8" /></div>
+          <div className="animate-float-slow pointer-events-none absolute left-[18%] bottom-[12%] text-2xl opacity-80"><UiIcon name="sparkle" className="size-6" /></div>
+          <div className="animate-float-slow pointer-events-none absolute right-[18%] bottom-[12%] text-2xl opacity-80" style={{ animationDelay: '1s' }}><UiIcon name="rainbow" className="size-6" /></div>
         </>
       )}
 
@@ -132,17 +135,17 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
             <path d="M62,170 A138,122 0 0,1 338,170" fill="none" stroke="#8CE99A" strokeWidth="14" strokeLinecap="round" />
             <path d="M78,170 A122,108 0 0,1 322,170" fill="none" stroke="#8ECAE6" strokeWidth="14" strokeLinecap="round" />
           </svg>
-          <div className="animate-twinkle pointer-events-none absolute left-[12%] top-[18%] text-3xl">🌟</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[12%] top-[18%] text-3xl" style={{ animationDelay: '0.6s' }}>💛</div>
+          <div className="animate-twinkle pointer-events-none absolute left-[12%] top-[18%] text-3xl"><UiIcon name="star" className="size-8" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[12%] top-[18%] text-3xl" style={{ animationDelay: '0.6s' }}><UiIcon name="heart" className="size-8" /></div>
         </>
       )}
 
       {page.sceneId === 'starry-night' && (
         <>
-          <div className="animate-twinkle pointer-events-none absolute left-[12%] top-[12%] text-3xl">🌟</div>
-          <div className="animate-twinkle pointer-events-none absolute left-[35%] top-[8%] text-xl" style={{ animationDelay: '0.4s' }}>✨</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[14%] top-[10%] text-4xl" style={{ animationDelay: '0.8s' }}>🌙</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[30%] top-[20%] text-2xl" style={{ animationDelay: '1.2s' }}>⭐</div>
+          <div className="animate-twinkle pointer-events-none absolute left-[12%] top-[12%] text-3xl"><UiIcon name="star" className="size-8" /></div>
+          <div className="animate-twinkle pointer-events-none absolute left-[35%] top-[8%] text-xl" style={{ animationDelay: '0.4s' }}><UiIcon name="sparkle" className="size-5" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[14%] top-[10%] text-4xl" style={{ animationDelay: '0.8s' }}><UiIcon name="moon" className="size-9" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[30%] top-[20%] text-2xl" style={{ animationDelay: '1.2s' }}><UiIcon name="star" className="size-6" /></div>
           <svg viewBox="0 0 400 90" className="pointer-events-none absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,55 Q120,20 240,55 T400,45 L400,90 L0,90 Z" fill="#3B4275" opacity="0.8" />
           </svg>
@@ -151,8 +154,8 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
 
       {page.sceneId === 'ocean-breeze' && (
         <>
-          <div className="animate-float-cloud pointer-events-none absolute left-[10%] top-[10%] text-4xl opacity-80">☁️</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[14%] top-[14%] text-3xl">🫧</div>
+          <div className="animate-float-cloud pointer-events-none absolute left-[10%] top-[10%] text-4xl opacity-80"><UiIcon name="cloud" className="size-9" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[14%] top-[14%] text-3xl"><UiIcon name="bubble" className="size-8" /></div>
           <svg viewBox="0 0 400 100" className="pointer-events-none absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,52 Q50,34 100,52 T200,52 T300,52 T400,52 L400,100 L0,100 Z" fill="#72D6F5" opacity="0.7" />
             <path d="M0,70 Q50,54 100,70 T200,70 T300,70 T400,70 L400,100 L0,100 Z" fill="#4FC3F7" opacity="0.75" />
@@ -162,10 +165,10 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
 
       {page.sceneId === 'rainbow-garden' && (
         <>
-          <div className="animate-float-slow pointer-events-none absolute left-[10%] bottom-[12%] text-3xl">🌸</div>
-          <div className="animate-float-slow pointer-events-none absolute right-[10%] bottom-[14%] text-3xl" style={{ animationDelay: '0.8s' }}>🌼</div>
-          <div className="animate-twinkle pointer-events-none absolute left-[20%] top-[12%] text-2xl">✨</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[20%] top-[12%] text-2xl" style={{ animationDelay: '0.6s' }}>✨</div>
+          <div className="animate-float-slow pointer-events-none absolute left-[10%] bottom-[12%] text-3xl"><UiIcon name="blossom" className="size-8" /></div>
+          <div className="animate-float-slow pointer-events-none absolute right-[10%] bottom-[14%] text-3xl" style={{ animationDelay: '0.8s' }}><UiIcon name="daisy" className="size-8" /></div>
+          <div className="animate-twinkle pointer-events-none absolute left-[20%] top-[12%] text-2xl"><UiIcon name="sparkle" className="size-6" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[20%] top-[12%] text-2xl" style={{ animationDelay: '0.6s' }}><UiIcon name="sparkle" className="size-6" /></div>
           <svg viewBox="0 0 400 85" className="pointer-events-none absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,45 Q130,18 260,48 T400,38 L400,85 L0,85 Z" fill="#B7F0B1" opacity="0.85" />
           </svg>
@@ -174,8 +177,8 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
 
       {page.sceneId === 'train-meadow' && (
         <>
-          <div className="animate-float-cloud pointer-events-none absolute left-[10%] top-[8%] text-4xl opacity-80">☁️</div>
-          <div className="animate-twinkle pointer-events-none absolute right-[15%] top-[12%] text-3xl">☀️</div>
+          <div className="animate-float-cloud pointer-events-none absolute left-[10%] top-[8%] text-4xl opacity-80"><UiIcon name="cloud" className="size-9" /></div>
+          <div className="animate-twinkle pointer-events-none absolute right-[15%] top-[12%] text-3xl"><UiIcon name="sun" className="size-8" /></div>
           <svg viewBox="0 0 400 95" className="pointer-events-none absolute bottom-0 left-0 w-full" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,45 Q140,20 260,50 T400,42 L400,95 L0,95 Z" fill="#A5E89B" opacity="0.88" />
             <line x1="0" y1="78" x2="400" y2="78" stroke="#A67C52" strokeWidth="4" strokeDasharray="14 8" opacity="0.6" />
@@ -239,7 +242,7 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
                   isActive ? 'animate-mascot-bounce' : 'animate-float-slow'
                 }`}
               >
-                {spot.visualEmoji ?? '✨'}
+                <UiIcon name={EMOJI_TO_UI_ICON[spot.visualEmoji ?? ''] ?? 'sparkle'} className="size-9 sm:size-12" />
               </div>
             )}
 
@@ -252,7 +255,7 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
                 >
                   {spot.label}
                 </span>
-                {['✨', '💛', '⭐'].map((sym, pIdx) => (
+                {BURST_ICONS.map((icon, pIdx) => (
                   <span
                     key={`p-${tapCount}-${pIdx}`}
                     className="animate-float-burst pointer-events-none absolute left-1/2 top-1/2 text-lg sm:text-2xl"
@@ -263,7 +266,7 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
                       } as React.CSSProperties
                     }
                   >
-                    {sym}
+                    <UiIcon name={icon} className="size-5 sm:size-6" />
                   </span>
                 ))}
               </>

@@ -12,6 +12,8 @@ import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { ExampleVisual } from './ExampleVisual';
 import { STICKERS_DATA } from '../data';
+import { getExampleImageUrl } from '../data/exampleImages';
+import { EMOJI_TO_UI_ICON, UiIcon } from './UiIcon';
 
 interface StickerBookProps {
   onBack: () => void;
@@ -93,10 +95,10 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
             >
               <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
             </button>
-            <h1 className="truncate text-2xl font-extrabold text-[#E0731B] sm:text-5xl">📒 我的貼紙簿</h1>
+            <h1 className="truncate text-2xl font-extrabold text-[#E0731B] sm:text-5xl"><UiIcon name="notebook" className="h-7 w-7 sm:h-10 sm:w-10" /> 我的貼紙簿</h1>
           </div>
           <div className="flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-[#FFE08A] bg-white px-3.5 text-lg font-extrabold text-[#E8A317] shadow-md sm:h-16 sm:gap-2 sm:px-5 sm:text-2xl">
-            <span className="animate-twinkle inline-block">✨</span>
+            <UiIcon name="sparkle" className="animate-twinkle h-5 w-5 sm:h-7 sm:w-7" />
             {ownedCount}/{STICKERS_DATA.length}
           </div>
         </header>
@@ -116,7 +118,11 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
                 }`}
                 style={active ? { backgroundColor: f.color } : undefined}
               >
-                <span className="text-xl sm:text-2xl">{f.emoji}</span>
+                {f.id === 'all' || f.id === 'special' ? (
+                  <UiIcon name={f.id === 'all' ? 'notebook' : 'star'} className="h-6 w-6 sm:h-7 sm:w-7" />
+                ) : (
+                  <ExampleVisual emoji={f.emoji} shape="circle" sizeClass="h-6 w-6 sm:h-7 sm:w-7" />
+                )}
                 {f.label}
               </button>
             );
@@ -128,6 +134,8 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
           {visible.map((sticker, idx) => {
             const isOwned = owned.has(sticker.id);
             const isTapped = tapped?.id === sticker.id;
+            const stickerIcon = EMOJI_TO_UI_ICON[sticker.emoji];
+            const visualKey = isTapped ? `tap-${tapped?.stamp}` : 'idle';
             return (
               <div key={sticker.id} className="animate-pop-in" style={{ animationDelay: `${idx * 0.04}s`, opacity: 0 }}>
                 <button
@@ -141,20 +149,25 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
                 >
                   <div className="relative flex h-24 w-24 items-center justify-center sm:h-28 sm:w-28">
                     {isOwned && (
-                      <span className="animate-twinkle absolute -right-1 -top-1 text-2xl" aria-hidden>
-                        ✨
-                      </span>
+                      <UiIcon name="sparkle" className="animate-twinkle absolute -right-1 -top-1 h-6 w-6" />
                     )}
-                    <ExampleVisual
-                      emoji={sticker.emoji}
-                      alt={sticker.name}
-                      shape="circle"
-                      sizeClass="h-20 w-20 sm:h-24 sm:w-24"
-                      emojiClass="text-7xl sm:text-8xl"
-                      animKey={isTapped ? `tap-${tapped?.stamp}` : 'idle'}
-                      animatePop={isTapped}
-                      silhouette={!isOwned}
-                    />
+                    {!stickerIcon && getExampleImageUrl(undefined, sticker.emoji) ? (
+                      <ExampleVisual
+                        emoji={sticker.emoji}
+                        alt={sticker.name}
+                        shape="circle"
+                        sizeClass="h-20 w-20 sm:h-24 sm:w-24"
+                        animKey={visualKey}
+                        animatePop={isTapped}
+                        silhouette={!isOwned}
+                      />
+                    ) : (
+                      <UiIcon
+                        key={visualKey}
+                        name={stickerIcon ?? 'star'}
+                        className={`h-20 w-20 sm:h-24 sm:w-24 ${isTapped ? 'animate-pop-in' : ''} ${isOwned ? '' : 'opacity-20 brightness-0'}`}
+                      />
+                    )}
                     {!isOwned && (
                       <span className="absolute text-4xl font-extrabold text-[#B9A089]" aria-hidden>
                         ?
@@ -169,9 +182,9 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
                     </>
                   ) : (
                     <>
-                      <span className="text-xl font-extrabold text-[#B9A089]">🔒 神秘貼紙</span>
+                      <span className="text-xl font-extrabold text-[#B9A089]"><UiIcon name="lock" className="h-5 w-5" /> 神秘貼紙</span>
                       <span className="rounded-2xl bg-[#FFF3D6] px-3 py-1 text-sm font-bold text-[#B9771E]">
-                        💡 {sticker.unlockRequirement}
+                        <UiIcon name="bulb" className="h-4 w-4" /> {sticker.unlockRequirement}
                       </span>
                     </>
                   )}

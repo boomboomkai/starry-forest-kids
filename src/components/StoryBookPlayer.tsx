@@ -5,13 +5,14 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import type { StoryBook, StoryHotspot } from '../types/game';
 import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { StorySceneStage } from './animations/StorySceneStage';
 import { CelebrationOverlay } from './animations/CelebrationOverlay';
+import { UiIcon } from './UiIcon';
 
 interface StoryBookPlayerProps {
   story: StoryBook;
@@ -215,7 +216,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
             <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-black text-[#4A3728] sm:text-3xl">📖 {story.title}</h1>
+            <h1 className="truncate text-base font-black text-[#4A3728] sm:text-3xl"><UiIcon name="book" className="h-7 w-7 sm:h-10 sm:w-10" /> {story.title}</h1>
             <p className="truncate text-xs font-bold text-[#8A6A4F] sm:text-base">{story.subtitle}</p>
           </div>
           <button
@@ -227,7 +228,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
               autoPlay ? 'bg-[#6BCB77] text-white' : 'bg-white text-[#6B4A1E]'
             }`}
           >
-            <span>{autoPlay ? '▶️' : '👆'}</span>
+            {autoPlay ? <Play className="h-5 w-5 shrink-0" aria-hidden="true" /> : <UiIcon name="wand" className="h-5 w-5" />}
             <span>{autoPlay ? '自動播放' : '手動翻頁'}</span>
           </button>
           <span
@@ -263,7 +264,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
               <span className="text-base font-extrabold leading-snug text-[#4A3728] sm:text-xl">{bubble.text}</span>
             </div>
           ) : (
-            <p className="text-center text-sm font-bold text-[#8A6A4F] sm:text-lg">👆 {page.interactionHint}</p>
+            <p className="text-center text-sm font-bold text-[#8A6A4F] sm:text-lg"><UiIcon name="wand" className="h-5 w-5" /> {page.interactionHint}</p>
           )}
         </div>
 
@@ -323,7 +324,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
             onClick={handleReplayNarration}
             className="btn-candy flex h-12 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] px-2.5 text-base font-black text-[#6B4A1E] sm:h-14 sm:gap-2 sm:px-3 sm:text-xl lg:h-16 lg:text-2xl"
           >
-            <span aria-hidden="true">🔊</span>
+            <UiIcon name="speaker" className="h-5 w-5" />
             再聽一次
           </button>
 
@@ -336,7 +337,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
           >
             {isLast ? '讀完囉！' : '下一頁'}
             {isLast ? (
-              <span aria-hidden="true">🎉</span>
+              <UiIcon name="party" className="h-5 w-5" />
             ) : (
               <ChevronRight className="hidden h-6 w-6 shrink-0 min-[400px]:block sm:h-8 sm:w-8" strokeWidth={3} />
             )}

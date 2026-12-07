@@ -4,6 +4,8 @@
  * 點對：戳破泡泡音效＋加分；點錯：泡泡輕輕晃一晃，再聽一次就好，不責備。
  */
 
+import { ArrowLeft } from 'lucide-react';
+import { UiIcon } from '../UiIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { IslandId, LearningItem } from '../../types/game';
 import { soundEngine } from '../../audio/soundEngine';
@@ -203,14 +205,14 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
       className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
       aria-label="回上一頁"
     >
-      ⬅️ 回去
+      <ArrowLeft aria-hidden="true" className="inline-block size-[1em] align-middle" /> 回去
     </button>
   );
 
   if (!question) {
     return (
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl items-center justify-center text-center">
-        <div className="text-7xl">🫧</div>
+        <div className="text-7xl"><UiIcon name="bubble" className="size-18" /></div>
         <p className="text-2xl font-black text-[#6E5644]">泡泡還在準備中，等一下再來玩喔！</p>
         {backButton}
       </div>
@@ -221,12 +223,12 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="min-w-0 truncate text-lg font-black text-[#4A3728] sm:text-3xl">🫧 {ISLAND_TITLE[island]}找一找</h1>
+        <h1 className="min-w-0 truncate text-lg font-black text-[#4A3728] sm:text-3xl"><UiIcon name="bubble" className="size-[1em]" /> {ISLAND_TITLE[island]}找一找</h1>
         {/* 進度星星 */}
         <div className="flex shrink-0 gap-0.5 rounded-full bg-white/90 px-2.5 py-1.5 shadow sm:gap-1 sm:px-3 sm:py-2" aria-label={`第 ${qIndex + 1} 題，共 ${ROUND_SIZE} 題`}>
           {Array.from({ length: questions.length }).map((_, i) => (
             <span key={i} className={`text-lg transition-all sm:text-2xl ${i < score ? '' : 'opacity-25 grayscale'}`}>
-              ⭐
+              <UiIcon name="star" className="sm:size-6" />
             </span>
           ))}
         </div>
@@ -245,7 +247,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
           className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3 text-sm font-black text-[#5D4037] sm:min-h-14 sm:gap-3 sm:px-6 sm:text-xl"
           aria-label="再聽一次"
         >
-          <span className="text-2xl sm:text-4xl">🔊</span> 再聽一次
+          <span className="text-2xl sm:text-4xl"><UiIcon name="speaker" className="size-6 sm:size-9" /></span> 再聽一次
         </button>
       </div>
 
@@ -286,7 +288,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
                   className="pointer-events-none absolute inset-0 flex animate-pop-in items-center justify-center text-6xl"
                   aria-hidden="true"
                 >
-                  ✨
+                  <UiIcon name="sparkle" className="size-15" />
                 </span>
               )}
             </div>

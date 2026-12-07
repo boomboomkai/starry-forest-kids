@@ -4,6 +4,8 @@
  * 專為 3-5 歲設計：超大觸控按鈕、溫柔語氣、每一筆都有回饋。
  */
 
+import { ArrowLeft, Check } from 'lucide-react';
+import { UiIcon } from './UiIcon';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LearningItem } from '../types/game';
 import { TracingCanvas } from './TracingCanvas';
@@ -149,7 +151,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
           className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
           aria-label="回上一頁"
         >
-          ⬅️ 回去
+          <ArrowLeft aria-hidden="true" className="inline-block size-[1em] align-middle" /> 回去
         </button>
         <h1 className="flex min-w-0 items-center gap-2 truncate text-xl font-black text-[#4A3728] sm:text-3xl">
           <ExampleVisual
@@ -161,7 +163,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
             emojiClass="text-2xl sm:text-4xl"
           />
           <span className="truncate">描一描「{symbol}」</span>
-          {alreadyTraced && <span className="shrink-0 text-xl sm:text-2xl" title="已經寫過囉">✅</span>}
+          {alreadyTraced && <span className="shrink-0 text-xl sm:text-2xl" title="已經寫過囉"><Check aria-hidden="true" className="inline-block size-[1em] align-middle text-green-700" /></span>}
         </h1>
         <button
           type="button"
@@ -173,7 +175,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
           style={{ backgroundColor: item.color }}
           aria-label={`聽聽看 ${item.name} 的發音`}
         >
-          🔊
+          <UiIcon name="speaker" className="size-5 sm:size-6" />
         </button>
       </header>
 
@@ -233,7 +235,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
 
           {/* 筆順口訣 */}
           <div className="storybook-card rounded-3xl px-2.5 py-1.5 sm:px-4 sm:py-2">
-            <div className="mb-1 text-sm sm:text-base font-black text-[#6E5644]">📜 筆順口訣</div>
+            <div className="mb-1 text-sm sm:text-base font-black text-[#6E5644]"><UiIcon name="scroll" className="size-[1em]" /> 筆順口訣</div>
             <ol className="grid gap-1 min-[360px]:grid-cols-2">
               {strokes.map((stroke, i) => {
                 const done = i < strokeIndex;
@@ -249,7 +251,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
                       className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
                       style={{ backgroundColor: done ? '#4CB963' : current ? item.color : '#D9C7B5' }}
                     >
-                      {done ? '✓' : i + 1}
+                      {done ? <Check aria-hidden="true" className="inline-block size-[1em] align-middle" /> : i + 1}
                     </span>
                     <span>{stroke.hint ?? `第 ${i + 1} 筆`}</span>
                   </li>
@@ -265,14 +267,14 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
                 }}
                 className="btn-candy mt-1 min-h-9 w-full rounded-2xl bg-[#FFE082] text-sm sm:min-h-10 sm:text-base font-black text-[#5D4037]"
               >
-                🔈 唸口訣給我聽
+                <UiIcon name="speaker" className="size-[1em]" /> 唸口訣給我聽
               </button>
             )}
           </div>
 
           {/* 蠟筆盒 */}
           <div className="storybook-card rounded-3xl px-2.5 py-1.5 sm:px-4 sm:py-2">
-            <div className="mb-1 text-sm sm:text-base font-black text-[#6E5644]">🖍️ 選一支喜歡的蠟筆</div>
+            <div className="mb-1 text-sm sm:text-base font-black text-[#6E5644]"><UiIcon name="crayon" className="size-[1em]" /> 選一支喜歡的蠟筆</div>
             <div className="grid grid-cols-8 gap-1.5 sm:gap-2">
               {CRAYONS.map(({ color, name }) => {
                 const active = brushColor === color;
@@ -293,7 +295,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
                           : color,
                     }}
                   >
-                    {color === 'rainbow' ? '🌈' : active ? '✏️' : ''}
+                    {color === 'rainbow' ? <UiIcon name="rainbow" className="size-[1em]" /> : active && <UiIcon name="pencil" className="size-[1em]" />}
                   </button>
                 );
               })}
@@ -308,7 +310,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
             }}
             className="btn-candy min-h-10 rounded-full bg-[#B3E5FC] text-base sm:min-h-12 font-black text-[#01579B]"
           >
-            👀 回去認識「{item.symbol}」
+            <UiIcon name="eyes" className="size-[1em]" /> 回去認識「{item.symbol}」
           </button>
         </aside>
       </div>

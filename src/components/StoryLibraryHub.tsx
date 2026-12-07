@@ -12,6 +12,7 @@ import { getItemById } from '../data';
 import { getStoriesByIsland } from '../data/stories';
 import { ExampleVisual } from './ExampleVisual';
 import { HubShell, ISLAND_ORDER, ISLAND_THEME, IslandTabs } from './HubShell';
+import { UiIcon } from './UiIcon';
 
 interface StoryLibraryHubProps {
   onBack: () => void;
@@ -121,9 +122,7 @@ export const StoryLibraryHub: React.FC<StoryLibraryHubProps> = ({ onBack, onSele
                     >
                       {story.symbol}
                     </span>
-                    <span className="absolute bottom-1.5 right-2 text-xl sm:text-2xl" aria-hidden="true">
-                      📖
-                    </span>
+                    <UiIcon name="book" className="absolute bottom-1.5 right-2 h-5 w-5 sm:h-6 sm:w-6" />
                   </div>
                   {/* 書名 */}
                   <div className="flex flex-1 flex-col gap-0.5 px-3 py-2.5 sm:px-4 sm:py-3">
@@ -139,7 +138,7 @@ export const StoryLibraryHub: React.FC<StoryLibraryHubProps> = ({ onBack, onSele
         </section>
       ) : (
         <div className="storybook-card rounded-[2rem] p-8 text-center text-xl font-bold text-[#8A6A4F] sm:text-2xl">
-          {theme.name}故事還在準備中，等等再來聽喔！🌱
+          {theme.name}故事還在準備中，等等再來聽喔！ <UiIcon name="sprout" className="h-6 w-6" />
         </div>
       )}
     </HubShell>

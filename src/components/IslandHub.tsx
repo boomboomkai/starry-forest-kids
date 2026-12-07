@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, PencilLine } from 'lucide-react';
+import { ArrowLeft, Check, PencilLine } from 'lucide-react';
 import type { IslandId, LearningItem } from '../types/game';
 import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
@@ -13,6 +13,7 @@ import { speechEngine } from '../engine/speechEngine';
 import { getItemsByIsland } from '../data';
 import { MascotCompanion } from './animations/MascotCompanion';
 import { ExampleVisual } from './ExampleVisual';
+import { UiIcon } from './UiIcon';
 
 interface IslandHubProps {
   island: IslandId;
@@ -168,8 +169,8 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                 style={active ? { backgroundColor: meta.color } : undefined}
               >
                 <span>{g.name}</span>
-                <span className={`text-xs font-bold sm:text-sm ${active ? 'text-white/90' : 'text-[#B9A089]'}`}>
-                  ⭐ {doneCount}/{g.items.length}
+                <span className={`inline-flex items-center gap-1.5 text-xs font-bold sm:text-sm ${active ? 'text-white/90' : 'text-[#B9A089]'}`}>
+                  <UiIcon name="star" className="h-4 w-4" /> {doneCount}/{g.items.length}
                 </span>
               </button>
             );
@@ -214,13 +215,13 @@ export const IslandHub: React.FC<IslandHubProps> = ({
                   {/* 徽章：已認識／已書寫 */}
                   <div className="pointer-events-none absolute -top-2 left-2 flex flex-wrap gap-1">
                     {isLearned && (
-                      <span className="rounded-full border-2 border-white bg-[#FFD166] px-2 py-0.5 text-xs font-extrabold text-[#6B4A1E] shadow sm:text-sm">
-                        ✓ 認識
+                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-white bg-[#FFD166] px-2 py-0.5 text-xs font-extrabold text-[#6B4A1E] shadow sm:text-sm">
+                        <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> 認識
                       </span>
                     )}
                     {isTraced && (
-                      <span className="rounded-full border-2 border-white bg-[#B388FF] px-2 py-0.5 text-xs font-extrabold text-white shadow sm:text-sm">
-                        ✏️ 寫過
+                      <span className="inline-flex items-center gap-1 rounded-full border-2 border-white bg-[#B388FF] px-2 py-0.5 text-xs font-extrabold text-white shadow sm:text-sm">
+                        <UiIcon name="pencil" className="h-4 w-4" /> 寫過
                       </span>
                     )}
                   </div>
@@ -241,7 +242,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
           </section>
         ) : (
           <div className="storybook-card rounded-[2rem] p-10 text-center text-2xl font-bold text-[#8A6A4F]">
-            這座島還在準備中，等等再來玩喔！🌱
+            這座島還在準備中，等等再來玩喔！ <UiIcon name="sprout" className="h-6 w-6" />
           </div>
         )}
 
@@ -253,7 +254,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
               onClick={handleBubble}
               className="btn-candy flex min-h-28 items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-br from-[#7FD8FF] to-[#4D96FF] px-6 py-4 text-left text-white"
             >
-              <span className="animate-bubble-float text-6xl">🫧</span>
+              <UiIcon name="bubble" className="animate-bubble-float h-14 w-14 sm:h-16 sm:w-16" />
               <span className="flex flex-col">
                 <span className="text-2xl font-extrabold sm:text-3xl">泡泡聽音大挑戰</span>
                 <span className="text-base font-bold text-white/90">聽一聽，戳破對的泡泡！</span>
@@ -264,7 +265,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
               onClick={handleApply}
               className="btn-candy flex min-h-28 items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-br from-[#FFC36B] to-[#FF8A5B] px-6 py-4 text-left text-white"
             >
-              <span className="animate-float-slow text-6xl">🧺</span>
+              <UiIcon name="basket" className="animate-float-slow h-14 w-14 sm:h-16 sm:w-16" />
               <span className="flex flex-col">
                 <span className="text-2xl font-extrabold sm:text-3xl">生活應用小遊戲</span>
                 <span className="text-base font-bold text-white/90">把學到的用在生活裡！</span>

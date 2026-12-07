@@ -5,11 +5,13 @@
  */
 
 import React from 'react';
+import { Play } from 'lucide-react';
 import type { IslandId } from '../types/game';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { ExampleVisual } from './ExampleVisual';
 import { HubShell } from './HubShell';
+import { EMOJI_TO_UI_ICON, UiIcon } from './UiIcon';
 
 interface GameArcadeHubProps {
   onBack: () => void;
@@ -160,7 +162,7 @@ export const GameArcadeHub: React.FC<GameArcadeHubProps> = ({ onBack, onStartBub
                   }`}
                   aria-hidden="true"
                 >
-                  {game.badge}
+                  <UiIcon name={EMOJI_TO_UI_ICON[game.badge]} className="h-6 w-6" />
                 </span>
               </span>
 
@@ -173,8 +175,8 @@ export const GameArcadeHub: React.FC<GameArcadeHubProps> = ({ onBack, onStartBub
                   <span className="shrink-0 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-0.5 text-sm font-extrabold text-[#6B4A1E]">
                     {game.symbols}
                   </span>
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-3 py-0.5 text-sm font-extrabold text-[#E0731B] shadow">
-                    ▶ 開始玩
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-0.5 text-sm font-extrabold text-[#E0731B] shadow">
+                    <Play className="h-4 w-4 shrink-0" aria-hidden="true" /> 開始玩
                   </span>
                 </span>
               </span>

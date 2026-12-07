@@ -8,6 +8,8 @@
  * 答對大聲歡呼，答錯溫柔提示，絕不責備。
  */
 
+import { ArrowLeft, Plus } from 'lucide-react';
+import { UiIcon } from '../UiIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NumberChallenge } from '../../types/game';
 import { soundEngine } from '../../audio/soundEngine';
@@ -37,11 +39,11 @@ const ANIMALS: Record<NumberChallenge['animal'], { emoji: string; name: string }
 
 const RIGHT_CHEERS = ['答對了！你好聰明！', '哇！完全正確！', '太棒了，數得好清楚！', '好厲害，拍拍手！'];
 
-const TYPE_LABEL: Record<NumberChallenge['type'], string> = {
-  'count-feed': '🍽️ 數一數餵食',
-  'compare-more': '🧺 比一比多少',
-  'simple-add': '➕ 合起來有幾個',
-  'find-missing': '🚂 小火車找號碼',
+const TYPE_LABEL = {
+  'count-feed': <><UiIcon name="plate" className="size-[1em]" /> 數一數餵食</>,
+  'compare-more': <><UiIcon name="basket" className="size-[1em]" /> 比一比多少</>,
+  'simple-add': <><Plus aria-hidden="true" className="inline-block size-[1em] align-middle" /> 合起來有幾個</>,
+  'find-missing': <><UiIcon name="train" className="size-[1em]" /> 小火車找號碼</>,
 };
 
 function shuffle<T>(list: T[]): T[] {
@@ -170,7 +172,7 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
           <ExampleVisual emoji={animal.emoji} shape="circle" sizeClass="h-16 w-16 sm:h-24 sm:w-24" emojiClass="text-5xl sm:text-7xl" />
         </div>
         <div className="flex min-h-[5.25rem] min-w-0 max-w-md flex-1 flex-wrap items-center justify-center gap-1.5 rounded-3xl border-4 border-dashed border-[#FFCC80] bg-white/90 px-3 py-2 sm:min-h-32 sm:gap-2 sm:rounded-full sm:px-6 sm:py-4">
-          {fed === 0 && <span className="text-base font-bold text-[#BCA58E] sm:text-xl">空盤子 🍽️</span>}
+          {fed === 0 && <span className="text-base font-bold text-[#BCA58E] sm:text-xl">空盤子 <UiIcon name="plate" className="size-[1em]" /></span>}
           {Array.from({ length: fed }).map((_, i) => (
             <button
               key={i}
@@ -216,7 +218,7 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
           disabled={solved || fed === 0}
           className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-[#6BCB77] px-6 text-lg font-black text-white disabled:opacity-50 sm:min-h-16 sm:px-10 sm:text-2xl"
         >
-          🍽️ 餵好了！
+          <UiIcon name="plate" className="size-[1em]" /> 餵好了！
         </button>
       </div>
     </div>
@@ -261,7 +263,7 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
             <ExampleVisual key={i} emoji={challenge.emoji} shape="circle" sizeClass="h-9 w-9 sm:h-14 sm:w-14" emojiClass="text-3xl sm:text-5xl" />
           ))}
         </div>
-        <div className="text-5xl leading-none sm:text-7xl" aria-hidden="true">🧺</div>
+        <div className="text-5xl leading-none sm:text-7xl" aria-hidden="true"><UiIcon name="basket" className="size-12 sm:size-18" /></div>
         {showCount && <div className="animate-pop-in text-2xl font-black text-[#FF7043] sm:text-4xl">{count} 個</div>}
       </button>
     );
@@ -293,7 +295,7 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
           }}
           className="btn-candy min-h-12 rounded-full bg-[#FFE082] px-6 text-lg font-black text-[#5D4037] sm:min-h-16 sm:px-8 sm:text-2xl"
         >
-          🔢 幫我數一數
+          <UiIcon name="blocks" className="size-[1em]" /> 幫我數一數
         </button>
       )}
     </div>
@@ -369,7 +371,7 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
 
       <div className="flex min-h-11 items-center gap-3 sm:min-h-14 sm:gap-4">
         <span className="whitespace-nowrap text-lg font-black text-[#6E5644] sm:text-2xl" aria-live="polite">
-          👆 點水果數一數：<span className="text-3xl text-[#4D96FF] sm:text-4xl">{counted}</span>
+          <UiIcon name="wand" className="size-[1em]" /> 點水果數一數：<span className="text-3xl text-[#4D96FF] sm:text-4xl">{counted}</span>
         </span>
         {counted > 0 && (
           <button
@@ -377,7 +379,7 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
             onClick={resetCount}
             className="btn-candy min-h-11 shrink-0 whitespace-nowrap rounded-full bg-[#FFE0E0] px-4 text-base font-black text-[#C62828] sm:min-h-14 sm:px-5 sm:text-lg"
           >
-            🔄 重新數
+            <UiIcon name="replay" className="size-[1em]" /> 重新數
           </button>
         )}
       </div>
@@ -413,8 +415,8 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
         {content === null ? '?' : content}
       </div>
       <div className="-mt-1.5 flex gap-4 text-base sm:-mt-2 sm:gap-6 sm:text-2xl" aria-hidden="true">
-        <span>⚫</span>
-        <span>⚫</span>
+        <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-full bg-[#4A3728] sm:h-5 sm:w-5" />
+        <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-full bg-[#4A3728] sm:h-5 sm:w-5" />
       </div>
     </div>
   );
@@ -425,7 +427,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
         className={`flex max-w-full items-end gap-1.5 overflow-x-auto px-2 pb-2 sm:gap-3 ${solved ? 'animate-float-slow' : ''}`}
         aria-label={`小火車：${left}、缺少的車廂、${right}`}
       >
-        <div className="text-5xl leading-none sm:text-[6rem]" aria-hidden="true">🚂</div>
+        <div className="text-5xl leading-none sm:text-[6rem]" aria-hidden="true"><UiIcon name="train" className="size-12 sm:size-24" /></div>
         {car(left)}
         {car(solved ? challenge.targetNumber : null, solved)}
         {car(right)}
@@ -530,14 +532,14 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
       className="btn-candy min-h-10 shrink-0 whitespace-nowrap rounded-full bg-white px-3 text-sm font-black text-[#6E5644] sm:min-h-14 sm:px-6 sm:text-xl"
       aria-label="回上一頁"
     >
-      ⬅️ 回去
+      <ArrowLeft aria-hidden="true" className="inline-block size-[1em] align-middle" /> 回去
     </button>
   );
 
   if (!challenge) {
     return (
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl items-center justify-center text-center">
-        <div className="text-7xl">🔢</div>
+        <div className="text-7xl"><UiIcon name="blocks" className="size-18" /></div>
         <p className="text-2xl font-black text-[#6E5644]">數字冒險還在準備中，等一下再來玩喔！</p>
         {backButton}
       </div>
@@ -553,11 +555,11 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
       {/* 頂部導覽列：維持單列不換行 */}
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="min-w-0 truncate text-base font-black text-[#4A3728] sm:text-3xl">🔢 數字大冒險</h1>
+        <h1 className="min-w-0 truncate text-base font-black text-[#4A3728] sm:text-3xl"><UiIcon name="blocks" className="size-[1em]" /> 數字大冒險</h1>
         <div className="flex min-h-10 shrink-0 items-center gap-0.5 rounded-full bg-white/90 px-3 text-sm shadow sm:min-h-14 sm:gap-1 sm:px-6 sm:text-xl" aria-label={`第 ${qIndex + 1} 題，共 ${round.length} 題`}>
           {round.map((_, i) => (
             <span key={i} className={`${i < qIndex || (i === qIndex && solved) ? '' : 'opacity-25 grayscale'}`}>
-              ⭐
+              <UiIcon name="star" className="size-[1em]" />
             </span>
           ))}
         </div>
@@ -583,7 +585,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
           className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3.5 text-sm font-black text-[#5D4037] sm:min-h-16 sm:gap-3 sm:px-7 sm:text-xl"
           aria-label="再聽一次題目"
         >
-          <span className="text-xl sm:text-3xl">🔊</span> 再聽一次
+          <span className="text-xl sm:text-3xl"><UiIcon name="speaker" className="size-5 sm:size-8" /></span> 再聽一次
         </button>
       </div>
 

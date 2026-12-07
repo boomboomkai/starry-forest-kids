@@ -5,12 +5,14 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Music, RotateCcw, Volume2, X } from 'lucide-react';
+import { AlertTriangle, Check, Music, RotateCcw, Volume2, X } from 'lucide-react';
 import type { IslandId } from '../types/game';
 import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { getItemsByIsland, STICKERS_DATA } from '../data';
+import { UiIcon } from './UiIcon';
+import { ExampleVisual } from './ExampleVisual';
 
 interface ParentModalProps {
   isOpen: boolean;
@@ -161,7 +163,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
         {/* ───── 標題列 ───── */}
         <header className="flex items-center justify-between gap-3 bg-[#FFF3D6] px-4 py-3 sm:px-6 sm:py-4">
           <h2 id="parent-modal-title" className="text-2xl font-extrabold text-[#6B4A1E] sm:text-3xl">
-            👨‍👩‍👧 家長小天地
+            <UiIcon name="family" className="h-7 w-7 sm:h-10 sm:w-10" /> 家長小天地
           </h2>
           <button
             type="button"
@@ -176,18 +178,18 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
         <div className="flex flex-col gap-6 overflow-y-auto px-6 py-5">
           {/* ───── 學習總覽 ───── */}
           <section className="flex flex-col gap-3">
-            <h3 className="text-xl font-extrabold text-[#4A3728]">📈 學習進度</h3>
+            <h3 className="text-xl font-extrabold text-[#4A3728]"><UiIcon name="chart" className="h-7 w-7" /> 學習進度</h3>
             <div className="flex flex-wrap gap-3 text-base font-bold">
-              <span className="rounded-full bg-[#FFF3D6] px-4 py-1.5 text-[#B9771E]">⭐ 星星 {progress.stars} 顆</span>
+              <span className="rounded-full bg-[#FFF3D6] px-4 py-1.5 text-[#B9771E]"><UiIcon name="star" className="h-5 w-5" /> 星星 {progress.stars} 顆</span>
               <span className="rounded-full bg-[#F1E6FF] px-4 py-1.5 text-[#7E57C2]">
-                📒 貼紙 {progress.unlockedStickers.length}/{STICKERS_DATA.length}
+                <UiIcon name="notebook" className="h-5 w-5" /> 貼紙 {progress.unlockedStickers.length}/{STICKERS_DATA.length}
               </span>
             </div>
             <div className="grid gap-3">
               {stats.map((s) => (
                 <div key={s.id} className="rounded-3xl border-2 border-[#FFE4B5] bg-white p-4">
                   <p className="mb-2 text-lg font-extrabold" style={{ color: s.color }}>
-                    {s.emoji} {s.title}
+                    <ExampleVisual emoji={s.emoji} alt="" shape="circle" sizeClass="h-6 w-6" /> {s.title}
                   </p>
                   <div className="flex flex-col gap-2">
                     <ProgressBar label="認識" value={s.learned} total={s.total} color={s.color} />
@@ -200,7 +202,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
 
           {/* ───── 聲音設定 ───── */}
           <section className="flex flex-col gap-4">
-            <h3 className="text-xl font-extrabold text-[#4A3728]">🎵 聲音設定</h3>
+            <h3 className="text-xl font-extrabold text-[#4A3728]"><UiIcon name="music" className="h-7 w-7" /> 聲音設定</h3>
 
             <div className="flex flex-col gap-3 rounded-3xl border-2 border-[#FFE4B5] bg-white p-4">
               <div className="flex items-center justify-between gap-3">
@@ -259,7 +261,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
 
             <div className="flex flex-col gap-3 rounded-3xl border-2 border-[#FFE4B5] bg-white p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-lg font-bold text-[#4A3728]">🗣️ 朗讀語速</span>
+                <span className="text-lg font-bold text-[#4A3728]"><UiIcon name="speaker" className="h-5 w-5" /> 朗讀語速</span>
                 <button
                   type="button"
                   onClick={handleRatePreview}
@@ -270,7 +272,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
                 </button>
               </div>
               <label className="flex items-center gap-3">
-                <span className="w-12 shrink-0 text-sm font-bold text-[#8A6A4F]">🐢 慢</span>
+                <span className="w-12 shrink-0 text-sm font-bold text-[#8A6A4F]"><UiIcon name="turtle" className="h-4 w-4" /> 慢</span>
                 <input
                   type="range"
                   min={0.65}
@@ -281,7 +283,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
                   className="h-3 flex-1 cursor-pointer accent-[#4D96FF]"
                   aria-label="朗讀語速"
                 />
-                <span className="w-12 shrink-0 text-sm font-bold text-[#8A6A4F]">🐇 快</span>
+                <span className="w-12 shrink-0 text-sm font-bold text-[#8A6A4F]"><UiIcon name="rabbit" className="h-4 w-4" /> 快</span>
               </label>
               <p className="text-sm font-bold text-[#8A6A4F]">
                 目前：{settings.speechRate.toFixed(2)}（{rateLabel}）・建議 3-5 歲使用 0.75 ~ 0.85
@@ -299,7 +301,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
               會清除所有認識、描紅、遊戲紀錄、星星與貼紙（聲音與語速設定會保留），無法復原。
             </p>
             {resetDone && (
-              <p className="animate-pop-in text-base font-extrabold text-[#4CAF50]">✅ 進度已重置，可以重新開始冒險囉！</p>
+              <p className="animate-pop-in text-base font-extrabold text-[#4CAF50]"><Check className="inline-block h-5 w-5 align-middle" aria-hidden="true" /> 進度已重置，可以重新開始冒險囉！</p>
             )}
             <div className="flex flex-wrap gap-3">
               <button

@@ -4,6 +4,7 @@
  * 由 Antigravity 負責製作
  */
 
+import { UiIcon } from '../UiIcon';
 import React from 'react';
 import { soundEngine } from '../../audio/soundEngine';
 
@@ -63,10 +64,10 @@ export const MascotCompanion: React.FC<MascotCompanionProps> = ({
           className="h-full w-full rounded-full object-cover"
         />
         {mood === 'happy' && (
-          <span className="animate-twinkle absolute -right-2 -top-2 text-2xl">🌟</span>
+          <span className="animate-twinkle absolute -right-2 -top-2 text-2xl"><UiIcon name="star" className="size-6" /></span>
         )}
         {mood === 'writing' && (
-          <span className="animate-bounce absolute -right-2 -bottom-1 text-xl">✏️</span>
+          <span className="animate-bounce absolute -right-2 -bottom-1 text-xl"><UiIcon name="pencil" className="size-5" /></span>
         )}
       </button>
 

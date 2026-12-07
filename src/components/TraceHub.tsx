@@ -12,6 +12,7 @@ import { speechEngine } from '../engine/speechEngine';
 import { getItemsByIsland } from '../data';
 import { ExampleVisual } from './ExampleVisual';
 import { HubShell, ISLAND_ORDER, IslandTabs } from './HubShell';
+import { UiIcon } from './UiIcon';
 
 interface TraceHubProps {
   onBack: () => void;
@@ -102,8 +103,8 @@ export const TraceHub: React.FC<TraceHubProps> = ({ onBack, onSelectItem, initia
               </button>
 
               {isTraced && (
-                <span className="pointer-events-none absolute -top-2 left-1 shrink-0 whitespace-nowrap rounded-full border-2 border-white bg-[#B388FF] px-1.5 py-0.5 text-[0.7rem] font-extrabold text-white shadow sm:left-2 sm:px-2 sm:text-sm">
-                  ✏️ 寫過
+                <span className="pointer-events-none absolute -top-2 left-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-2 border-white bg-[#B388FF] px-1.5 py-0.5 text-[0.7rem] font-extrabold text-white shadow sm:left-2 sm:px-2 sm:text-sm">
+                  <UiIcon name="pencil" className="h-4 w-4" /> 寫過
                 </span>
               )}
             </div>

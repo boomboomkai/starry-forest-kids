@@ -3,6 +3,9 @@
  * 由 Antigravity 負責製作
  */
 
+import { ArrowRight } from 'lucide-react';
+import { getExampleImageUrl } from '../../data/exampleImages';
+import { UiIcon, EMOJI_TO_UI_ICON } from '../UiIcon';
 import React, { useEffect, useMemo } from 'react';
 import { soundEngine } from '../../audio/soundEngine';
 
@@ -22,7 +25,22 @@ interface CelebrationOverlayProps {
 }
 
 const CONFETTI_COLORS = ['#FF7BA9', '#FFD166', '#6BCB77', '#4D96FF', '#B388FF', '#FF9F45'];
-const CONFETTI_SHAPES = ['★', '●', '▲', '♥', '✦'];
+const CONFETTI_SHAPES = ['star', '●', '▲', 'heart', 'sparkle'] as const;
+const ACTION_SYMBOLS = new RegExp(
+  '(' + [...Object.keys(EMOJI_TO_UI_ICON), '➡️', '➡'].sort((a, b) => b.length - a.length).join('|') + ')',
+  'u',
+);
+
+function renderActionLabel(label: string) {
+  return label.split(ACTION_SYMBOLS).map((part, index) => {
+    const icon = EMOJI_TO_UI_ICON[part];
+    if (icon) return <UiIcon key={index} name={icon} className="size-[1em]" />;
+    if (part === '➡️' || part === '➡') {
+      return <ArrowRight key={index} aria-hidden="true" className="inline-block size-[1em] align-middle" />;
+    }
+    return part;
+  });
+}
 
 export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
   visible,
@@ -61,6 +79,12 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
 
   if (!visible) return null;
 
+  const stickerIcon = stickerUnlocked && EMOJI_TO_UI_ICON[stickerUnlocked.emoji];
+  const mascot = stickerUnlocked?.emoji === '🐻' ? 'bear' : stickerUnlocked?.emoji === '🦉' ? 'owl' : null;
+  const stickerImage = stickerUnlocked && (mascot
+    ? `${import.meta.env.BASE_URL}assets/images/mascot-${mascot}.jpg`
+    : getExampleImageUrl(stickerUnlocked.name, stickerUnlocked.emoji));
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2E1F18]/45 p-4 backdrop-blur-xs">
       {/* 飄落彩帶 */}
@@ -76,7 +100,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
             }}
             className="absolute -top-8 font-bold"
           >
-            {p.shape}
+            {p.shape === '●' || p.shape === '▲' ? p.shape : <UiIcon name={p.shape} className="size-[1em]" />}
           </span>
         ))}
       </div>
@@ -102,7 +126,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
               className="animate-twinkle text-5xl drop-shadow"
               style={{ animationDelay: `${i * 0.2}s` }}
             >
-              ⭐
+              <UiIcon name="star" className="size-12" />
             </span>
           ))}
         </div>
@@ -110,9 +134,13 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
         {/* 解鎖新貼紙提示 */}
         {stickerUnlocked && (
           <div className="mb-5 rounded-2xl border-2 border-[#FFD166] bg-[#FFF8DC] px-4 py-3">
-            <div className="text-sm font-bold text-[#C97A00]">🎉 獲得新貼紙！</div>
+            <div className="text-sm font-bold text-[#C97A00]"><UiIcon name="party" className="size-[1em]" /> 獲得新貼紙！</div>
             <div className="mt-1 flex items-center justify-center gap-2 text-2xl font-black text-[#4A3728]">
-              <span className="text-4xl">{stickerUnlocked.emoji}</span>
+              {stickerIcon || !stickerImage ? (
+                <UiIcon name={stickerIcon || 'star'} className="size-9" />
+              ) : (
+                <img src={stickerImage} alt="" className="size-9 rounded-full object-cover" />
+              )}
               <span>{stickerUnlocked.name}</span>
             </div>
           </div>
@@ -129,7 +157,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
               }}
               className="btn-candy shrink-0 whitespace-nowrap rounded-full bg-[#FFE082] px-6 py-3 text-lg font-black text-[#5D4037]"
             >
-              {replayLabel}
+              {renderActionLabel(replayLabel)}
             </button>
           )}
           {onNext && (
@@ -141,7 +169,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
               }}
               className="btn-candy shrink-0 whitespace-nowrap rounded-full bg-[#6BCB77] px-7 py-3 text-lg font-black text-white"
             >
-              {nextLabel}
+              {renderActionLabel(nextLabel)}
             </button>
           )}
           {!onNext && onClose && (

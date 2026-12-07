@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { getExampleImageUrl } from '../data/exampleImages';
+import { EMOJI_TO_UI_ICON, getUiIconUrl } from './UiIcon';
 
 interface ExampleVisualProps {
   word?: string;
@@ -31,7 +32,9 @@ export const ExampleVisual: React.FC<ExampleVisualProps> = ({
   silhouette = false,
   className = '',
 }) => {
-  const url = getExampleImageUrl(word, emoji);
+  const uiIconName = EMOJI_TO_UI_ICON[emoji];
+  const url = getExampleImageUrl(word, emoji) ?? (uiIconName ? getUiIconUrl(uiIconName) : null);
+  const isUiPng = !getExampleImageUrl(word, emoji) && Boolean(uiIconName);
   const [failed, setFailed] = useState(false);
 
   if (url && !failed) {
@@ -39,7 +42,7 @@ export const ExampleVisual: React.FC<ExampleVisualProps> = ({
     return (
       <div
         key={animKey}
-        className={`inline-flex shrink-0 overflow-hidden border-3 border-white bg-[#FFF9EC] shadow-sm ${radius} ${sizeClass} ${
+        className={`inline-flex shrink-0 items-center justify-center overflow-hidden border-3 border-white bg-[#FFF9EC] shadow-sm ${radius} ${sizeClass} ${
           animatePop ? 'animate-pop-in' : ''
         } ${className}`}
       >
@@ -48,7 +51,7 @@ export const ExampleVisual: React.FC<ExampleVisualProps> = ({
           alt={alt ?? word ?? emoji}
           loading="lazy"
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover ${silhouette ? 'opacity-20 brightness-0' : ''}`}
+          className={`h-full w-full ${isUiPng ? 'object-contain p-1' : 'object-cover'} ${silhouette ? 'opacity-20 brightness-0' : ''}`}
         />
       </div>
     );

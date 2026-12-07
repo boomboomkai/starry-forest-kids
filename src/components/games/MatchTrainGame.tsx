@@ -4,6 +4,8 @@
  * 答錯時溫柔晃一晃並再唸一次，不扣分、不責備。
  */
 
+import { ArrowLeft } from 'lucide-react';
+import { UiIcon } from '../UiIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExampleWord, LearningItem } from '../../types/game';
 import { soundEngine } from '../../audio/soundEngine';
@@ -189,14 +191,14 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
       className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
       aria-label="回上一頁"
     >
-      ⬅️ 回去
+      <ArrowLeft aria-hidden="true" className="inline-block size-[1em] align-middle" /> 回去
     </button>
   );
 
   if (!question) {
     return (
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl items-center justify-center text-center">
-        <div className="text-7xl">🚂</div>
+        <div className="text-7xl"><UiIcon name="train" className="size-18" /></div>
         <p className="text-2xl font-black text-[#6E5644]">小火車還在準備中，等一下再來玩喔！</p>
         {backButton}
       </div>
@@ -207,7 +209,7 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">🚂 {unitName}配對小火車</h1>
+        <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl"><UiIcon name="train" className="size-[1em]" /> {unitName}配對小火車</h1>
         <div className="shrink-0 whitespace-nowrap rounded-full bg-white/90 px-3 py-1.5 text-base font-black text-[#6E5644] shadow sm:px-4 sm:py-2 sm:text-xl">
           {cars.length} / {questions.length}
         </div>
@@ -216,7 +218,7 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
       {/* 小火車：火車頭 + 5 節車廂 */}
       <div className="storybook-card overflow-x-auto rounded-[1.75rem] px-3 py-2.5 sm:rounded-[2rem] sm:px-4 sm:py-3">
         <div className={`flex items-end justify-center gap-1 sm:gap-2 md:gap-4 ${finished ? 'animate-float-slow' : ''}`} aria-label={`已接上 ${cars.length} 節車廂`}>
-          <div className="text-4xl leading-none sm:text-[4.5rem]" aria-hidden="true">🚂</div>
+          <div className="text-4xl leading-none sm:text-[4.5rem]" aria-hidden="true"><UiIcon name="train" className="size-9 sm:size-18" /></div>
           {Array.from({ length: questions.length }).map((_, i) => {
             const car = cars[i];
             return (
@@ -230,8 +232,8 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
                   {car ? car.symbol : '?'}
                 </div>
                 <div className="-mt-1 flex gap-3 text-xs sm:-mt-1.5 sm:gap-5 sm:text-lg" aria-hidden="true">
-                  <span>⚫</span>
-                  <span>⚫</span>
+                  <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-full bg-[#4A3728] sm:h-5 sm:w-5" />
+                  <span aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-full bg-[#4A3728] sm:h-5 sm:w-5" />
                 </div>
               </div>
             );
@@ -252,7 +254,7 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
           className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3 text-sm font-black text-[#5D4037] sm:min-h-14 sm:gap-3 sm:px-6 sm:text-xl"
           aria-label="再聽一次"
         >
-          <span className="text-2xl sm:text-4xl">🔊</span> 再聽一次
+          <span className="text-2xl sm:text-4xl"><UiIcon name="speaker" className="size-6 sm:size-9" /></span> 再聽一次
         </button>
       </div>
 
@@ -280,7 +282,7 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
         </button>
 
         <div className="flex min-w-0 flex-col items-center gap-3 sm:gap-5">
-          <p className="text-lg font-black text-[#6E5644] sm:text-2xl">👇 選一個{unitName}放進車廂</p>
+          <p className="text-lg font-black text-[#6E5644] sm:text-2xl"><UiIcon name="wand" className="size-[1em]" /> 選一個{unitName}放進車廂</p>
 
           <div className="flex flex-wrap justify-center gap-3 sm:gap-5">
             {question.options.map((option, i) => (

@@ -1,3 +1,4 @@
+import { UiIcon } from './UiIcon';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { soundEngine } from '../audio/soundEngine';
@@ -405,10 +406,10 @@ function TracingBoard({
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           <button type="button" className={`${buttonClass} whitespace-nowrap bg-amber-200 text-amber-950`} onClick={startDemo} disabled={!strokes.length}>
-            {hasDemo ? '👀 再示範一次' : '👀 看小鉛筆示範'}
+            <UiIcon name="eyes" className="size-[1em]" /> {hasDemo ? '再示範一次' : '看小鉛筆示範'}
           </button>
           <button type="button" className={`${buttonClass} whitespace-nowrap bg-rose-100 text-rose-950`} onClick={reset}>
-            🧹 擦掉重寫
+            <UiIcon name="broom" className="size-[1em]" /> 擦掉重寫
           </button>
         </div>
       </div>

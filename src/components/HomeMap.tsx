@@ -13,6 +13,7 @@ import { speechEngine } from '../engine/speechEngine';
 import { getItemsByIsland, STICKERS_DATA } from '../data';
 import { MascotCompanion, type MascotMood } from './animations/MascotCompanion';
 import { ExampleVisual } from './ExampleVisual';
+import { EMOJI_TO_UI_ICON, UiIcon } from './UiIcon';
 
 interface HomeMapProps {
   onSelectIsland: (island: IslandId) => void;
@@ -242,7 +243,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
             className="flex h-12 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-[#FFE08A] bg-white px-3 text-lg font-extrabold text-[#E8A317] shadow-md sm:h-16 sm:gap-2 sm:px-5 sm:text-2xl lg:h-14 2xl:h-16"
             aria-label={`星星總數 ${stars} 顆`}
           >
-            <span className="animate-twinkle inline-block text-xl sm:text-3xl">⭐</span>
+            <UiIcon name="star" className="animate-twinkle h-6 w-6 sm:h-8 sm:w-8" />
             <span>{stars}</span>
           </div>
         </div>
@@ -256,7 +257,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
           <span className="text-[#FF7EB6] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">星星</span>
           <span className="text-[#6BCB77] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">森林</span>
           <span className="text-[#4D96FF] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">小樂園</span>
-          <span className="animate-twinkle ml-2 inline-block">🌟</span>
+          <UiIcon name="star" className="animate-twinkle ml-2 h-7 w-7 sm:h-10 sm:w-10" />
         </h1>
         <p className="text-base font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
       </div>
@@ -279,14 +280,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
               style={{ background: entry.gradient }}
             >
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white shadow-md sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-16 lg:w-16 2xl:h-20 2xl:w-20">
-                <ExampleVisual
-                  word={entry.word}
-                  emoji={entry.emoji}
-                  alt={entry.label}
-                  shape="circle"
-                  sizeClass="h-full w-full"
-                  emojiClass="text-3xl sm:text-4xl md:text-5xl lg:text-4xl 2xl:text-5xl"
-                />
+                <UiIcon name={EMOJI_TO_UI_ICON[entry.emoji]} className="h-full w-full p-1" />
               </span>
               <span className="flex flex-col items-center lg:items-start">
                 <span className="text-xl font-extrabold leading-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.15)] sm:text-2xl md:text-3xl 2xl:text-4xl">
@@ -336,7 +330,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
                 <div className="absolute left-3 top-3 flex gap-1 rounded-full bg-white/90 px-3 py-1 shadow">
                   {[0, 1, 2].map((s) => (
                     <span key={s} className={`text-2xl ${s < stat.stars ? '' : 'opacity-25 grayscale'}`}>
-                      ⭐
+                      <UiIcon name="star" className="h-6 w-6" />
                     </span>
                   ))}
                 </div>
@@ -359,11 +353,11 @@ export const HomeMap: React.FC<HomeMapProps> = ({
                 </div>
 
                 <div className="flex flex-wrap gap-2 text-base font-bold">
-                  <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[#B9771E]">
-                    👀 認識 {stat.learned}/{stat.total}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3 py-1 text-[#B9771E]">
+                    <UiIcon name="eyes" className="h-4 w-4" /> 認識 {stat.learned}/{stat.total}
                   </span>
-                  <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[#B9771E]">
-                    ✏️ 寫過 {stat.traced}/{stat.total}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3 py-1 text-[#B9771E]">
+                    <UiIcon name="pencil" className="h-4 w-4" /> 寫過 {stat.traced}/{stat.total}
                   </span>
                 </div>
               </div>

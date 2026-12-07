@@ -12,6 +12,8 @@ import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
 import { MascotCompanion, type MascotMood } from './animations/MascotCompanion';
 import { ExampleVisual } from './ExampleVisual';
+import { getExampleImageUrl } from '../data/exampleImages';
+import { EMOJI_TO_UI_ICON, UiIcon } from './UiIcon';
 
 interface LearnCardProps {
   item: LearningItem;
@@ -213,7 +215,11 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
         {/* ───── 新貼紙提示 ───── */}
         {newSticker && (
           <div className="animate-pop-in flex items-center justify-center gap-3 rounded-3xl border-4 border-[#FFD88A] bg-white px-4 py-3 text-lg font-extrabold text-[#E68A2E] shadow-lg sm:px-5 sm:text-xl">
-            <span className="animate-twinkle text-3xl sm:text-4xl">{newSticker.emoji}</span>
+            {!EMOJI_TO_UI_ICON[newSticker.emoji] && getExampleImageUrl(undefined, newSticker.emoji) ? (
+              <ExampleVisual emoji={newSticker.emoji} alt="" shape="circle" sizeClass="h-9 w-9 sm:h-11 sm:w-11" className="animate-twinkle" />
+            ) : (
+              <UiIcon name={EMOJI_TO_UI_ICON[newSticker.emoji] ?? 'star'} className="animate-twinkle h-9 w-9 sm:h-11 sm:w-11" />
+            )}
             <span>得到新貼紙「{newSticker.name}」！</span>
           </div>
         )}
@@ -316,7 +322,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                       onClick={handlePhonics}
                       className="btn-candy flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#B388FF] px-4 text-base font-extrabold text-white sm:h-12 sm:gap-2 sm:px-4 sm:text-lg"
                     >
-                      <span className="text-xl sm:text-2xl">👄</span>
+                      <UiIcon name="mouth" className="h-5 w-5 sm:h-6 sm:w-6" />
                       自然發音
                     </button>
                   )}
@@ -329,7 +335,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
               <section className="storybook-card flex flex-col gap-1.5 rounded-[2rem] p-2 sm:gap-2 sm:p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-extrabold text-[#4A3728] sm:text-2xl">
-                    👆 點一點，數數看！
+                    <UiIcon name="wand" className="h-5 w-5 sm:h-7 sm:w-7" /> 點一點，數數看！
                     <span className="ml-1.5 text-base sm:ml-2 sm:text-xl" style={{ color: item.color }}>
                       {countedSoFar}/{countTotal}
                     </span>
@@ -383,7 +389,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
 
                 {countDone && (
                   <p className="animate-pop-in text-center text-lg font-extrabold sm:text-xl" style={{ color: item.color }}>
-                    🎉 一共有 {countTotal} {item.countUnit ?? '個'}！
+                    <UiIcon name="party" className="h-5 w-5 sm:h-6 sm:w-6" /> 一共有 {countTotal} {item.countUnit ?? '個'}！
                   </p>
                 )}
               </section>
@@ -393,7 +399,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
             {/* ───── 生活詞彙卡 ───── */}
             {item.examples.length > 0 && (
               <section className="flex flex-col gap-1.5 sm:gap-2">
-                <h2 className="text-base font-extrabold text-[#4A3728] sm:text-xl">🌈 生活裡的 {item.symbol}</h2>
+                <h2 className="text-base font-extrabold text-[#4A3728] sm:text-xl"><UiIcon name="rainbow" className="h-6 w-6 sm:h-7 sm:w-7" /> 生活裡的 {item.symbol}</h2>
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:grid-cols-1">
                   {item.examples.slice(0, 3).map((ex, i) => (
                     <button
@@ -429,11 +435,11 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
                 onClick={handleOpenStory}
                 className="btn-candy flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#FFD166] via-[#FFB347] to-[#FF8C42] px-3 text-lg font-extrabold text-white sm:min-h-14 sm:gap-3 sm:px-6 sm:text-2xl"
               >
-                <span className="animate-float-slow shrink-0 text-2xl sm:text-4xl">📖</span>
+                <UiIcon name="book" className="animate-float-slow h-7 w-7 sm:h-10 sm:w-10" />
                 <span className="shrink-0 whitespace-nowrap [text-shadow:0_2px_0_rgba(160,82,20,0.35)]">
                   聽『{item.symbol}』的繪本故事
                 </span>
-                <span className="animate-twinkle shrink-0 text-2xl sm:text-4xl">🌟</span>
+                <UiIcon name="star" className="animate-twinkle h-7 w-7 sm:h-10 sm:w-10" />
               </button>
             )}
 
@@ -445,7 +451,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
             >
               <PencilLine className="h-6 w-6 sm:h-8 sm:w-8" strokeWidth={2.8} />
               去描紅寫寫看
-              <span className="animate-float-slow text-2xl sm:text-3xl">✨</span>
+              <UiIcon name="sparkle" className="animate-float-slow h-6 w-6 sm:h-8 sm:w-8" />
             </button>
           </div>
         </div>

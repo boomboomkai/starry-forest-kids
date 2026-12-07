@@ -8,6 +8,7 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import type { IslandId } from '../types/game';
 import { ExampleVisual } from './ExampleVisual';
+import { EMOJI_TO_UI_ICON, UiIcon } from './UiIcon';
 
 /** 三座島的主題色（頁籤與卡片共用） */
 export const ISLAND_THEME: Record<IslandId, { color: string; soft: string; emoji: string; name: string }> = {
@@ -23,7 +24,7 @@ interface HubShellProps {
   title: string;
   /** 標題下方的一句話說明 */
   subtitle: string;
-  /** 標題圖示：優先以 word 查水彩插畫，找不到時顯示 emoji */
+  /** 標題圖示：優先顯示水彩介面圖示，其餘圖示交由 ExampleVisual 顯示 */
   iconWord?: string;
   iconEmoji: string;
   color: string;
@@ -54,14 +55,18 @@ export const HubShell: React.FC<HubShellProps> = ({
           <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
         </button>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white shadow-md sm:h-16 sm:w-16">
-          <ExampleVisual
-            word={iconWord}
-            emoji={iconEmoji}
-            alt={title}
-            shape="circle"
-            sizeClass="h-full w-full"
-            emojiClass="text-2xl sm:text-4xl"
-          />
+          {EMOJI_TO_UI_ICON[iconEmoji] ? (
+            <UiIcon name={EMOJI_TO_UI_ICON[iconEmoji]} className="h-7 w-7 sm:h-10 sm:w-10" />
+          ) : (
+            <ExampleVisual
+              word={iconWord}
+              emoji={iconEmoji}
+              alt={title}
+              shape="circle"
+              sizeClass="h-full w-full"
+              emojiClass="text-2xl sm:text-4xl"
+            />
+          )}
         </span>
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-extrabold leading-tight sm:text-5xl" style={{ color }}>
@@ -89,6 +94,7 @@ export const IslandTabs: React.FC<IslandTabsProps> = ({ active, labels, onChange
       const theme = ISLAND_THEME[island];
       const isActive = island === active;
       const { label, sub } = labels[island];
+      const hasPencil = sub?.startsWith('✏️ ');
       return (
         <button
           key={island}
@@ -102,7 +108,10 @@ export const IslandTabs: React.FC<IslandTabsProps> = ({ active, labels, onChange
         >
           <span>{label}</span>
           {sub && (
-            <span className={`text-xs font-bold sm:text-sm ${isActive ? 'text-white/90' : 'text-[#B9A089]'}`}>{sub}</span>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-bold sm:text-sm ${isActive ? 'text-white/90' : 'text-[#B9A089]'}`}>
+              {hasPencil && <UiIcon name="pencil" className="h-4 w-4" />}
+              {hasPencil ? sub.slice('✏️ '.length) : sub}
+            </span>
           )}
         </button>
       );
