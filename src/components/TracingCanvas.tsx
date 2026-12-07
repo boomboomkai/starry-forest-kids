@@ -72,39 +72,112 @@ function drawPaper(ctx: CanvasRenderingContext2D, strokes: StrokePath[], accentC
   ctx.setLineDash([]);
   // 直接以筆畫路徑繪製柔和寬大的描紅字槽，確保跨裝置與虛線 100% 精準貼合不偏移
   ctx.save();
-  ctx.globalAlpha = 0.22;
+  ctx.globalAlpha = 0.32;
   for (const stroke of strokes) {
-    drawLine(ctx, stroke.points, accentColor, 12.5);
+    drawLine(ctx, stroke.points, accentColor, 13);
   }
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.62;
   for (const stroke of strokes) {
-    drawLine(ctx, stroke.points, '#fffaf0', 9.2);
+    drawLine(ctx, stroke.points, '#fffaf0', 9.4);
   }
+  ctx.restore();
+}
+
+/** 以純向量繪製五角星，避免 iOS Safari 在 Canvas 縮放時 Emoji fillText 座標偏移 */
+function drawStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  outerR: number,
+  innerR: number,
+  fill: string,
+  stroke?: string,
+) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  }
+}
+
+/** 以純向量繪製示範小鉛筆（筆尖精準對齊 tip.x, tip.y，跨裝置零偏移） */
+function drawVectorPencil(ctx: CanvasRenderingContext2D, tipX: number, tipY: number) {
+  ctx.save();
+  ctx.translate(tipX, tipY);
+  // 靠近右邊界時向左傾，否則向右傾，避免超出畫布
+  const dir = tipX > 82 ? -1 : 1;
+  ctx.scale(dir, 1);
+  ctx.rotate(-Math.PI / 4);
+  // 筆芯（精準對齊原點 0,0）
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(2.4, -1.2);
+  ctx.lineTo(2.4, 1.2);
+  ctx.closePath();
+  ctx.fillStyle = '#4A3728';
+  ctx.fill();
+  // 木頭錐部
+  ctx.beginPath();
+  ctx.moveTo(2.2, -1.1);
+  ctx.lineTo(5.2, -2.6);
+  ctx.lineTo(5.2, 2.6);
+  ctx.lineTo(2.2, 1.1);
+  ctx.closePath();
+  ctx.fillStyle = '#F7D7A8';
+  ctx.fill();
+  // 黃色筆身
+  ctx.fillStyle = '#FFC845';
+  ctx.fillRect(5.0, -2.6, 8.8, 5.2);
+  // 銀色金屬環
+  ctx.fillStyle = '#D9DEE7';
+  ctx.fillRect(13.8, -2.6, 1.6, 5.2);
+  // 粉紅橡皮擦
+  ctx.beginPath();
+  ctx.roundRect(15.3, -2.6, 2.8, 5.2, [0, 1.4, 1.4, 0]);
+  ctx.fillStyle = '#FF8FAB';
+  ctx.fill();
   ctx.restore();
 }
 
 function drawGuide(ctx: CanvasRenderingContext2D, stroke: StrokePath, color: string, pulse: number) {
   const start = stroke.points[0];
   if (!start) return;
-  const a = getPointAtProgress(stroke, 0.2);
-  const b = getPointAtProgress(stroke, 0.32);
+  const a = getPointAtProgress(stroke, 0.22);
+  const b = getPointAtProgress(stroke, 0.34);
   const angle = Math.atan2(b.y - a.y, b.x - a.x);
   ctx.save();
   ctx.shadowColor = color;
-  ctx.shadowBlur = ctx.canvas.width * 0.024;
+  ctx.shadowBlur = ctx.canvas.width * 0.02;
   if (a.x !== b.x || a.y !== b.y) {
     ctx.translate(b.x, b.y);
     ctx.rotate(angle);
-    drawLine(ctx, [{ x: -5, y: -3 }, { x: 0, y: 0 }, { x: -5, y: 3 }], color, 1.8);
+    drawLine(ctx, [{ x: -4.2, y: -2.6 }, { x: 0, y: 0 }, { x: -4.2, y: 2.6 }], color, 1.7);
   }
   ctx.restore();
+
+  // 起點脈動光環與純向量金黃星星（精準位於 start.x, start.y）
   ctx.save();
+  ctx.beginPath();
+  ctx.arc(start.x, start.y, 4.8 + pulse * 2.2, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(255, 209, 102, ${0.36 - pulse * 0.16})`;
+  ctx.fill();
+
   ctx.shadowColor = '#ffbf44';
-  ctx.shadowBlur = ctx.canvas.width * (0.015 + pulse * 0.022);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `${8 + pulse * 2}px sans-serif`;
-  ctx.fillText('⭐', start.x, start.y);
+  ctx.shadowBlur = ctx.canvas.width * (0.012 + pulse * 0.015);
+  const outerR = 4.2 + pulse * 0.9;
+  drawStar(ctx, start.x, start.y, outerR, outerR * 0.48, '#FFD166', '#FFFFFF');
   ctx.restore();
 }
 
@@ -122,20 +195,7 @@ function drawDemo(ctx: CanvasRenderingContext2D, strokes: StrokePath[], elapsed:
   points.push(tip);
   drawLine(ctx, points, color, 3.1);
 
-  ctx.save();
-  ctx.shadowColor = '#ffc65b';
-  ctx.shadowBlur = ctx.canvas.width * 0.035;
-  ctx.font = '13px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  if (tip.x > 87) {
-    ctx.translate(tip.x, tip.y);
-    ctx.scale(-1, 1);
-    ctx.fillText('✏️', -1, -4.5);
-  } else {
-    ctx.fillText('✏️', tip.x - 1, tip.y - 4.5);
-  }
-  ctx.restore();
+  drawVectorPencil(ctx, tip.x, tip.y);
 }
 
 function pointerPoint(event: PointerEvent<HTMLCanvasElement>): StrokePoint {
@@ -219,12 +279,13 @@ function TracingBoard({
 
       sparkles.current = sparkles.current.filter(({ born }) => now - born < sparkleLifetime);
       ctx.save();
-      ctx.font = '5px sans-serif';
       for (const sparkle of sparkles.current) {
         const age = Math.max(0, (now - sparkle.born) / sparkleLifetime);
         ctx.globalAlpha = 1 - age;
-        ctx.fillStyle = sparkle.color;
-        ctx.fillText(sparkle.shape, sparkle.x + sparkle.drift * age, sparkle.y - age * 8);
+        const sx = sparkle.x + sparkle.drift * age;
+        const sy = sparkle.y - age * 8;
+        const r = (1 - age * 0.4) * 2.2;
+        drawStar(ctx, sx, sy, r, r * 0.45, sparkle.color);
       }
       ctx.restore();
     };
