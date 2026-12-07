@@ -57,29 +57,34 @@ function drawInk(ctx: CanvasRenderingContext2D, { points, color }: InkStroke) {
 }
 
 function drawPaper(ctx: CanvasRenderingContext2D, strokes: StrokePath[], accentColor: string) {
+  // 深色柔和繪本黑板底色，讓文字外框、虛線筆順與七彩蠟筆筆跡高對比清晰可見
   const paper = ctx.createLinearGradient(0, 0, 100, 100);
-  paper.addColorStop(0, '#fffdf6');
-  paper.addColorStop(1, '#fff2dd');
+  paper.addColorStop(0, '#252D52');
+  paper.addColorStop(1, '#1A203D');
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, 100, 100);
-  ctx.strokeStyle = '#df9d824d';
-  ctx.lineWidth = 0.4;
+  ctx.strokeStyle = 'rgba(205, 220, 255, 0.28)';
+  ctx.lineWidth = 0.45;
   ctx.strokeRect(5, 5, 90, 90);
   ctx.setLineDash([1.3, 2]);
-  drawLine(ctx, [{ x: 5, y: 5 }, { x: 95, y: 95 }], '#df9d8240', 0.35);
-  drawLine(ctx, [{ x: 95, y: 5 }, { x: 5, y: 95 }], '#df9d8240', 0.35);
-  drawLine(ctx, [{ x: 50, y: 5 }, { x: 50, y: 95 }], '#df9d8260', 0.45);
-  drawLine(ctx, [{ x: 5, y: 50 }, { x: 95, y: 50 }], '#df9d8260', 0.45);
+  drawLine(ctx, [{ x: 5, y: 5 }, { x: 95, y: 95 }], 'rgba(205, 220, 255, 0.16)', 0.35);
+  drawLine(ctx, [{ x: 95, y: 5 }, { x: 5, y: 95 }], 'rgba(205, 220, 255, 0.16)', 0.35);
+  drawLine(ctx, [{ x: 50, y: 5 }, { x: 50, y: 95 }], 'rgba(205, 220, 255, 0.28)', 0.45);
+  drawLine(ctx, [{ x: 5, y: 50 }, { x: 95, y: 50 }], 'rgba(205, 220, 255, 0.28)', 0.45);
   ctx.setLineDash([]);
-  // 直接以筆畫路徑繪製柔和寬大的描紅字槽，確保跨裝置與虛線 100% 精準貼合不偏移
+  // 直接以筆畫路徑繪製高對比清晰描紅字槽（外框亮色輪廓＋深藍內槽），確保跨裝置與虛線 100% 貼合
   ctx.save();
-  ctx.globalAlpha = 0.32;
+  ctx.globalAlpha = 0.88;
   for (const stroke of strokes) {
-    drawLine(ctx, stroke.points, accentColor, 13);
+    drawLine(ctx, stroke.points, '#FFF4DC', 14.2);
   }
-  ctx.globalAlpha = 0.62;
+  ctx.globalAlpha = 0.55;
   for (const stroke of strokes) {
-    drawLine(ctx, stroke.points, '#fffaf0', 9.4);
+    drawLine(ctx, stroke.points, accentColor, 12.2);
+  }
+  ctx.globalAlpha = 0.94;
+  for (const stroke of strokes) {
+    drawLine(ctx, stroke.points, '#2B345E', 10.2);
   }
   ctx.restore();
 }
@@ -386,7 +391,7 @@ function TracingBoard({
       <div className="trace-canvas-box mx-auto max-w-full max-sm:[@media(max-height:720px)]:max-h-[38dvh] max-sm:[@media(max-height:720px)]:max-w-[38dvh] lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <canvas
           ref={canvas}
-          className="block h-full w-full touch-none select-none rounded-3xl bg-amber-50 shadow-md"
+          className="block h-full w-full touch-none select-none rounded-3xl border-4 border-[#FFE4B5] bg-[#1F2647] shadow-lg"
           style={{ touchAction: 'none' }}
           aria-label={`描紅畫板 ${symbol}`}
           onPointerDown={handleStart}
@@ -401,7 +406,7 @@ function TracingBoard({
         />
       </div>
       <div className="grid gap-1 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:self-start">
-        <p className="min-h-5 text-center text-sm font-semibold text-amber-950 sm:text-base" role="status">
+        <p className="theme-surface-text min-h-5 text-center text-sm font-semibold text-amber-950 sm:text-base" role="status">
           {strokes.length > 0 && (step === strokes.length ? '全部畫好了！' : hint || `第 ${step + 1} 筆，共 ${strokes.length} 筆`)}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
