@@ -25,6 +25,9 @@ const STORY_STARS = 2;
 /** 互動小氣泡停留時間（毫秒） */
 const BUBBLE_MS = 4500;
 
+/** 自動播放模式下，唸完旁白後停留多久自動翻頁（毫秒） */
+const AUTO_ADVANCE_DELAY_MS = 1500;
+
 /** 把旁白依關鍵字切成片段，方便逐段高亮（較長的關鍵字優先比對） */
 function splitByHighlights(text: string, words: string[]): { text: string; highlight: boolean }[] {
   const keys = [...new Set(words.filter((w) => w.length > 0))].sort((a, b) => b.length - a.length);
@@ -44,10 +47,22 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
   rateRef.current = rate;
 
   const [pageIndex, setPageIndex] = useState(0);
+  // 播放模式：true = 自動朗讀並自動翻頁；false = 手動翻頁
+  const [autoPlay, setAutoPlay] = useState(true);
+  const autoPlayRef = useRef(autoPlay);
+  autoPlayRef.current = autoPlay;
+  const autoTimerRef = useRef<number | null>(null);
   // 重新從頭閱讀的次數（確保只有一頁的繪本也能重新朗讀）
   const [readRound, setReadRound] = useState(0);
   const [bubble, setBubble] = useState<{ label: string; text: string; stamp: number } | null>(null);
   const [celebration, setCelebration] = useState<{ sticker: { emoji: string; name: string } | null } | null>(null);
+
+  const clearAutoTimer = () => {
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+  };
 
   const totalPages = story.pages.length;
   const page = story.pages[Math.min(pageIndex, totalPages - 1)];
@@ -64,12 +79,37 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
     soundEngine.startBgm('story');
   }, []);
 
-  // 每翻到新的一頁：收起小氣泡並自動朗讀旁白
+  // 每翻到新的一頁：收起小氣泡並朗讀旁白；若為自動播放模式，唸完後溫柔停頓並自動翻頁
   useEffect(() => {
     if (!page) return;
+    let cancelled = false;
+    clearAutoTimer();
     setBubble(null);
-    speechEngine.speak(page.narration, 'zh-TW', rateRef.current);
-    return () => speechEngine.stop();
+
+    const run = async () => {
+      await speechEngine.speak(page.narration, 'zh-TW', rateRef.current);
+      if (cancelled || !autoPlayRef.current) return;
+      autoTimerRef.current = window.setTimeout(() => {
+        if (cancelled || !autoPlayRef.current) return;
+        if (pageIndex < totalPages - 1) {
+          soundEngine.playPageTurn();
+          setPageIndex((i) => Math.min(totalPages - 1, i + 1));
+        } else {
+          const { unlockedSticker } = addStars(STORY_STARS);
+          soundEngine.playStarCollect();
+          setCelebration({
+            sticker: unlockedSticker ? { emoji: unlockedSticker.emoji, name: unlockedSticker.name } : null,
+          });
+        }
+      }, AUTO_ADVANCE_DELAY_MS);
+    };
+
+    run();
+    return () => {
+      cancelled = true;
+      clearAutoTimer();
+      speechEngine.stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.id, pageIndex, readRound]);
 
@@ -82,7 +122,21 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
 
   if (!page) return null;
 
+  const handleToggleAutoPlay = () => {
+    soundEngine.playClick();
+    clearAutoTimer();
+    setAutoPlay((prev) => {
+      const next = !prev;
+      // 從手動切回自動時，立即重新唸本頁並接著自動翻頁
+      if (next) {
+        setReadRound((r) => r + 1);
+      }
+      return next;
+    });
+  };
+
   const handleBack = () => {
+    clearAutoTimer();
     soundEngine.playClick();
     speechEngine.stop();
     onBack();
@@ -90,12 +144,14 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
 
   const handlePrev = () => {
     if (isFirst) return;
+    clearAutoTimer();
     soundEngine.playPageTurn();
     setPageIndex((i) => Math.max(0, i - 1));
   };
 
   /** 下一頁；在最後一頁則是「讀完囉！」：送星星並歡呼 */
   const handleNext = () => {
+    clearAutoTimer();
     if (!isLast) {
       soundEngine.playPageTurn();
       setPageIndex((i) => Math.min(totalPages - 1, i + 1));
@@ -110,18 +166,25 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
   };
 
   const handleReplayNarration = () => {
+    clearAutoTimer();
     soundEngine.playClick();
-    speechEngine.speak(page.narration, 'zh-TW', rate);
+    if (autoPlay) {
+      setReadRound((r) => r + 1);
+    } else {
+      speechEngine.speak(page.narration, 'zh-TW', rate);
+    }
   };
 
-  /** 點彩蛋：舞台負責彈跳與風鈴音，這裡朗讀台詞並顯示小氣泡 */
+  /** 點彩蛋：舞台負責彈跳與風鈴音，這裡朗讀台詞並顯示小氣泡（暫停本頁自動翻頁以免打斷互動） */
   const handleHotspotTap = (spot: StoryHotspot) => {
+    clearAutoTimer();
     setBubble({ label: spot.label, text: spot.speechText, stamp: Date.now() });
     speechEngine.speak(spot.speechText, 'zh-TW', rate);
   };
 
   /** 歡呼畫面的「再聽一次」：整本從第一頁重新開始 */
   const handleReadAgain = () => {
+    clearAutoTimer();
     setCelebration(null);
     soundEngine.playPageTurn();
     setPageIndex(0);
@@ -129,6 +192,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
   };
 
   const handleGoTrace = () => {
+    clearAutoTimer();
     speechEngine.stop();
     setCelebration(null);
     onGoTrace?.();
@@ -140,8 +204,8 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
       style={{ background: `linear-gradient(180deg, ${story.accentColor}33 0%, #FFF9EC 60%)` }}
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-3 pb-24 pt-3 sm:gap-4 sm:px-8 sm:pb-12 sm:pt-4">
-        {/* ───── 頂部：返回、書名與頁數 ───── */}
-        <header className="flex items-center gap-2.5 sm:gap-3">
+        {/* ───── 頂部：返回、書名與播放模式切換 ───── */}
+        <header className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleBack}
@@ -151,11 +215,23 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
             <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">📖 {story.title}</h1>
+            <h1 className="truncate text-base font-black text-[#4A3728] sm:text-3xl">📖 {story.title}</h1>
             <p className="truncate text-xs font-bold text-[#8A6A4F] sm:text-base">{story.subtitle}</p>
           </div>
+          <button
+            type="button"
+            onClick={handleToggleAutoPlay}
+            aria-pressed={autoPlay}
+            aria-label={autoPlay ? '目前為自動播放，點我切換為手動翻頁' : '目前為手動翻頁，點我切換為自動播放'}
+            className={`btn-candy flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-3 border-white px-3 text-xs font-black shadow sm:h-14 sm:gap-1.5 sm:border-4 sm:px-4 sm:text-base ${
+              autoPlay ? 'bg-[#6BCB77] text-white' : 'bg-white text-[#6B4A1E]'
+            }`}
+          >
+            <span>{autoPlay ? '▶️' : '👆'}</span>
+            <span>{autoPlay ? '自動播放' : '手動翻頁'}</span>
+          </button>
           <span
-            className="shrink-0 whitespace-nowrap rounded-full border-4 border-white px-3 py-1 text-sm font-black text-white shadow sm:px-4 sm:text-lg"
+            className="hidden shrink-0 whitespace-nowrap rounded-full border-4 border-white px-3 py-1 text-sm font-black text-white shadow sm:inline-flex sm:px-4 sm:text-lg"
             style={{ backgroundColor: story.accentColor }}
             aria-label={`第 ${pageIndex + 1} 頁，共 ${totalPages} 頁`}
           >
