@@ -55,7 +55,7 @@ function drawInk(ctx: CanvasRenderingContext2D, { points, color }: InkStroke) {
   }
 }
 
-function drawPaper(ctx: CanvasRenderingContext2D, symbol: string, accentColor: string) {
+function drawPaper(ctx: CanvasRenderingContext2D, strokes: StrokePath[], accentColor: string) {
   const paper = ctx.createLinearGradient(0, 0, 100, 100);
   paper.addColorStop(0, '#fffdf6');
   paper.addColorStop(1, '#fff2dd');
@@ -70,13 +70,16 @@ function drawPaper(ctx: CanvasRenderingContext2D, symbol: string, accentColor: s
   drawLine(ctx, [{ x: 50, y: 5 }, { x: 50, y: 95 }], '#df9d8260', 0.45);
   drawLine(ctx, [{ x: 5, y: 50 }, { x: 95, y: 50 }], '#df9d8260', 0.45);
   ctx.setLineDash([]);
+  // 直接以筆畫路徑繪製柔和寬大的描紅字槽，確保跨裝置與虛線 100% 精準貼合不偏移
   ctx.save();
-  ctx.globalAlpha = 0.1;
-  ctx.font = 'bold 79px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = accentColor;
-  ctx.fillText(symbol, 50, 54, 86);
+  ctx.globalAlpha = 0.22;
+  for (const stroke of strokes) {
+    drawLine(ctx, stroke.points, accentColor, 12.5);
+  }
+  ctx.globalAlpha = 0.55;
+  for (const stroke of strokes) {
+    drawLine(ctx, stroke.points, '#fffaf0', 9.2);
+  }
   ctx.restore();
 }
 
@@ -196,7 +199,7 @@ function TracingBoard({
       ctx.setTransform(pixels / 100, 0, 0, pixels / 100, 0, 0);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      drawPaper(ctx, symbol, accentColor);
+      drawPaper(ctx, strokes, accentColor);
 
       ctx.setLineDash([1.1, 2.6]);
       for (let i = demonstrating ? 0 : index; i < strokes.length; i++) {
