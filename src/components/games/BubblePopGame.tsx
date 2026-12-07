@@ -148,13 +148,14 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
     if (bubble.item.id === question.target.id) {
       setLocked(true);
       setPoppedId(bubble.item.id);
+      speechEngine.stop();
+      // 答對播放清脆泡泡爆裂＋叮咚＋星星閃亮效果音（不朗讀語音，讓節奏更輕快）
       soundEngine.playPop();
-      later(() => soundEngine.playStarCollect(), 180);
+      later(() => soundEngine.playStrokeComplete(), 110);
+      later(() => soundEngine.playStarCollect(), 260);
       setScore((s) => s + 1);
       setMood('happy');
-      const cheer = pick(RIGHT_CHEERS);
-      setMessage(cheer);
-      speechEngine.speak(cheer, 'zh-TW', speechRate);
+      setMessage(pick(RIGHT_CHEERS));
       later(() => {
         setPoppedId(null);
         setLocked(false);
@@ -165,7 +166,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
           setMessage('再聽下一個喔！');
           setQIndex((i) => i + 1);
         }
-      }, 1300);
+      }, 950);
     } else {
       soundEngine.playGentleOops();
       setShakingId(bubble.item.id);
