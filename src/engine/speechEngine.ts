@@ -1,8 +1,8 @@
 /**
  * 星星森林小樂園 — 雙語語音發音引擎
- * 優先播放預先生成的 Neural 真人感 MP3 語音（台灣親切女聲 zh-TW-HsiaoChenNeural & 美式兒童女聲 en-US-AnaNeural），
- * 並重複使用單一 HTMLAudioElement 以確保 iOS Safari 連續朗讀不被阻擋；
- * 僅於極少數未收錄之動態句子時安全降級至瀏覽器 Web Speech API。
+ * 全面採用預先生成的 Neural 真人感 MP3 語音（台灣親切女聲 zh-TW-HsiaoChenNeural & 美式兒童女聲 en-US-AnaNeural），
+ * 已完全停用瀏覽器／Google 系統內建機械語音，確保跨裝置 100% 一致溫柔音色；
+ * 重複使用單一 HTMLAudioElement 以確保 iOS Safari 連續朗讀流暢不中斷。
  */
 
 import { AUDIO_MANIFEST } from '../audio/audioManifest';
@@ -14,11 +14,6 @@ interface SpeechItem {
   lang?: Language;
 }
 
-function getSynthesis(): SpeechSynthesis | undefined {
-  if (typeof window === 'undefined' || typeof window.SpeechSynthesisUtterance !== 'function') return;
-  return window.speechSynthesis;
-}
-
 function getAudioBaseUrl(): string {
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
   return `${base.endsWith('/') ? base : `${base}/`}assets/audio/`;
@@ -28,30 +23,7 @@ function lookupAudioUrl(text: string, lang: Language): string | null {
   const key = `${lang}|${text.trim()}`;
   const file = AUDIO_MANIFEST[key];
   if (!file) return null;
-  return `${getAudioBaseUrl()}${file}?v=4`;
-}
-
-function chooseVoice(voices: SpeechSynthesisVoice[], lang: Language): SpeechSynthesisVoice | undefined {
-  const language = lang.toLowerCase();
-  const prefix = language.split('-')[0];
-  let best: SpeechSynthesisVoice | undefined;
-  let bestScore = -1;
-  for (const voice of voices) {
-    const locale = voice.lang.toLowerCase().replace(/_/g, '-');
-    if (locale.split('-')[0] !== prefix && !(lang === 'zh-TW' && locale.startsWith('cmn'))) continue;
-    const exact = locale === language || (lang === 'zh-TW' && /^(zh|cmn)(-hant)?-tw$/.test(locale));
-    const score = (exact ? 100 : 0)
-      + (lang === 'zh-TW' && locale.includes('-hant') ? 24 : 0)
-      + (/natural|premium|enhanced|neural|自然/i.test(voice.name) ? 16 : 0)
-      + (/female|samantha|zira|jenny|aria|hsiao|yating|meijia|曉|雅婷|美佳|女聲/i.test(voice.name) ? 8 : 0)
-      + (voice.localService ? 2 : 0)
-      + (voice.default ? 1 : 0);
-    if (score > bestScore) {
-      best = voice;
-      bestScore = score;
-    }
-  }
-  return best;
+  return `${getAudioBaseUrl()}${file}?v=5`;
 }
 
 class SpeechEngine {
@@ -70,7 +42,7 @@ class SpeechEngine {
   }
 
   isSupported(): boolean {
-    return typeof window !== 'undefined' && (typeof Audio !== 'undefined' || !!getSynthesis());
+    return typeof window !== 'undefined' && typeof Audio !== 'undefined';
   }
 
   speak(text: string, lang: Language = 'zh-TW', rate = 0.8): Promise<void> {
@@ -82,35 +54,14 @@ class SpeechEngine {
     const generation = this.generation;
     if (typeof window === 'undefined') return;
 
-    let cachedVoices: SpeechSynthesisVoice[] | null = null;
-
     for (const { text, lang = 'zh-TW' } of items) {
       if (generation !== this.generation) return;
       const cleaned = text.trim();
       if (!cleaned) continue;
 
-      // 優先播放預先生成的 Neural 真人感 MP3 語音檔
       const audioUrl = lookupAudioUrl(cleaned, lang);
       if (audioUrl) {
-        const played = await this.playAudioFile(audioUrl, rate, generation);
-        if (played) continue;
-        if (generation !== this.generation) return;
-      }
-
-      // 降級方案：若無對應預錄語音檔，才使用瀏覽器內建語音合成
-      const synthesis = getSynthesis();
-      if (!synthesis) continue;
-      try {
-        if (cachedVoices === null) {
-          cachedVoices = synthesis.getVoices();
-          if (!cachedVoices.length) {
-            cachedVoices = await this.waitForVoices(synthesis);
-          }
-        }
-        if (generation !== this.generation) return;
-        await this.playFallbackTts(synthesis, cleaned, lang, rate, chooseVoice(cachedVoices, lang));
-      } catch {
-        // 語音服務無法使用時，不中斷學習流程。
+        await this.playAudioFile(audioUrl, rate, generation);
       }
     }
   }
@@ -129,14 +80,8 @@ class SpeechEngine {
         // 忽略停止音訊時的瀏覽器狀態錯誤。
       }
     }
-    try {
-      getSynthesis()?.cancel();
-    } catch {
-      // 部分瀏覽器可能停用語音服務。
-    }
   }
 
-  /** 播放單一 MP3 語音檔，成功播完回傳 true，載入/播放失敗回傳 false 以觸發降級 */
   private playAudioFile(url: string, rate: number, generation: number): Promise<boolean> {
     const audio = this.getAudioElement();
     if (!audio) return Promise.resolve(false);
@@ -188,73 +133,6 @@ class SpeechEngine {
         }
       } catch {
         done(false);
-      }
-    });
-  }
-
-  private waitForVoices(synthesis: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> {
-    return new Promise((resolve) => {
-      const finish = () => {
-        window.clearTimeout(timer);
-        synthesis.removeEventListener('voiceschanged', onVoicesChanged);
-        this.finishPending = undefined;
-        try {
-          resolve(synthesis.getVoices());
-        } catch {
-          resolve([]);
-        }
-      };
-      const onVoicesChanged = () => {
-        try {
-          if (synthesis.getVoices().length) finish();
-        } catch {
-          finish();
-        }
-      };
-      const timer = window.setTimeout(finish, 350);
-      this.finishPending = finish;
-      synthesis.addEventListener('voiceschanged', onVoicesChanged);
-      onVoicesChanged();
-    });
-  }
-
-  private playFallbackTts(
-    synthesis: SpeechSynthesis,
-    text: string,
-    lang: Language,
-    rate: number,
-    voice?: SpeechSynthesisVoice,
-  ): Promise<void> {
-    return new Promise((resolve) => {
-      const utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.lang = lang;
-      utterance.rate = Number.isFinite(rate) ? Math.max(0.1, Math.min(10, rate)) : 0.8;
-      if (voice) utterance.voice = voice;
-
-      const finish = () => {
-        window.clearTimeout(timer);
-        utterance.onend = null;
-        utterance.onerror = null;
-        this.finishPending = undefined;
-        resolve();
-      };
-      const timeout = () => {
-        try {
-          synthesis.cancel();
-        } catch {
-          // 忽略取消例外
-        } finally {
-          finish();
-        }
-      };
-      const timer = window.setTimeout(timeout, Math.max(8000, 2000 + (text.length * 350) / utterance.rate));
-      this.finishPending = finish;
-      utterance.onend = finish;
-      utterance.onerror = finish;
-      try {
-        synthesis.speak(utterance);
-      } catch {
-        finish();
       }
     });
   }

@@ -143,15 +143,22 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
   const takeBack = () => {
     if (solved || fed === 0) return;
     soundEngine.playClick();
-    setFed(fed - 1);
-    speak(`拿回來一個，現在是${zh(fed - 1)}個`);
+    const nextFed = fed - 1;
+    setFed(nextFed);
+    speechEngine.speakSequence(
+      [
+        { text: '拿回來一個', lang: 'zh-TW' },
+        ...(nextFed > 0 ? [{ text: zh(nextFed), lang: 'zh-TW' as const }] : []),
+      ],
+      0.8
+    );
   };
 
   const check = () => {
     if (solved) return;
     if (fed === target) onCorrect();
-    else if (fed < target) onWrong(`還不夠喔！${animal.name}想要 ${target} 個，再餵 ${target - fed} 個吧！`);
-    else onWrong(`太多囉！點一下盤子裡的${challenge.emoji}，拿回來一些吧！`);
+    else if (fed < target) onWrong('還不夠喔，再多餵幾個吧！');
+    else onWrong('太多囉，點一下盤子拿回來一些吧！');
   };
 
   return (
@@ -230,7 +237,7 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
       onCorrect();
     } else {
       setShowCount(true);
-      onWrong(`我們一起數數看：這邊有 ${count} 個，另一邊有 ${side === 'left' ? right : left} 個，哪邊比較多呢？`);
+      onWrong('我們再一起數數看，哪一邊比較多呢？');
     }
   };
 
@@ -271,7 +278,17 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
           onClick={() => {
             soundEngine.playClick();
             setShowCount(true);
-            speak(`左邊有${zh(left)}個，右邊有${zh(right)}個`);
+            speechEngine.speakSequence(
+              [
+                { text: '左邊有', lang: 'zh-TW' },
+                { text: zh(left), lang: 'zh-TW' },
+                { text: '個', lang: 'zh-TW' },
+                { text: '右邊有', lang: 'zh-TW' },
+                { text: zh(right), lang: 'zh-TW' },
+                { text: '個', lang: 'zh-TW' },
+              ],
+              0.8
+            );
           }}
           className="btn-candy min-h-16 rounded-full bg-[#FFE082] px-8 text-2xl font-black text-[#5D4037]"
         >
@@ -307,7 +324,7 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
   const pickAnswer = (n: number) => {
     if (solved) return;
     if (n === challenge.targetNumber) onCorrect();
-    else onWrong(`再數一次看看！點一下每個${challenge.emoji}，一個一個數喔！`);
+    else onWrong('再數一次看看，點一下水果一個一個數喔！');
   };
 
   const fruit = (idx: number) => (
@@ -378,7 +395,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
   const pickAnswer = (n: number) => {
     if (solved) return;
     if (n === challenge.targetNumber) onCorrect();
-    else onWrong(`沒關係！跟我一起數：${zh(left)}、再來是……？在 ${left} 的後面、${right} 的前面，是幾號車廂呢？`);
+    else onWrong('沒關係，跟著小火車再數一次看看！');
   };
 
   const car = (content: number | null, highlight = false) => (
