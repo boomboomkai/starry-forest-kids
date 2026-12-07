@@ -154,8 +154,9 @@ function drawVectorPencil(ctx: CanvasRenderingContext2D, tipX: number, tipY: num
 function drawGuide(ctx: CanvasRenderingContext2D, stroke: StrokePath, color: string, pulse: number) {
   const start = stroke.points[0];
   if (!start) return;
-  const a = getPointAtProgress(stroke, 0.22);
-  const b = getPointAtProgress(stroke, 0.34);
+  // 取起筆前段（0.06 -> 0.14）計算出發方向，避免一筆多轉折的注音（如ㄅ、ㄋ、ㄣ）箭頭歪斜
+  const a = getPointAtProgress(stroke, 0.06);
+  const b = getPointAtProgress(stroke, 0.14);
   const angle = Math.atan2(b.y - a.y, b.x - a.x);
   ctx.save();
   ctx.shadowColor = color;
