@@ -28,7 +28,7 @@ function lookupAudioUrl(text: string, lang: Language): string | null {
   const key = `${lang}|${text.trim()}`;
   const file = AUDIO_MANIFEST[key];
   if (!file) return null;
-  return `${getAudioBaseUrl()}${file}?v=3`;
+  return `${getAudioBaseUrl()}${file}?v=4`;
 }
 
 function chooseVoice(voices: SpeechSynthesisVoice[], lang: Language): SpeechSynthesisVoice | undefined {
