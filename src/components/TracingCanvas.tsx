@@ -17,7 +17,7 @@ interface Sparkle extends StrokePoint {
   shape: string;
 }
 
-const pencilStep = 1100;
+const pencilStep = 2400;
 const sparkleLifetime = 550;
 const buttonClass = 'min-h-12 rounded-2xl px-5 py-3 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4';
 
@@ -184,15 +184,15 @@ function drawGuide(ctx: CanvasRenderingContext2D, stroke: StrokePath, color: str
 
 function drawDemo(ctx: CanvasRenderingContext2D, strokes: StrokePath[], elapsed: number, color: string) {
   const index = Math.floor(elapsed / pencilStep);
-  const progress = Math.min(1, (elapsed % pencilStep) / (pencilStep - 180));
+  const progress = Math.min(1, (elapsed % pencilStep) / (pencilStep - 400));
   for (let i = 0; i < index; i++) drawLine(ctx, strokes[i].points, color, 3.1);
   const stroke = strokes[index];
   if (!stroke?.points.length) return;
 
   const tip = getPointAtProgress(stroke, progress);
   const points: StrokePoint[] = [];
-  const sampleCount = Math.ceil(progress * 48);
-  for (let i = 0; i < sampleCount; i++) points.push(getPointAtProgress(stroke, i / 48));
+  const sampleCount = Math.ceil(progress * 72);
+  for (let i = 0; i < sampleCount; i++) points.push(getPointAtProgress(stroke, i / 72));
   points.push(tip);
   drawLine(ctx, points, color, 3.1);
 
