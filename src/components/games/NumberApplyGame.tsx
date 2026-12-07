@@ -101,7 +101,7 @@ function NumberOptions({
 }) {
   const [wiggle, setWiggle] = useState<number | null>(null);
   return (
-    <div className="flex flex-wrap justify-center gap-4">
+    <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4">
       {options.map((n, i) => (
         <button
           key={`${n}-${i}`}
@@ -112,7 +112,7 @@ function NumberOptions({
             window.setTimeout(() => setWiggle((w) => (w === n ? null : w)), 600);
             onPick(n);
           }}
-          className={`btn-candy flex h-24 w-24 items-center justify-center rounded-3xl text-5xl font-black text-white disabled:opacity-60 sm:h-28 sm:w-28 ${
+          className={`btn-candy flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-3xl font-black text-white disabled:opacity-60 sm:h-24 sm:w-24 sm:rounded-3xl sm:text-5xl ${
             wiggle === n && !disabled ? 'animate-mascot-wiggle' : ''
           }`}
           style={{ backgroundColor: ['#FF8A80', '#FFB74D', '#4FC3F7', '#81C784', '#BA68C8'][i % 5] }}
@@ -163,25 +163,25 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
   };
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      {/* 小動物與盤子 */}
-      <div className="flex flex-wrap items-center justify-center gap-6">
-        <div className={`text-[7rem] leading-none ${solved ? 'animate-mascot-bounce' : 'animate-float-slow'}`} aria-hidden="true">
-          {animal.emoji}
+    <div className="flex w-full flex-1 flex-col items-center justify-center gap-3 sm:gap-6">
+      {/* 小動物與盤子：手機也強制並排，避免換行多佔高度 */}
+      <div className="flex w-full items-center justify-center gap-3 sm:gap-6">
+        <div className={`shrink-0 leading-none ${solved ? 'animate-mascot-bounce' : 'animate-float-slow'}`} aria-hidden="true">
+          <ExampleVisual emoji={animal.emoji} shape="circle" sizeClass="h-16 w-16 sm:h-24 sm:w-24" emojiClass="text-5xl sm:text-7xl" />
         </div>
-        <div className="flex min-h-36 min-w-64 max-w-md flex-wrap items-center justify-center gap-2 rounded-full border-4 border-dashed border-[#FFCC80] bg-white/90 px-6 py-4">
-          {fed === 0 && <span className="text-xl font-bold text-[#BCA58E]">空盤子 🍽️</span>}
+        <div className="flex min-h-[5.25rem] min-w-0 max-w-md flex-1 flex-wrap items-center justify-center gap-1.5 rounded-3xl border-4 border-dashed border-[#FFCC80] bg-white/90 px-3 py-2 sm:min-h-32 sm:gap-2 sm:rounded-full sm:px-6 sm:py-4">
+          {fed === 0 && <span className="text-base font-bold text-[#BCA58E] sm:text-xl">空盤子 🍽️</span>}
           {Array.from({ length: fed }).map((_, i) => (
             <button
               key={i}
               type="button"
               onClick={takeBack}
               disabled={solved}
-              className="animate-pop-in relative flex h-16 w-16 items-center justify-center text-5xl"
+              className="animate-pop-in relative flex h-11 w-11 items-center justify-center text-4xl sm:h-16 sm:w-16 sm:text-5xl"
               aria-label="拿回來一個"
             >
-              <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-12 w-12 sm:h-14 sm:w-14" emojiClass="text-5xl" />
-              <span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#FF7043] text-sm font-black text-white">
+              <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-10 w-10 sm:h-14 sm:w-14" emojiClass="text-4xl sm:text-5xl" />
+              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FF7043] text-xs font-black text-white sm:h-7 sm:w-7 sm:text-sm">
                 {i + 1}
               </span>
             </button>
@@ -189,34 +189,36 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
         </div>
       </div>
 
-      <div className="text-3xl font-black text-[#4A3728]" aria-live="polite">
-        餵了 <span className="text-5xl text-[#FF7043]">{fed}</span> 個
-      </div>
-
-      {/* 水果籃 */}
-      <div className="flex max-w-2xl flex-wrap justify-center gap-3 rounded-[2rem] bg-[#FFF3E0] p-4">
+      {/* 水果籃：手機使用精巧間距與按鈕尺寸 */}
+      <div className="flex max-w-2xl flex-wrap justify-center gap-2 rounded-2xl bg-[#FFF3E0] p-2.5 sm:gap-3 sm:rounded-[2rem] sm:p-4">
         {Array.from({ length: trayTotal - fed }).map((_, i) => (
           <button
             key={i}
             type="button"
             onClick={feedOne}
             disabled={solved}
-            className="btn-candy flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-5xl"
+            className="btn-candy flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-4xl sm:h-20 sm:w-20 sm:rounded-3xl sm:text-5xl"
             aria-label={`餵一個${challenge.emoji}`}
           >
-            <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-14 w-14 sm:h-16 sm:w-16" emojiClass="text-5xl" />
+            <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-10 w-10 sm:h-16 sm:w-16" emojiClass="text-4xl sm:text-5xl" />
           </button>
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={check}
-        disabled={solved || fed === 0}
-        className="btn-candy min-h-20 rounded-full bg-[#6BCB77] px-10 text-3xl font-black text-white disabled:opacity-50"
-      >
-        🍽️ 餵好了！
-      </button>
+      {/* 底部橫列：計數與送出按鈕合併在同一列 */}
+      <div className="flex w-full items-center justify-between gap-3 sm:justify-center sm:gap-6">
+        <div className="whitespace-nowrap text-xl font-black text-[#4A3728] sm:text-3xl" aria-live="polite">
+          餵了 <span className="text-3xl text-[#FF7043] sm:text-5xl">{fed}</span> 個
+        </div>
+        <button
+          type="button"
+          onClick={check}
+          disabled={solved || fed === 0}
+          className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-[#6BCB77] px-6 text-lg font-black text-white disabled:opacity-50 sm:min-h-16 sm:px-10 sm:text-2xl"
+        >
+          🍽️ 餵好了！
+        </button>
+      </div>
     </div>
   );
 }
@@ -250,24 +252,24 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
         onClick={() => choose(side)}
         disabled={solved}
         aria-label={side === 'left' ? '左邊的籃子' : '右邊的籃子'}
-        className={`btn-candy flex min-h-64 w-full max-w-xs flex-col items-center justify-end gap-3 rounded-[2.5rem] border-4 bg-white/90 p-5 ${
+        className={`btn-candy flex min-h-44 w-full max-w-xs flex-col items-center justify-end gap-2 rounded-[1.75rem] border-4 bg-white/90 p-3 sm:min-h-60 sm:gap-3 sm:rounded-[2.5rem] sm:p-5 ${
           isAnswer ? 'border-[#6BCB77] ring-4 ring-[#6BCB77]/50' : chosen === side && !solved ? 'animate-mascot-wiggle border-[#FFB74D]' : 'border-[#FFE0B2]'
         }`}
       >
         <div className="flex flex-wrap items-end justify-center gap-1">
           {Array.from({ length: count }).map((_, i) => (
-            <ExampleVisual key={i} emoji={challenge.emoji} shape="circle" sizeClass="h-11 w-11 sm:h-14 sm:w-14" emojiClass="text-5xl" />
+            <ExampleVisual key={i} emoji={challenge.emoji} shape="circle" sizeClass="h-9 w-9 sm:h-14 sm:w-14" emojiClass="text-3xl sm:text-5xl" />
           ))}
         </div>
-        <div className="text-7xl leading-none" aria-hidden="true">🧺</div>
-        {showCount && <div className="animate-pop-in text-4xl font-black text-[#FF7043]">{count} 個</div>}
+        <div className="text-5xl leading-none sm:text-7xl" aria-hidden="true">🧺</div>
+        {showCount && <div className="animate-pop-in text-2xl font-black text-[#FF7043] sm:text-4xl">{count} 個</div>}
       </button>
     );
   };
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="grid w-full grid-cols-2 place-items-center gap-4 sm:gap-10">
+    <div className="flex w-full flex-1 flex-col items-center justify-center gap-3 sm:gap-6">
+      <div className="grid w-full grid-cols-2 place-items-center gap-3 sm:gap-10">
         {basket('left', left)}
         {basket('right', right)}
       </div>
@@ -289,7 +291,7 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
               0.8
             );
           }}
-          className="btn-candy min-h-16 rounded-full bg-[#FFE082] px-8 text-2xl font-black text-[#5D4037]"
+          className="btn-candy min-h-12 rounded-full bg-[#FFE082] px-6 text-lg font-black text-[#5D4037] sm:min-h-16 sm:px-8 sm:text-2xl"
         >
           🔢 幫我數一數
         </button>
@@ -346,7 +348,7 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
   );
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:gap-6">
+    <div className="flex w-full flex-1 flex-col items-center justify-center gap-3 sm:gap-6">
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-5">
         <div className="flex max-w-[11rem] flex-wrap justify-center gap-1.5 rounded-[1.5rem] bg-[#FFEBEE]/80 p-2.5 sm:max-w-[14rem] sm:gap-2 sm:rounded-[2rem] sm:p-3">
           {Array.from({ length: left }).map((_, i) => fruit(i))}
@@ -365,15 +367,15 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
         </span>
       </div>
 
-      <div className="flex items-center gap-4">
-        <span className="text-2xl font-black text-[#6E5644]" aria-live="polite">
-          👆 點水果數一數：<span className="text-4xl text-[#4D96FF]">{counted}</span>
+      <div className="flex min-h-11 items-center gap-3 sm:min-h-14 sm:gap-4">
+        <span className="whitespace-nowrap text-lg font-black text-[#6E5644] sm:text-2xl" aria-live="polite">
+          👆 點水果數一數：<span className="text-3xl text-[#4D96FF] sm:text-4xl">{counted}</span>
         </span>
         {counted > 0 && (
           <button
             type="button"
             onClick={resetCount}
-            className="btn-candy min-h-14 rounded-full bg-[#FFE0E0] px-5 text-lg font-black text-[#C62828]"
+            className="btn-candy min-h-11 shrink-0 whitespace-nowrap rounded-full bg-[#FFE0E0] px-4 text-base font-black text-[#C62828] sm:min-h-14 sm:px-5 sm:text-lg"
           >
             🔄 重新數
           </button>
@@ -418,7 +420,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
   );
 
   return (
-    <div className="flex flex-col items-center gap-6 sm:gap-8">
+    <div className="flex w-full flex-1 flex-col items-center justify-center gap-4 sm:gap-8">
       <div
         className={`flex max-w-full items-end gap-1.5 overflow-x-auto px-2 pb-2 sm:gap-3 ${solved ? 'animate-float-slow' : ''}`}
         aria-label={`小火車：${left}、缺少的車廂、${right}`}
@@ -525,7 +527,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
         soundEngine.playClick();
         onBack();
       }}
-      className="btn-candy min-h-12 shrink-0 whitespace-nowrap rounded-full bg-white px-3.5 text-base font-black text-[#6E5644] sm:min-h-16 sm:px-6 sm:text-xl"
+      className="btn-candy min-h-10 shrink-0 whitespace-nowrap rounded-full bg-white px-3 text-sm font-black text-[#6E5644] sm:min-h-14 sm:px-6 sm:text-xl"
       aria-label="回上一頁"
     >
       ⬅️ 回去
@@ -546,44 +548,50 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
   const key = `${roundId}-${qIndex}-${challenge.id}`;
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-3.5 px-3 pb-24 pt-3 sm:gap-4 sm:px-4 sm:pb-10 sm:pt-4">
-      <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+    // 手機以 100dvh 為基準並採緊湊間距，讓整頁資訊不需捲動即可完整呈現
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 pt-2 sm:gap-4 sm:px-4 sm:pb-8 sm:pt-4">
+      {/* 頂部導覽列：維持單列不換行 */}
+      <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">🔢 數字大冒險</h1>
-        <div className="flex shrink-0 gap-0.5 rounded-full bg-white/90 px-2.5 py-1.5 shadow sm:gap-1 sm:px-3 sm:py-2" aria-label={`第 ${qIndex + 1} 題，共 ${round.length} 題`}>
+        <h1 className="min-w-0 truncate text-base font-black text-[#4A3728] sm:text-3xl">🔢 數字大冒險</h1>
+        <div className="flex min-h-10 shrink-0 items-center gap-0.5 rounded-full bg-white/90 px-3 text-sm shadow sm:min-h-14 sm:gap-1 sm:px-6 sm:text-xl" aria-label={`第 ${qIndex + 1} 題，共 ${round.length} 題`}>
           {round.map((_, i) => (
-            <span key={i} className={`text-lg sm:text-2xl ${i < qIndex || (i === qIndex && solved) ? '' : 'opacity-25 grayscale'}`}>
+            <span key={i} className={`${i < qIndex || (i === qIndex && solved) ? '' : 'opacity-25 grayscale'}`}>
               ⭐
             </span>
           ))}
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <MascotCompanion
-          character={challenge.animal === 'owl' ? 'owl' : 'bear'}
-          mood={mood}
-          message={message}
-          size="md"
-          onTap={() => speak(challenge.speechPrompt)}
-        />
+      {/* 小幫手提示與「再聽一次」：手機放在同一橫列，不換行 */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <MascotCompanion
+            character={challenge.animal === 'owl' ? 'owl' : 'bear'}
+            mood={mood}
+            message={message}
+            size="sm"
+            onTap={() => speak(challenge.speechPrompt)}
+          />
+        </div>
         <button
           type="button"
           onClick={() => {
             soundEngine.playClick();
             speak(challenge.speechPrompt);
           }}
-          className="btn-candy flex min-h-14 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFD166] px-5 text-lg font-black text-[#5D4037] sm:min-h-20 sm:gap-3 sm:px-8 sm:text-2xl"
+          className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3.5 text-sm font-black text-[#5D4037] sm:min-h-16 sm:gap-3 sm:px-7 sm:text-xl"
           aria-label="再聽一次題目"
         >
-          <span className="text-4xl">🔊</span> 再聽一次
+          <span className="text-xl sm:text-3xl">🔊</span> 再聽一次
         </button>
       </div>
 
-      <main className="storybook-card flex flex-col gap-5 rounded-[2.5rem] p-5 sm:p-8">
+      {/* 主卡片：撐滿剩餘高度，題目在上、互動區在下方均勻分布 */}
+      <main className="storybook-card flex flex-1 flex-col justify-between gap-3 rounded-[2rem] p-3.5 sm:gap-5 sm:rounded-[2.5rem] sm:p-7">
         <div className="text-center">
-          <span className="rounded-full bg-[#FFF3C4] px-4 py-1 text-lg font-black text-[#C97A00]">{TYPE_LABEL[challenge.type]}</span>
-          <h2 className="mt-3 text-2xl font-black text-[#4A3728] sm:text-3xl">{challenge.prompt}</h2>
+          <span className="rounded-full bg-[#FFF3C4] px-3 py-0.5 text-xs font-black text-[#C97A00] sm:px-4 sm:py-1 sm:text-base">{TYPE_LABEL[challenge.type]}</span>
+          <h2 className="mt-1.5 text-lg font-black text-[#4A3728] sm:mt-2 sm:text-3xl">{challenge.prompt}</h2>
         </div>
 
         {challenge.type === 'count-feed' && <CountFeed key={key} {...props} />}
