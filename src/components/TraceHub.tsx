@@ -69,7 +69,7 @@ export const TraceHub: React.FC<TraceHubProps> = ({ onBack, onSelectItem, initia
     >
       <IslandTabs active={island} labels={labels} onChange={handleTab} />
 
-      <section key={island} className="grid grid-cols-3 gap-3 pt-2 sm:grid-cols-4 sm:gap-5 lg:grid-cols-6">
+      <section key={island} className="grid grid-cols-3 gap-3 pt-2 sm:grid-cols-4 sm:gap-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
         {items.map((item, idx) => {
           const isTraced = traced.has(item.id);
           return (

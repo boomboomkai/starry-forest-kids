@@ -147,7 +147,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3728]/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3728]/45 p-3 backdrop-blur-sm sm:p-4"
       onClick={handleClose}
       role="presentation"
     >
@@ -156,10 +156,10 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
         aria-modal="true"
         aria-labelledby="parent-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="storybook-card animate-pop-in flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2.5rem]"
+        className="storybook-card animate-pop-in flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-[1.75rem] md:max-w-2xl sm:rounded-[2.5rem]"
       >
         {/* ───── 標題列 ───── */}
-        <header className="flex items-center justify-between gap-3 bg-[#FFF3D6] px-6 py-4">
+        <header className="flex items-center justify-between gap-3 bg-[#FFF3D6] px-4 py-3 sm:px-6 sm:py-4">
           <h2 id="parent-modal-title" className="text-2xl font-extrabold text-[#6B4A1E] sm:text-3xl">
             👨‍👩‍👧 家長小天地
           </h2>

@@ -74,7 +74,7 @@ export const StorySceneStage: React.FC<StorySceneStageProps> = ({
   return (
     <div
       key={page.pageNumber}
-      className={`animate-page-turn relative aspect-[16/10] w-full overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-b shadow-lg sm:aspect-[16/9] ${SCENE_BG[page.sceneId]}`}
+      className={`animate-page-turn story-stage-frame relative overflow-hidden rounded-[1.75rem] border-4 border-white bg-gradient-to-b shadow-lg sm:rounded-[2rem] ${SCENE_BG[page.sceneId]}`}
     >
       {/* 遠景柔和水彩森林底紋 */}
       <img

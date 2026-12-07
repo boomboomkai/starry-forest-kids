@@ -1,12 +1,64 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    height: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
   body {
+    min-height: 100%;
+    min-height: 100dvh;
     font-family: 'Fredoka', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
     background-color: #FFF9EC;
     color: #3B2F2F;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+/* 全裝置安全區域與響應式容器輔助類別 */
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* 繪本舞台自適應高度：確保手機、平板、筆電（768px 高）與桌機都能一屏顯示 */
+.story-stage-frame {
+  width: 100%;
+  height: clamp(210px, 42dvh, 460px);
+}
+@media (min-width: 768px) {
+  .story-stage-frame {
+    height: clamp(260px, 48dvh, 520px);
+  }
+}
+@media (max-height: 700px) and (min-width: 768px) {
+  .story-stage-frame {
+    height: clamp(200px, 42dvh, 340px);
+  }
+}
+
+/* 描寫練習畫布自適應正方形尺寸：自動依螢幕寬度與高度取最小值 */
+.trace-canvas-box {
+  width: min(86vw, 44dvh, 380px);
+  height: min(86vw, 44dvh, 380px);
+}
+@media (min-width: 640px) {
+  .trace-canvas-box {
+    width: min(72vw, 48dvh, 430px);
+    height: min(72vw, 48dvh, 430px);
+  }
+}
+@media (min-width: 1024px) {
+  .trace-canvas-box {
+    width: min(44vw, 58dvh, 460px);
+    height: min(44vw, 58dvh, 460px);
   }
 }
 
@@ -15,9 +67,11 @@
   transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.08);
 }
-.btn-candy:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15), 0 14px 24px rgba(0, 0, 0, 0.1);
+@media (hover: hover) {
+  .btn-candy:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15), 0 14px 24px rgba(0, 0, 0, 0.1);
+  }
 }
 .btn-candy:active {
   transform: translateY(4px) scale(0.97);

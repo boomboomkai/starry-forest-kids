@@ -194,7 +194,9 @@ export const HomeMap: React.FC<HomeMapProps> = ({
   };
 
   return (
-    <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-5 px-3 pb-24 pt-3 sm:gap-6 sm:px-8 sm:pb-12 sm:pt-4">
+    // 外層負責安全區域與整頁高度，內層容器依螢幕寬度放大（筆電／桌機充分運用橫向空間）
+    <div className="safe-pt safe-pb min-h-[100dvh] w-full">
+    <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-20 pt-2 sm:gap-5 sm:px-5 sm:pb-10 sm:pt-3 lg:gap-4 lg:px-8 lg:pb-4 xl:max-w-7xl 2xl:gap-6">
       {/* ───── 頂部工具列：音樂、家長設定、貼紙簿、星星總數 ───── */}
       <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -202,7 +204,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
             type="button"
             onClick={handleToggleMusic}
             aria-label={settings.bgmEnabled ? '關閉音樂' : '打開音樂'}
-            className={`btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white text-white sm:h-16 sm:w-16 ${
+            className={`btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white text-white sm:h-16 sm:w-16 lg:h-14 lg:w-14 2xl:h-16 2xl:w-16 ${
               settings.bgmEnabled ? 'bg-[#B388FF]' : 'bg-[#C9BFB5]'
             }`}
           >
@@ -216,7 +218,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
             type="button"
             onClick={handleSettings}
             aria-label="家長設定"
-            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-lg font-bold text-[#6B4A1E] sm:h-16 sm:w-auto sm:px-4"
+            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-lg font-bold text-[#6B4A1E] sm:h-16 sm:w-auto sm:px-4 lg:h-14 2xl:h-16"
           >
             <Settings className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.6} />
             <span className="hidden sm:inline">家長</span>
@@ -228,7 +230,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
             type="button"
             onClick={handleStickers}
             aria-label="貼紙簿"
-            className="btn-candy flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#FF9F45] px-3 text-sm font-bold text-white sm:h-16 sm:gap-2 sm:px-5 sm:text-lg"
+            className="btn-candy flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#FF9F45] px-3 text-sm font-bold text-white sm:h-16 sm:gap-2 sm:px-5 sm:text-lg lg:h-14 2xl:h-16"
           >
             <BookHeart className="h-5 w-5 shrink-0 sm:h-8 sm:w-8" strokeWidth={2.6} />
             <span>貼紙簿</span>
@@ -237,7 +239,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
             </span>
           </button>
           <div
-            className="flex h-12 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-[#FFE08A] bg-white px-3 text-lg font-extrabold text-[#E8A317] shadow-md sm:h-16 sm:gap-2 sm:px-5 sm:text-2xl"
+            className="flex h-12 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-[#FFE08A] bg-white px-3 text-lg font-extrabold text-[#E8A317] shadow-md sm:h-16 sm:gap-2 sm:px-5 sm:text-2xl lg:h-14 2xl:h-16"
             aria-label={`星星總數 ${stars} 顆`}
           >
             <span className="animate-twinkle inline-block text-xl sm:text-3xl">⭐</span>
@@ -246,48 +248,51 @@ export const HomeMap: React.FC<HomeMapProps> = ({
         </div>
       </header>
 
+      {/* ───── 標題＋小熊波波：手機／平板上下堆疊，筆電以上左右並排以節省垂直空間 ───── */}
+      <div className="flex flex-col items-center gap-4 sm:gap-5 lg:flex-row lg:justify-center lg:gap-10 xl:gap-16">
       {/* ───── 可愛標題 ───── */}
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="animate-pop-in text-4xl font-extrabold tracking-wide sm:text-6xl">
+      <div className="flex flex-col items-center gap-1.5 text-center sm:gap-2 lg:items-start lg:text-left">
+        <h1 className="animate-pop-in whitespace-nowrap text-4xl font-extrabold tracking-wide sm:text-6xl lg:text-5xl xl:text-6xl">
           <span className="text-[#FF7EB6] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">星星</span>
           <span className="text-[#6BCB77] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">森林</span>
           <span className="text-[#4D96FF] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">小樂園</span>
           <span className="animate-twinkle ml-2 inline-block">🌟</span>
         </h1>
-        <p className="text-lg font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
+        <p className="text-base font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
       </div>
 
       {/* ───── 小熊波波歡迎互動 ───── */}
-      <div className="flex justify-center">
+      <div className="flex max-w-full justify-center">
         <MascotCompanion character="bear" mood={mood} size="lg" message={WELCOME_LINES[lineIndex]} onTap={handleMascotTap} />
       </div>
+      </div>
 
-      {/* ───── 三欄快速入口：聽故事／練習寫／玩遊戲 ───── */}
-      <nav className="grid grid-cols-3 gap-2.5 sm:gap-5" aria-label="快速入口">
+      {/* ───── 三欄快速入口：聽故事／練習寫／玩遊戲（內距與字級依 sm/md/lg 漸進放大） ───── */}
+      <nav className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5 xl:gap-6" aria-label="快速入口">
         {QUICK_ENTRIES.map((entry, idx) => (
           <div key={entry.id} className="animate-pop-in min-w-0" style={{ animationDelay: `${idx * 0.08}s`, opacity: 0 }}>
             <button
               type="button"
               onClick={() => handleQuickEntry(entry.id)}
               aria-label={`${entry.label}：${entry.hint}`}
-              className="btn-candy flex min-h-32 w-full shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[1.75rem] border-4 border-white px-1 py-3 text-white sm:min-h-36 sm:rounded-[2.25rem] lg:flex-row lg:gap-4 lg:px-5"
+              className="btn-candy flex min-h-28 w-full shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[1.75rem] border-4 border-white px-1 py-2.5 text-white sm:min-h-32 sm:gap-2 sm:rounded-[2.25rem] sm:px-3 sm:py-3.5 md:min-h-36 md:py-4 lg:min-h-24 lg:flex-row lg:gap-4 lg:px-5 lg:py-3 2xl:min-h-28 2xl:gap-5"
               style={{ background: entry.gradient }}
             >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white shadow-md sm:h-20 sm:w-20">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white shadow-md sm:h-16 sm:w-16 md:h-20 md:w-20 lg:h-16 lg:w-16 2xl:h-20 2xl:w-20">
                 <ExampleVisual
                   word={entry.word}
                   emoji={entry.emoji}
                   alt={entry.label}
                   shape="circle"
                   sizeClass="h-full w-full"
-                  emojiClass="text-3xl sm:text-5xl"
+                  emojiClass="text-3xl sm:text-4xl md:text-5xl lg:text-4xl 2xl:text-5xl"
                 />
               </span>
               <span className="flex flex-col items-center lg:items-start">
-                <span className="text-xl font-extrabold leading-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.15)] sm:text-3xl">
+                <span className="text-xl font-extrabold leading-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.15)] sm:text-2xl md:text-3xl 2xl:text-4xl">
                   {entry.label}
                 </span>
-                <span className="text-xs font-bold text-white/90 sm:text-base">{entry.hint}</span>
+                <span className="text-xs font-bold text-white/90 sm:text-sm md:text-base 2xl:text-lg">{entry.hint}</span>
               </span>
             </button>
           </div>
@@ -295,7 +300,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
       </nav>
 
       {/* ───── 三座島嶼卡片 ───── */}
-      <main className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <main className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3 md:gap-4 lg:grid-cols-3 lg:gap-5 xl:gap-6">
         {ISLANDS.map((island, idx) => {
           const stat = islandStats[island.id];
           return (
@@ -367,6 +372,7 @@ export const HomeMap: React.FC<HomeMapProps> = ({
           );
         })}
       </main>
+    </div>
     </div>
   );
 };

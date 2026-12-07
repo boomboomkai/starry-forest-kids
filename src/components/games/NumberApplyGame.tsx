@@ -197,7 +197,7 @@ function CountFeed({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
             type="button"
             onClick={feedOne}
             disabled={solved}
-            className="btn-candy flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-4xl sm:h-20 sm:w-20 sm:rounded-3xl sm:text-5xl"
+            className="btn-candy flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-4xl sm:h-16 sm:w-16 sm:rounded-3xl sm:text-5xl"
             aria-label={`餵一個${challenge.emoji}`}
           >
             <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-10 w-10 sm:h-16 sm:w-16" emojiClass="text-4xl sm:text-5xl" />
@@ -252,7 +252,7 @@ function CompareMore({ challenge, solved, onCorrect, onWrong, speak }: Challenge
         onClick={() => choose(side)}
         disabled={solved}
         aria-label={side === 'left' ? '左邊的籃子' : '右邊的籃子'}
-        className={`btn-candy flex min-h-44 w-full max-w-xs flex-col items-center justify-end gap-2 rounded-[1.75rem] border-4 bg-white/90 p-3 sm:min-h-60 sm:gap-3 sm:rounded-[2.5rem] sm:p-5 ${
+        className={`btn-candy flex min-h-36 w-full max-w-xs flex-col items-center justify-end gap-2 rounded-[1.75rem] border-4 bg-white/90 p-3 sm:min-h-52 sm:gap-3 sm:rounded-[2.5rem] sm:p-5 ${
           isAnswer ? 'border-[#6BCB77] ring-4 ring-[#6BCB77]/50' : chosen === side && !solved ? 'animate-mascot-wiggle border-[#FFB74D]' : 'border-[#FFE0B2]'
         }`}
       >
@@ -333,7 +333,7 @@ function SimpleAdd({ challenge, solved, onCorrect, onWrong, speak }: ChallengePr
       key={idx}
       type="button"
       onClick={() => tapFruit(idx)}
-      className={`relative flex h-14 w-14 items-center justify-center rounded-2xl text-3xl transition-transform active:scale-90 sm:h-20 sm:w-20 sm:rounded-3xl sm:text-5xl ${
+      className={`relative flex h-14 w-14 items-center justify-center rounded-2xl text-3xl transition-transform active:scale-90 sm:h-16 sm:w-16 sm:rounded-3xl sm:text-5xl ${
         marks[idx] > 0 ? 'bg-[#FFF3C4]' : 'bg-white'
       } shadow-md`}
       aria-label={marks[idx] > 0 ? `第 ${marks[idx]} 個` : `數一數這個${challenge.emoji}`}
@@ -402,7 +402,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
   const car = (content: number | null, highlight = false) => (
     <div className="flex flex-col items-center">
       <div
-        className={`flex h-18 w-18 items-center justify-center rounded-2xl border-4 text-3xl font-black shadow-md sm:h-28 sm:w-28 sm:text-5xl ${
+        className={`flex h-16 w-16 items-center justify-center rounded-2xl border-4 text-3xl font-black shadow-md sm:h-28 sm:w-28 sm:text-5xl ${
           content === null
             ? 'border-dashed border-[#FFB74D] bg-white text-[#FFB74D]'
             : highlight
@@ -425,7 +425,7 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
         className={`flex max-w-full items-end gap-1.5 overflow-x-auto px-2 pb-2 sm:gap-3 ${solved ? 'animate-float-slow' : ''}`}
         aria-label={`小火車：${left}、缺少的車廂、${right}`}
       >
-        <div className="text-6xl leading-none sm:text-[6rem]" aria-hidden="true">🚂</div>
+        <div className="text-5xl leading-none sm:text-[6rem]" aria-hidden="true">🚂</div>
         {car(left)}
         {car(solved ? challenge.targetNumber : null, solved)}
         {car(right)}
@@ -536,7 +536,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
 
   if (!challenge) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 p-6 text-center">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl items-center justify-center text-center">
         <div className="text-7xl">🔢</div>
         <p className="text-2xl font-black text-[#6E5644]">數字冒險還在準備中，等一下再來玩喔！</p>
         {backButton}
@@ -549,7 +549,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
 
   return (
     // 手機以 100dvh 為基準並採緊湊間距，讓整頁資訊不需捲動即可完整呈現
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 pt-2 sm:gap-4 sm:px-4 sm:pb-8 sm:pt-4">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
       {/* 頂部導覽列：維持單列不換行 */}
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
@@ -564,7 +564,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
       </header>
 
       {/* 小幫手提示與「再聽一次」：手機放在同一橫列，不換行 */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-nowrap items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
           <MascotCompanion
             character={challenge.animal === 'owl' ? 'owl' : 'bear'}
@@ -588,7 +588,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
       </div>
 
       {/* 主卡片：撐滿剩餘高度，題目在上、互動區在下方均勻分布 */}
-      <main className="storybook-card flex flex-1 flex-col justify-between gap-3 rounded-[2rem] p-3.5 sm:gap-5 sm:rounded-[2.5rem] sm:p-7">
+      <main className="storybook-card flex flex-1 flex-col justify-center gap-2 rounded-[2rem] p-3 sm:gap-4 sm:rounded-[2.5rem] sm:p-5">
         <div className="text-center">
           <span className="rounded-full bg-[#FFF3C4] px-3 py-0.5 text-xs font-black text-[#C97A00] sm:px-4 sm:py-1 sm:text-base">{TYPE_LABEL[challenge.type]}</span>
           <h2 className="mt-1.5 text-lg font-black text-[#4A3728] sm:mt-2 sm:text-3xl">{challenge.prompt}</h2>

@@ -209,7 +209,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
 
   if (!question) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 p-6 text-center">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl items-center justify-center text-center">
         <div className="text-7xl">🫧</div>
         <p className="text-2xl font-black text-[#6E5644]">泡泡還在準備中，等一下再來玩喔！</p>
         {backButton}
@@ -218,10 +218,10 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-3.5 px-3 pb-24 pt-3 sm:gap-4 sm:px-4 sm:pb-10 sm:pt-4">
-      <header className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
+      <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
-        <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">🫧 {ISLAND_TITLE[island]}找一找</h1>
+        <h1 className="min-w-0 truncate text-lg font-black text-[#4A3728] sm:text-3xl">🫧 {ISLAND_TITLE[island]}找一找</h1>
         {/* 進度星星 */}
         <div className="flex shrink-0 gap-0.5 rounded-full bg-white/90 px-2.5 py-1.5 shadow sm:gap-1 sm:px-3 sm:py-2" aria-label={`第 ${qIndex + 1} 題，共 ${ROUND_SIZE} 題`}>
           {Array.from({ length: questions.length }).map((_, i) => (
@@ -232,15 +232,17 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <MascotCompanion character="bear" mood={mood} message={message} size="md" onTap={() => speakTarget(true)} />
+      <div className="flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
+        <div className="min-w-0 flex-1">
+          <MascotCompanion character="bear" mood={mood} message={message} size="sm" onTap={() => speakTarget(true)} />
+        </div>
         <button
           type="button"
           onClick={() => {
             soundEngine.playClick();
             speakTarget(true);
           }}
-          className="btn-candy flex min-h-14 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFD166] px-5 text-lg font-black text-[#5D4037] sm:min-h-20 sm:gap-3 sm:px-8 sm:text-2xl"
+          className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3 text-sm font-black text-[#5D4037] sm:min-h-14 sm:gap-3 sm:px-6 sm:text-xl"
           aria-label="再聽一次"
         >
           <span className="text-2xl sm:text-4xl">🔊</span> 再聽一次
@@ -248,7 +250,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
       </div>
 
       {/* 泡泡區 */}
-      <main className="storybook-card relative flex min-h-[22rem] flex-wrap content-center items-center justify-center gap-x-4 gap-y-5 overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#E3F6FF]/80 to-[#FFF6FB]/80 p-4 sm:min-h-[26rem] sm:gap-x-6 sm:gap-y-8 sm:rounded-[2.5rem] sm:p-6">
+      <main className="storybook-card relative flex flex-1 flex-wrap content-center items-center justify-center gap-x-4 gap-y-5 overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#E3F6FF]/80 to-[#FFF6FB]/80 p-3 sm:gap-x-6 sm:gap-y-8 sm:rounded-[2.5rem] sm:p-6">
         {question.bubbles.map((bubble) => {
           const popped = poppedId === bubble.item.id;
           const shaking = shakingId === bubble.item.id;
@@ -262,7 +264,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
                 type="button"
                 onClick={() => handleTap(bubble)}
                 aria-label={`泡泡 ${bubble.item.symbol}`}
-                className={`relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-white/80 transition-all duration-300 sm:h-36 sm:w-36 ${
+                className={`relative flex h-[clamp(4.75rem,24vw,6rem)] w-[clamp(4.75rem,24vw,6rem)] items-center justify-center rounded-full border-4 border-white/80 transition-all duration-300 sm:h-36 sm:w-36 ${
                   popped ? 'scale-150 opacity-0' : 'hover:scale-105 active:scale-95'
                 } ${shaking ? 'animate-mascot-wiggle' : ''}`}
                 style={{

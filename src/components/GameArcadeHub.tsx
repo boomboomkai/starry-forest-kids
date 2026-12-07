@@ -130,7 +130,7 @@ export const GameArcadeHub: React.FC<GameArcadeHubProps> = ({ onBack, onStartBub
       background="linear-gradient(180deg, #DDF3FF 0%, #FFF9EC 55%)"
       onBack={handleBack}
     >
-      <section className="grid grid-cols-1 gap-4 pt-1 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3.5 pt-1 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {GAMES.map((game, idx) => (
           <div key={game.id} className="animate-pop-in" style={{ animationDelay: `${idx * 0.07}s`, opacity: 0 }}>
             <button

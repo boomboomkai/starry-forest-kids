@@ -19,7 +19,7 @@ interface Sparkle extends StrokePoint {
 
 const pencilStep = 2400;
 const sparkleLifetime = 550;
-const buttonClass = 'min-h-12 rounded-2xl px-5 py-3 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4';
+const buttonClass = 'min-h-11 rounded-2xl px-3 py-2 text-sm font-bold sm:min-h-12 sm:px-5 sm:text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4';
 
 function drawLine(ctx: CanvasRenderingContext2D, points: StrokePoint[], color: string | CanvasGradient, width: number) {
   if (!points.length) return;
@@ -381,32 +381,36 @@ function TracingBoard({
 
   const hint = showStartHint ? '從星星開始畫！' : strokes[step]?.hint;
   return (
-    <section className="mx-auto w-full max-w-md space-y-3">
-      <canvas
-        ref={canvas}
-        className="block aspect-square w-full touch-none select-none rounded-3xl bg-amber-50 shadow-md"
-        style={{ touchAction: 'none' }}
-        aria-label={`描紅畫板 ${symbol}`}
-        onPointerDown={handleStart}
-        onPointerMove={handleMove}
-        onPointerUp={handleEnd}
-        onPointerCancel={(event) => {
-          if (pointer.current === event.pointerId) clearDraft(event.currentTarget);
-        }}
-        onLostPointerCapture={(event) => {
-          if (pointer.current === event.pointerId) clearDraft(event.currentTarget);
-        }}
-      />
-      <p className="min-h-6 text-center font-semibold text-amber-950" role="status">
-        {strokes.length > 0 && (step === strokes.length ? '全部畫好了！' : hint || `第 ${step + 1} 筆，共 ${strokes.length} 筆`)}
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" className={`${buttonClass} whitespace-nowrap bg-amber-200 text-amber-950`} onClick={startDemo} disabled={!strokes.length}>
-          {hasDemo ? '👀 再示範一次' : '👀 看小鉛筆示範'}
-        </button>
-        <button type="button" className={`${buttonClass} whitespace-nowrap bg-rose-100 text-rose-950`} onClick={reset}>
-          🧹 擦掉重寫
-        </button>
+    <section className="grid min-w-0 gap-1.5 lg:contents">
+      <div className="trace-canvas-box mx-auto max-w-full max-sm:[@media(max-height:720px)]:max-h-[38dvh] max-sm:[@media(max-height:720px)]:max-w-[38dvh] lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <canvas
+          ref={canvas}
+          className="block h-full w-full touch-none select-none rounded-3xl bg-amber-50 shadow-md"
+          style={{ touchAction: 'none' }}
+          aria-label={`描紅畫板 ${symbol}`}
+          onPointerDown={handleStart}
+          onPointerMove={handleMove}
+          onPointerUp={handleEnd}
+          onPointerCancel={(event) => {
+            if (pointer.current === event.pointerId) clearDraft(event.currentTarget);
+          }}
+          onLostPointerCapture={(event) => {
+            if (pointer.current === event.pointerId) clearDraft(event.currentTarget);
+          }}
+        />
+      </div>
+      <div className="grid gap-1 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:self-start">
+        <p className="min-h-5 text-center text-sm font-semibold text-amber-950 sm:text-base" role="status">
+          {strokes.length > 0 && (step === strokes.length ? '全部畫好了！' : hint || `第 ${step + 1} 筆，共 ${strokes.length} 筆`)}
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" className={`${buttonClass} whitespace-nowrap bg-amber-200 text-amber-950`} onClick={startDemo} disabled={!strokes.length}>
+            {hasDemo ? '👀 再示範一次' : '👀 看小鉛筆示範'}
+          </button>
+          <button type="button" className={`${buttonClass} whitespace-nowrap bg-rose-100 text-rose-950`} onClick={reset}>
+            🧹 擦掉重寫
+          </button>
+        </div>
       </div>
     </section>
   );

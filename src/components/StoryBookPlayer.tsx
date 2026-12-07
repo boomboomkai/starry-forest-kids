@@ -200,17 +200,17 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
 
   return (
     <div
-      className="min-h-screen w-full"
+      className="w-full"
       style={{ background: `linear-gradient(180deg, ${story.accentColor}33 0%, #FFF9EC 60%)` }}
     >
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-3 pb-24 pt-3 sm:gap-4 sm:px-8 sm:pb-12 sm:pt-4">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl [&>*]:lg:mx-auto [&>*]:lg:w-full [&>*]:lg:max-w-5xl">
         {/* ───── 頂部：返回、書名與播放模式切換 ───── */}
         <header className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleBack}
             aria-label="回到學習卡"
-            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
+            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] lg:h-14 lg:w-14"
           >
             <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
@@ -248,7 +248,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
         />
 
         {/* ───── 互動小氣泡（固定保留高度，避免版面跳動） ───── */}
-        <div className="flex min-h-12 items-center justify-center sm:min-h-14" aria-live="polite">
+        <div className="flex min-h-8 items-center justify-center sm:min-h-10" aria-live="polite">
           {bubble ? (
             <div
               key={bubble.stamp}
@@ -268,13 +268,13 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
         </div>
 
         {/* ───── 旁白卡：小標題與高亮關鍵字 ───── */}
-        <section className="storybook-card flex flex-col gap-2 rounded-[2rem] p-4 sm:gap-3 sm:rounded-[2.5rem] sm:p-7">
-          <h2 className="text-lg font-black sm:text-2xl" style={{ color: story.accentColor }}>
+        <section className="storybook-card flex flex-col gap-1 rounded-3xl px-3 py-2 sm:gap-2 sm:px-5 sm:py-3 lg:px-6">
+          <h2 className="text-base font-black sm:text-xl" style={{ color: story.accentColor }}>
             第 {page.pageNumber} 頁・{page.title}
           </h2>
           <p
             key={`${page.pageNumber}-${readRound}`}
-            className="animate-pop-in text-2xl font-extrabold leading-relaxed text-[#4A3728] sm:text-4xl sm:leading-relaxed"
+            className="animate-pop-in text-xl font-extrabold leading-snug text-[#4A3728] sm:text-2xl lg:text-3xl lg:leading-snug"
           >
             {narrationParts.map((part, i) =>
               part.highlight ? (
@@ -297,7 +297,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
           {story.pages.map((p, i) => (
             <span
               key={p.pageNumber}
-              className="h-3 rounded-full transition-all sm:h-4"
+              className="h-2 rounded-full transition-all sm:h-3"
               style={{
                 width: i === pageIndex ? '2rem' : '0.75rem',
                 backgroundColor: i <= pageIndex ? story.accentColor : '#E9D5B8',
@@ -307,12 +307,12 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
         </div>
 
         {/* ───── 大按鈕列：上一頁／再聽一次／下一頁（窄螢幕不換字、不擠壓） ───── */}
-        <div className="flex flex-wrap items-stretch justify-center gap-2 sm:gap-4">
+        <div className="grid grid-cols-3 items-stretch gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handlePrev}
             disabled={isFirst}
-            className="btn-candy flex h-14 shrink-0 grow basis-auto items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-white px-2.5 text-base font-black text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-35 sm:h-20 sm:gap-2 sm:px-6 sm:text-2xl"
+            className="btn-candy flex h-12 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-white px-2.5 text-base font-black text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-35 sm:h-14 sm:gap-2 sm:px-3 sm:text-xl lg:h-16 lg:text-2xl"
           >
             <ChevronLeft className="hidden h-6 w-6 shrink-0 min-[400px]:block sm:h-8 sm:w-8" strokeWidth={3} />
             上一頁
@@ -321,7 +321,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
           <button
             type="button"
             onClick={handleReplayNarration}
-            className="btn-candy flex h-14 shrink-0 grow basis-auto items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] px-2.5 text-base font-black text-[#6B4A1E] sm:h-20 sm:gap-2 sm:px-6 sm:text-2xl"
+            className="btn-candy flex h-12 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] px-2.5 text-base font-black text-[#6B4A1E] sm:h-14 sm:gap-2 sm:px-3 sm:text-xl lg:h-16 lg:text-2xl"
           >
             <span aria-hidden="true">🔊</span>
             再聽一次
@@ -330,7 +330,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
           <button
             type="button"
             onClick={handleNext}
-            className={`btn-candy flex h-14 shrink-0 grow basis-auto items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white px-2.5 text-base font-black text-white sm:h-20 sm:gap-2 sm:px-6 sm:text-2xl ${
+            className={`btn-candy flex h-12 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-4 border-white px-2.5 text-base font-black text-white sm:h-14 sm:gap-2 sm:px-3 sm:text-xl lg:h-16 lg:text-2xl ${
               isLast ? 'bg-gradient-to-r from-[#FFB347] to-[#FF7EB6]' : 'bg-[#6BCB77]'
             }`}
           >

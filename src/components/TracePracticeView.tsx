@@ -137,7 +137,7 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
   const alreadyTraced = progress.tracedIds.includes(item.id);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-4 px-3 pb-24 pt-3 sm:px-4 sm:pb-10 sm:pt-4">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
       {/* 頂部列：返回、標題、發音 */}
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         <button
@@ -177,23 +177,38 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
         </button>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_minmax(0,28rem)]">
-        {/* 左側：貓頭鷹老師、大小寫、蠟筆、口訣 */}
-        <aside className="order-2 flex flex-col gap-4 lg:order-1">
-          <MascotCompanion
-            character="owl"
-            mood={mood}
-            message={message}
-            size="md"
-            onTap={() => {
-              setMood('encourage');
-              setMessage(item.storyHint);
-              speechEngine.speak(item.storyHint, 'zh-TW', speechRate);
-            }}
+      <div className="grid flex-1 content-start gap-2 sm:gap-3 lg:grid-cols-12 lg:content-center lg:items-center lg:gap-x-6 lg:gap-y-3">
+        <main className="min-w-0 lg:contents">
+          <TracingCanvas
+            key={`${item.id}-${caseMode}-${attempt}`}
+            strokes={strokes}
+            symbol={symbol}
+            accentColor={item.color}
+            brushColor={brushColor}
+            onStrokeStart={handleStrokeStart}
+            onStrokeComplete={handleStrokeComplete}
+            onAllStrokesComplete={handleAllComplete}
           />
+        </main>
+
+        {/* 貓頭鷹老師、大小寫、蠟筆與筆順口訣 */}
+        <aside className="flex min-w-0 flex-col gap-2 sm:gap-3 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-end">
+          <div className="max-sm:[&_button]:size-11">
+            <MascotCompanion
+              character="owl"
+              mood={mood}
+              message={message}
+              size="sm"
+              onTap={() => {
+                setMood('encourage');
+                setMessage(item.storyHint);
+                speechEngine.speak(item.storyHint, 'zh-TW', speechRate);
+              }}
+            />
+          </div>
 
           {canSwitchCase && (
-            <div className="storybook-card flex gap-3 rounded-3xl p-3" role="group" aria-label="大寫小寫切換">
+            <div className="storybook-card flex gap-2 rounded-3xl p-1.5" role="group" aria-label="大寫小寫切換">
               {(['upper', 'lower'] as CaseMode[]).map((mode) => {
                 const active = caseMode === mode;
                 const label = mode === 'upper' ? item.symbol : item.secondarySymbol;
@@ -203,12 +218,12 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
                     type="button"
                     onClick={() => switchCase(mode)}
                     aria-pressed={active}
-                    className={`btn-candy flex min-h-20 flex-1 items-center justify-center gap-2 rounded-2xl text-xl font-black ${
+                    className={`btn-candy flex min-h-10 flex-1 sm:min-h-12 items-center justify-center gap-2 rounded-2xl text-xl font-black ${
                       active ? 'text-white' : 'bg-white text-[#6E5644]'
                     }`}
                     style={active ? { backgroundColor: item.color } : undefined}
                   >
-                    <span className="text-4xl">{label}</span>
+                    <span className="text-2xl sm:text-3xl">{label}</span>
                     <span>{mode === 'upper' ? '大寫' : '小寫'}</span>
                   </button>
                 );
@@ -216,52 +231,22 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
             </div>
           )}
 
-          {/* 蠟筆盒 */}
-          <div className="storybook-card rounded-3xl p-4">
-            <div className="mb-2 text-lg font-black text-[#6E5644]">🖍️ 選一支喜歡的蠟筆</div>
-            <div className="grid grid-cols-4 gap-3">
-              {CRAYONS.map(({ color, name }) => {
-                const active = brushColor === color;
-                return (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => chooseCrayon(color, name)}
-                    aria-label={name}
-                    aria-pressed={active}
-                    className={`btn-candy relative flex h-16 items-center justify-center rounded-2xl text-2xl ${
-                      active ? 'ring-4 ring-[#4A3728] ring-offset-2' : ''
-                    }`}
-                    style={{
-                      background:
-                        color === 'rainbow'
-                          ? 'linear-gradient(135deg,#FF5A5F,#FFC93C,#4CB963,#3D8BFD,#9B6BFF)'
-                          : color,
-                    }}
-                  >
-                    {color === 'rainbow' ? '🌈' : active ? '✏️' : ''}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* 筆順口訣 */}
-          <div className="storybook-card rounded-3xl p-4">
-            <div className="mb-2 text-lg font-black text-[#6E5644]">📜 筆順口訣</div>
-            <ol className="space-y-2">
+          <div className="storybook-card rounded-3xl px-2.5 py-1.5 sm:px-4 sm:py-2">
+            <div className="mb-1 text-sm sm:text-base font-black text-[#6E5644]">📜 筆順口訣</div>
+            <ol className="grid gap-1 min-[360px]:grid-cols-2">
               {strokes.map((stroke, i) => {
                 const done = i < strokeIndex;
                 const current = i === strokeIndex;
                 return (
                   <li
                     key={i}
-                    className={`flex items-start gap-3 rounded-2xl px-3 py-2 text-lg font-bold transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-xl px-1 py-0.5 text-xs sm:text-sm font-bold transition-colors ${
                       current ? 'bg-[#FFF3C4] text-[#4A3728]' : done ? 'text-[#4CB963]' : 'text-[#A08B7A]'
                     }`}
                   >
                     <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base font-black text-white"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
                       style={{ backgroundColor: done ? '#4CB963' : current ? item.color : '#D9C7B5' }}
                     >
                       {done ? '✓' : i + 1}
@@ -278,11 +263,41 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
                   soundEngine.playClick();
                   speechEngine.speak(strokes[strokeIndex].hint ?? '', 'zh-TW', speechRate);
                 }}
-                className="btn-candy mt-3 min-h-14 w-full rounded-2xl bg-[#FFE082] text-lg font-black text-[#5D4037]"
+                className="btn-candy mt-1 min-h-9 w-full rounded-2xl bg-[#FFE082] text-sm sm:min-h-10 sm:text-base font-black text-[#5D4037]"
               >
                 🔈 唸口訣給我聽
               </button>
             )}
+          </div>
+
+          {/* 蠟筆盒 */}
+          <div className="storybook-card rounded-3xl px-2.5 py-1.5 sm:px-4 sm:py-2">
+            <div className="mb-1 text-sm sm:text-base font-black text-[#6E5644]">🖍️ 選一支喜歡的蠟筆</div>
+            <div className="grid grid-cols-8 gap-1.5 sm:gap-2">
+              {CRAYONS.map(({ color, name }) => {
+                const active = brushColor === color;
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => chooseCrayon(color, name)}
+                    aria-label={name}
+                    aria-pressed={active}
+                    className={`btn-candy relative flex h-8 items-center sm:h-10 justify-center rounded-2xl text-2xl ${
+                      active ? 'ring-4 ring-[#4A3728] ring-offset-2' : ''
+                    }`}
+                    style={{
+                      background:
+                        color === 'rainbow'
+                          ? 'linear-gradient(135deg,#FF5A5F,#FFC93C,#4CB963,#3D8BFD,#9B6BFF)'
+                          : color,
+                    }}
+                  >
+                    {color === 'rainbow' ? '🌈' : active ? '✏️' : ''}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <button
@@ -291,27 +306,11 @@ export function TracePracticeView({ item, onBack, onNext, onGoLearn }: TracePrac
               soundEngine.playClick();
               onGoLearn();
             }}
-            className="btn-candy min-h-16 rounded-full bg-[#B3E5FC] text-xl font-black text-[#01579B]"
+            className="btn-candy min-h-10 rounded-full bg-[#B3E5FC] text-base sm:min-h-12 font-black text-[#01579B]"
           >
             👀 回去認識「{item.symbol}」
           </button>
         </aside>
-
-        {/* 右側：描紅畫布 */}
-        <main className="order-1 lg:order-2">
-          <div className="storybook-card rounded-[2rem] p-4">
-            <TracingCanvas
-              key={`${item.id}-${caseMode}-${attempt}`}
-              strokes={strokes}
-              symbol={symbol}
-              accentColor={item.color}
-              brushColor={brushColor}
-              onStrokeStart={handleStrokeStart}
-              onStrokeComplete={handleStrokeComplete}
-              onAllStrokesComplete={handleAllComplete}
-            />
-          </div>
-        </main>
       </div>
 
       <CelebrationOverlay

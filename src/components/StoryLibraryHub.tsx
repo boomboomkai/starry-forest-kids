@@ -85,7 +85,7 @@ export const StoryLibraryHub: React.FC<StoryLibraryHubProps> = ({ onBack, onSele
       <IslandTabs active={island} labels={labels} onChange={handleTab} />
 
       {books.length > 0 ? (
-        <section key={island} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+        <section key={island} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5">
           {books.map((book, idx) => {
             const { item, story } = book;
             return (

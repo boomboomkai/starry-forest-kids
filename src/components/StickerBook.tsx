@@ -80,8 +80,8 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#FFF0D9] to-[#FFF9EC]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pb-12 sm:pt-4">
+    <div className="min-h-[100dvh] w-full bg-gradient-to-b from-[#FFF0D9] to-[#FFF9EC]">
+      <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
         {/* ───── 頂部 ───── */}
         <header className="flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
@@ -124,7 +124,7 @@ export const StickerBook: React.FC<StickerBookProps> = ({ onBack }) => {
         </nav>
 
         {/* ───── 貼紙格 ───── */}
-        <section key={filter} className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        <section key={filter} className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {visible.map((sticker, idx) => {
             const isOwned = owned.has(sticker.id);
             const isTapped = tapped?.id === sticker.id;

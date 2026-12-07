@@ -195,7 +195,7 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
 
   if (!question) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-6 p-6 text-center">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl items-center justify-center text-center">
         <div className="text-7xl">🚂</div>
         <p className="text-2xl font-black text-[#6E5644]">小火車還在準備中，等一下再來玩喔！</p>
         {backButton}
@@ -204,7 +204,7 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-3.5 px-3 pb-24 pt-3 sm:gap-4 sm:px-4 sm:pb-10 sm:pt-4">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         {backButton}
         <h1 className="truncate text-lg font-black text-[#4A3728] sm:text-3xl">🚂 {unitName}配對小火車</h1>
@@ -215,14 +215,14 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
 
       {/* 小火車：火車頭 + 5 節車廂 */}
       <div className="storybook-card overflow-x-auto rounded-[1.75rem] px-3 py-2.5 sm:rounded-[2rem] sm:px-4 sm:py-3">
-        <div className={`flex min-w-max items-end gap-1.5 sm:gap-2 ${finished ? 'animate-float-slow' : ''}`} aria-label={`已接上 ${cars.length} 節車廂`}>
-          <div className="text-5xl leading-none sm:text-[4.5rem]" aria-hidden="true">🚂</div>
+        <div className={`flex items-end justify-center gap-1 sm:gap-2 md:gap-4 ${finished ? 'animate-float-slow' : ''}`} aria-label={`已接上 ${cars.length} 節車廂`}>
+          <div className="text-4xl leading-none sm:text-[4.5rem]" aria-hidden="true">🚂</div>
           {Array.from({ length: questions.length }).map((_, i) => {
             const car = cars[i];
             return (
               <div key={i} className="flex flex-col items-center">
                 <div
-                  className={`flex h-13 w-13 items-center justify-center rounded-xl border-3 text-2xl font-black sm:h-20 sm:w-20 sm:rounded-2xl sm:border-4 sm:text-4xl ${
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl border-3 text-2xl font-black sm:h-20 sm:w-20 sm:rounded-2xl sm:border-4 sm:text-4xl ${
                     car ? 'animate-pop-in border-white text-white shadow-md' : 'border-dashed border-[#E0CDB8] bg-white/70 text-[#D9C7B5]'
                   }`}
                   style={car ? { backgroundColor: CAR_COLORS[i % CAR_COLORS.length] } : undefined}
@@ -239,15 +239,17 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <MascotCompanion character="bear" mood={mood} message={message} size="md" onTap={speakQuestion} />
+      <div className="flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
+        <div className="min-w-0 flex-1">
+          <MascotCompanion character="bear" mood={mood} message={message} size="sm" onTap={speakQuestion} />
+        </div>
         <button
           type="button"
           onClick={() => {
             soundEngine.playClick();
             speakQuestion();
           }}
-          className="btn-candy flex min-h-14 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFD166] px-5 text-lg font-black text-[#5D4037] sm:min-h-20 sm:gap-3 sm:px-8 sm:text-2xl"
+          className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3 text-sm font-black text-[#5D4037] sm:min-h-14 sm:gap-3 sm:px-6 sm:text-xl"
           aria-label="再聽一次"
         >
           <span className="text-2xl sm:text-4xl">🔊</span> 再聽一次
@@ -255,21 +257,21 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
       </div>
 
       {/* 題目：範例詞彙卡 */}
-      <main className="storybook-card flex flex-col items-center gap-5 rounded-[2rem] p-4 sm:gap-6 sm:rounded-[2.5rem] sm:p-6">
+      <main className="storybook-card flex flex-1 flex-col items-center justify-center gap-3 rounded-[2rem] p-3 sm:gap-5 sm:p-5 md:flex-row lg:gap-8">
         <button
           type="button"
           onClick={() => {
             soundEngine.playPop();
             speakQuestion();
           }}
-          className="flex flex-col items-center gap-1.5 rounded-[1.75rem] bg-[#FFF8E1] px-8 py-4 transition-transform active:scale-95 sm:gap-2 sm:rounded-[2rem] sm:px-10 sm:py-5"
+          className="flex shrink-0 flex-col items-center gap-1 rounded-[1.75rem] bg-[#FFF8E1] px-4 py-2 transition-transform active:scale-95 sm:gap-2 sm:rounded-[2rem] sm:px-10 sm:py-5"
           aria-label={`聽聽看：${question.example.word}`}
         >
           <ExampleVisual
             word={question.example.word}
             emoji={question.example.emoji}
-            sizeClass="h-28 w-28 sm:h-36 sm:w-36"
-            emojiClass="text-[5rem] sm:text-[7rem]"
+            sizeClass="h-20 w-20 sm:h-32 sm:w-32"
+            emojiClass="text-[3.5rem] sm:text-[6rem]"
             animKey={`${roundId}-${qIndex}`}
             animatePop
           />
@@ -277,27 +279,29 @@ export function MatchTrainGame({ island, items, onBack }: MatchTrainGameProps) {
           <span className="text-lg font-bold text-[#A07856] sm:text-xl">{question.example.subtext}</span>
         </button>
 
-        <p className="text-xl font-black text-[#6E5644] sm:text-2xl">👇 選一個{unitName}放進車廂</p>
+        <div className="flex min-w-0 flex-col items-center gap-3 sm:gap-5">
+          <p className="text-lg font-black text-[#6E5644] sm:text-2xl">👇 選一個{unitName}放進車廂</p>
 
-        <div className="flex flex-wrap justify-center gap-3 sm:gap-5">
-          {question.options.map((option, i) => (
-            <button
-              key={`${qIndex}-${option.id}`}
-              type="button"
-              onClick={() => choose(option)}
-              disabled={locked}
-              aria-label={`${unitName} ${option.symbol}`}
-              className={`btn-candy flex h-24 w-24 flex-col items-center justify-center rounded-[1.75rem] text-white sm:h-36 sm:w-36 sm:rounded-[2rem] ${
-                wiggleId === option.id ? 'animate-mascot-wiggle' : ''
-              }`}
-              style={{ backgroundColor: option.color || CAR_COLORS[i % CAR_COLORS.length] }}
-            >
-              <span className="text-5xl font-black drop-shadow-[0_3px_0_rgba(0,0,0,0.15)] sm:text-7xl">{option.symbol}</span>
-              {island === 'alphabet' && option.secondarySymbol && (
-                <span className="text-lg font-black text-white/90 sm:text-2xl">{option.secondarySymbol}</span>
-              )}
-            </button>
-          ))}
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-5">
+            {question.options.map((option, i) => (
+              <button
+                key={`${qIndex}-${option.id}`}
+                type="button"
+                onClick={() => choose(option)}
+                disabled={locked}
+                aria-label={`${unitName} ${option.symbol}`}
+                className={`btn-candy flex h-20 w-20 flex-col items-center justify-center rounded-[1.75rem] text-white sm:h-28 sm:w-28 xl:h-36 xl:w-36 sm:rounded-[2rem] ${
+                  wiggleId === option.id ? 'animate-mascot-wiggle' : ''
+                }`}
+                style={{ backgroundColor: option.color || CAR_COLORS[i % CAR_COLORS.length] }}
+              >
+                <span className="text-5xl font-black drop-shadow-[0_3px_0_rgba(0,0,0,0.15)] sm:text-7xl">{option.symbol}</span>
+                {island === 'alphabet' && option.secondarySymbol && (
+                  <span className="text-lg font-black text-white/90 sm:text-2xl">{option.secondarySymbol}</span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
       </main>
 

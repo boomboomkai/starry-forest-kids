@@ -42,8 +42,8 @@ export const HubShell: React.FC<HubShellProps> = ({
   onBack,
   children,
 }) => (
-  <div className="min-h-screen w-full" style={{ background }}>
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pt-4">
+  <div className="min-h-[100dvh] w-full" style={{ background }}>
+    <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
       <header className="flex items-center gap-3 sm:gap-4">
         <button
           type="button"

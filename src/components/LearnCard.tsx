@@ -185,10 +185,10 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
 
   return (
     <div
-      className="min-h-screen w-full"
+      className="w-full"
       style={{ background: `linear-gradient(180deg, ${item.color}33 0%, #FFF9EC 55%)` }}
     >
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pb-12 sm:pt-4">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
         {/* ───── 頂部：返回與小熊 ───── */}
         <header className="flex items-center gap-2.5 sm:gap-3">
           <button
@@ -199,7 +199,7 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
           >
             <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
           </button>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 max-sm:[&_button]:size-12">
             <MascotCompanion
               character={isAlphabet ? 'owl' : 'bear'}
               mood={mood}
@@ -218,232 +218,237 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
           </div>
         )}
 
-        {/* ───── 大字發音卡 ───── */}
-        <section className="storybook-card flex flex-col items-center gap-4 rounded-[2rem] p-4 sm:rounded-[2.5rem] sm:p-8">
-          <div className="flex w-full items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onPrev?.();
-              }}
-              disabled={!onPrev}
-              aria-label="上一個"
-              className="btn-candy flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30 sm:h-16 sm:w-16"
-            >
-              <ChevronLeft className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={3} />
-            </button>
+        <div className="grid gap-2 sm:gap-3 lg:grid-cols-12 lg:items-start lg:gap-6">
+          <div className="grid min-w-0 gap-2 sm:gap-3 lg:col-span-5">
+            {/* ───── 大字發音卡 ───── */}
+            <section className="storybook-card flex flex-col items-center gap-2 rounded-[2rem] p-2.5 sm:gap-3 sm:p-4">
+              <div className="flex w-full items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onPrev?.();
+                  }}
+                  disabled={!onPrev}
+                  aria-label="上一個"
+                  className="btn-candy flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30 sm:h-16 sm:w-16"
+                >
+                  <ChevronLeft className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={3} />
+                </button>
 
-            <button
-              type="button"
-              onClick={handleSymbolTap}
-              aria-label={`點我唸 ${item.name}`}
-              className="btn-candy relative flex aspect-square w-full max-w-[13.5rem] flex-col items-center justify-center rounded-[2rem] border-[5px] border-white text-white sm:max-w-[18rem] sm:rounded-[2.5rem] sm:border-[6px]"
-              style={{ backgroundColor: item.color }}
-            >
-              <span
-                key={`${displaySymbol}-${symbolTap}`}
-                className="animate-pop-in text-[5.5rem] font-extrabold leading-none drop-shadow-[0_6px_0_rgba(0,0,0,0.15)] sm:text-[10.5rem]"
+                <button
+                  type="button"
+                  onClick={handleSymbolTap}
+                  aria-label={`點我唸 ${item.name}`}
+                  className="btn-candy relative flex aspect-square w-full max-w-[min(33vw,20dvh)] flex-col items-center justify-center rounded-[2rem] border-[5px] border-white text-white sm:max-w-[min(31vw,24dvh,16rem)] sm:rounded-[2.5rem] sm:border-[6px]"
+                  style={{ backgroundColor: item.color }}
+                >
+                  <span
+                    key={`${displaySymbol}-${symbolTap}`}
+                    className="animate-pop-in text-[clamp(3rem,13vw,4.5rem)] font-extrabold leading-none drop-shadow-[0_6px_0_rgba(0,0,0,0.15)] sm:text-[clamp(5rem,13dvh,8rem)]"
+                  >
+                    {displaySymbol}
+                  </span>
+                  <span className="absolute bottom-1 right-1 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-sm font-bold sm:bottom-3 sm:right-4 sm:px-3 sm:py-1 sm:text-base" style={{ color: item.color }}>
+                    <Volume2 className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.8} />
+                    點我
+                  </span>
+                  <ExampleVisual
+                    word={item.examples[0]?.word}
+                    emoji={item.emoji}
+                    alt={item.name}
+                    shape="circle"
+                    sizeClass="h-12 w-12 sm:h-16 sm:w-16"
+                    emojiClass="text-4xl sm:text-5xl"
+                    className="animate-float-slow absolute -left-3 -top-3 shadow-md"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onNext?.();
+                  }}
+                  disabled={!onNext}
+                  aria-label="下一個"
+                  className="btn-candy flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30 sm:h-16 sm:w-16"
+                >
+                  <ChevronRight className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={3} />
+                </button>
+              </div>
+
+              <p className="text-center text-lg font-extrabold sm:text-xl text-[#4A3728]">
+                {item.name}
+                {isNumbers && item.secondarySymbol && (
+                  <span className="ml-3 text-[#8A6A4F]">（{item.secondarySymbol}）</span>
+                )}
+              </p>
+
+              {/* 英文：大小寫切換與自然發音 */}
+              {isAlphabet && (
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleCase(false)}
+                    aria-pressed={!showLower}
+                    className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-12 sm:px-4 sm:text-xl ${
+                      !showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
+                    }`}
+                    style={!showLower ? { backgroundColor: item.color } : undefined}
+                  >
+                    大寫 {item.symbol}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCase(true)}
+                    aria-pressed={showLower}
+                    className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-12 sm:px-4 sm:text-xl ${
+                      showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
+                    }`}
+                    style={showLower ? { backgroundColor: item.color } : undefined}
+                  >
+                    小寫 {item.secondarySymbol ?? item.symbol.toLowerCase()}
+                  </button>
+                  {item.phonicsText && (
+                    <button
+                      type="button"
+                      onClick={handlePhonics}
+                      className="btn-candy flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#B388FF] px-4 text-base font-extrabold text-white sm:h-12 sm:gap-2 sm:px-4 sm:text-lg"
+                    >
+                      <span className="text-xl sm:text-2xl">👄</span>
+                      自然發音
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+
+            {/* ───── 數字：互動點一點數數板 ───── */}
+            {isNumbers && countTotal > 0 && (
+              <section className="storybook-card flex flex-col gap-1.5 rounded-[2rem] p-2 sm:gap-2 sm:p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-extrabold text-[#4A3728] sm:text-2xl">
+                    👆 點一點，數數看！
+                    <span className="ml-1.5 text-base sm:ml-2 sm:text-xl" style={{ color: item.color }}>
+                      {countedSoFar}/{countTotal}
+                    </span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleCountReset}
+                    aria-label="重新數"
+                    className="btn-candy flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] px-3.5 text-sm font-bold text-[#6B4A1E] sm:h-14 sm:px-4 sm:text-lg"
+                  >
+                    <RotateCcw className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={2.8} />
+                    再數一次
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                  {Array.from({ length: countTotal }, (_, i) => {
+                    const mark = countMarks[i] ?? 0;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleCountTap(i)}
+                        aria-label={mark > 0 ? `第 ${mark} 個` : '點我數數'}
+                        className={`btn-candy relative flex h-10 items-center sm:h-12 justify-center rounded-2xl border-3 sm:rounded-3xl sm:border-4 ${
+                          mark > 0 ? 'border-white' : 'border-dashed border-[#E9D5B8] bg-white'
+                        }`}
+                        style={mark > 0 ? { backgroundColor: `${item.color}55` } : undefined}
+                      >
+                        <ExampleVisual
+                          emoji={item.emoji}
+                          alt={item.name}
+                          shape="rounded"
+                          sizeClass="h-7 w-7 sm:h-9 sm:w-9"
+                          emojiClass="text-2xl sm:text-3xl"
+                          animKey={bounceStamps[i] ?? 0}
+                          animatePop
+                        />
+                        {mark > 0 && (
+                          <span
+                            className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs font-extrabold text-white shadow sm:-right-2 sm:-top-2 sm:h-10 sm:w-10 sm:border-4 sm:text-xl"
+                            style={{ backgroundColor: item.color }}
+                          >
+                            {mark}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {countDone && (
+                  <p className="animate-pop-in text-center text-lg font-extrabold sm:text-xl" style={{ color: item.color }}>
+                    🎉 一共有 {countTotal} {item.countUnit ?? '個'}！
+                  </p>
+                )}
+              </section>
+            )}
+          </div>
+          <div className="grid min-w-0 gap-2 sm:gap-3 lg:col-span-7">
+            {/* ───── 生活詞彙卡 ───── */}
+            {item.examples.length > 0 && (
+              <section className="flex flex-col gap-1.5 sm:gap-2">
+                <h2 className="text-base font-extrabold text-[#4A3728] sm:text-xl">🌈 生活裡的 {item.symbol}</h2>
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-3 lg:grid-cols-1">
+                  {item.examples.slice(0, 3).map((ex, i) => (
+                    <button
+                      key={`${ex.word}-${i}`}
+                      type="button"
+                      onClick={() => handleExample(i)}
+                      aria-label={`唸 ${ex.word}`}
+                      className="storybook-card btn-candy flex min-w-0 flex-col items-center gap-1 rounded-2xl p-1.5 text-center sm:p-3 lg:flex-row lg:gap-4 lg:text-left"
+                      style={tappedExample === i ? { borderColor: item.color } : undefined}
+                    >
+                      <ExampleVisual
+                        word={ex.word}
+                        emoji={ex.emoji}
+                        sizeClass="h-8 w-8 sm:h-16 sm:w-16"
+                        emojiClass="text-2xl sm:text-5xl"
+                        animKey={tappedExample === i ? `tap-${exampleTap}` : 'idle'}
+                        animatePop={tappedExample === i}
+                      />
+                      <span className="flex min-w-0 flex-col leading-tight">
+                        <span className="text-base font-extrabold text-[#4A3728] sm:text-xl">{ex.word}</span>
+                        <span className="text-xs font-bold text-[#8A6A4F] sm:text-base">{ex.subtext}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* ───── 聽繪本故事糖果大按鈕（有專屬繪本才顯示） ───── */}
+            {onOpenStory && (
+              <button
+                type="button"
+                onClick={handleOpenStory}
+                className="btn-candy flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#FFD166] via-[#FFB347] to-[#FF8C42] px-3 text-lg font-extrabold text-white sm:min-h-14 sm:gap-3 sm:px-6 sm:text-2xl"
               >
-                {displaySymbol}
-              </span>
-              <span className="absolute bottom-2.5 right-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-sm font-bold sm:bottom-3 sm:right-4 sm:px-3 sm:py-1 sm:text-base" style={{ color: item.color }}>
-                <Volume2 className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.8} />
-                點我
-              </span>
-              <ExampleVisual
-                word={item.examples[0]?.word}
-                emoji={item.emoji}
-                alt={item.name}
-                shape="circle"
-                sizeClass="h-12 w-12 sm:h-16 sm:w-16"
-                emojiClass="text-4xl sm:text-5xl"
-                className="animate-float-slow absolute -left-3 -top-3 shadow-md"
-              />
-            </button>
+                <span className="animate-float-slow shrink-0 text-2xl sm:text-4xl">📖</span>
+                <span className="shrink-0 whitespace-nowrap [text-shadow:0_2px_0_rgba(160,82,20,0.35)]">
+                  聽『{item.symbol}』的繪本故事
+                </span>
+                <span className="animate-twinkle shrink-0 text-2xl sm:text-4xl">🌟</span>
+              </button>
+            )}
 
+            {/* ───── 去描紅大按鈕 ───── */}
             <button
               type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onNext?.();
-              }}
-              disabled={!onNext}
-              aria-label="下一個"
-              className="btn-candy flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white text-[#8A6A4F] disabled:pointer-events-none disabled:opacity-30 sm:h-16 sm:w-16"
+              onClick={handleGoTrace}
+              className="btn-candy flex min-h-11 sm:min-h-14 items-center justify-center gap-3 rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#FF9FC8] to-[#FF7EB6] px-6 text-lg font-extrabold text-white sm:text-2xl"
             >
-              <ChevronRight className="h-7 w-7 sm:h-10 sm:w-10" strokeWidth={3} />
+              <PencilLine className="h-6 w-6 sm:h-8 sm:w-8" strokeWidth={2.8} />
+              去描紅寫寫看
+              <span className="animate-float-slow text-2xl sm:text-3xl">✨</span>
             </button>
           </div>
-
-          <p className="text-center text-2xl font-extrabold text-[#4A3728]">
-            {item.name}
-            {isNumbers && item.secondarySymbol && (
-              <span className="ml-3 text-[#8A6A4F]">（{item.secondarySymbol}）</span>
-            )}
-          </p>
-
-          {/* 英文：大小寫切換與自然發音 */}
-          {isAlphabet && (
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => handleCase(false)}
-                aria-pressed={!showLower}
-                className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-16 sm:min-w-24 sm:px-5 sm:text-2xl ${
-                  !showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
-                }`}
-                style={!showLower ? { backgroundColor: item.color } : undefined}
-              >
-                大寫 {item.symbol}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCase(true)}
-                aria-pressed={showLower}
-                className={`btn-candy h-12 whitespace-nowrap rounded-full border-4 border-white px-4 text-lg font-extrabold sm:h-16 sm:min-w-24 sm:px-5 sm:text-2xl ${
-                  showLower ? 'text-white' : 'bg-white text-[#8A6A4F]'
-                }`}
-                style={showLower ? { backgroundColor: item.color } : undefined}
-              >
-                小寫 {item.secondarySymbol ?? item.symbol.toLowerCase()}
-              </button>
-              {item.phonicsText && (
-                <button
-                  type="button"
-                  onClick={handlePhonics}
-                  className="btn-candy flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white bg-[#B388FF] px-4 text-base font-extrabold text-white sm:h-16 sm:gap-2 sm:px-5 sm:text-xl"
-                >
-                  <span className="text-xl sm:text-2xl">👄</span>
-                  自然發音
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* ───── 數字：互動點一點數數板 ───── */}
-        {isNumbers && countTotal > 0 && (
-          <section className="storybook-card flex flex-col gap-3 rounded-[2rem] p-4 sm:gap-4 sm:rounded-[2.5rem] sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-extrabold text-[#4A3728] sm:text-2xl">
-                👆 點一點，數數看！
-                <span className="ml-1.5 text-base sm:ml-2 sm:text-xl" style={{ color: item.color }}>
-                  {countedSoFar}/{countTotal}
-                </span>
-              </h2>
-              <button
-                type="button"
-                onClick={handleCountReset}
-                aria-label="重新數"
-                className="btn-candy flex h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] px-3.5 text-sm font-bold text-[#6B4A1E] sm:h-14 sm:px-4 sm:text-lg"
-              >
-                <RotateCcw className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={2.8} />
-                再數一次
-              </button>
-            </div>
-
-            <div className="grid grid-cols-5 gap-2 sm:gap-3">
-              {Array.from({ length: countTotal }, (_, i) => {
-                const mark = countMarks[i] ?? 0;
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => handleCountTap(i)}
-                    aria-label={mark > 0 ? `第 ${mark} 個` : '點我數數'}
-                    className={`btn-candy relative flex aspect-square items-center justify-center rounded-2xl border-3 sm:rounded-3xl sm:border-4 ${
-                      mark > 0 ? 'border-white' : 'border-dashed border-[#E9D5B8] bg-white'
-                    }`}
-                    style={mark > 0 ? { backgroundColor: `${item.color}55` } : undefined}
-                  >
-                    <ExampleVisual
-                      emoji={item.emoji}
-                      alt={item.name}
-                      shape="rounded"
-                      sizeClass="h-10 w-10 sm:h-16 sm:w-16"
-                      emojiClass="text-3xl sm:text-6xl"
-                      animKey={bounceStamps[i] ?? 0}
-                      animatePop
-                    />
-                    {mark > 0 && (
-                      <span
-                        className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs font-extrabold text-white shadow sm:-right-2 sm:-top-2 sm:h-10 sm:w-10 sm:border-4 sm:text-xl"
-                        style={{ backgroundColor: item.color }}
-                      >
-                        {mark}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {countDone && (
-              <p className="animate-pop-in text-center text-2xl font-extrabold" style={{ color: item.color }}>
-                🎉 一共有 {countTotal} {item.countUnit ?? '個'}！
-              </p>
-            )}
-          </section>
-        )}
-
-        {/* ───── 生活詞彙卡 ───── */}
-        {item.examples.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-2xl font-extrabold text-[#4A3728]">🌈 生活裡的 {item.symbol}</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {item.examples.slice(0, 3).map((ex, i) => (
-                <button
-                  key={`${ex.word}-${i}`}
-                  type="button"
-                  onClick={() => handleExample(i)}
-                  aria-label={`唸 ${ex.word}`}
-                  className="storybook-card btn-candy flex items-center gap-4 rounded-[2rem] p-4 text-left sm:flex-col sm:text-center"
-                  style={tappedExample === i ? { borderColor: item.color } : undefined}
-                >
-                  <ExampleVisual
-                    word={ex.word}
-                    emoji={ex.emoji}
-                    sizeClass="h-20 w-20 sm:h-28 sm:w-28"
-                    emojiClass="text-6xl"
-                    animKey={tappedExample === i ? `tap-${exampleTap}` : 'idle'}
-                    animatePop={tappedExample === i}
-                  />
-                  <span className="flex flex-col">
-                    <span className="text-2xl font-extrabold text-[#4A3728]">{ex.word}</span>
-                    <span className="text-lg font-bold text-[#8A6A4F]">{ex.subtext}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ───── 聽繪本故事糖果大按鈕（有專屬繪本才顯示） ───── */}
-        {onOpenStory && (
-          <button
-            type="button"
-            onClick={handleOpenStory}
-            className="btn-candy mt-2 flex min-h-20 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#FFD166] via-[#FFB347] to-[#FF8C42] px-3 text-lg font-extrabold text-white min-[380px]:text-xl sm:min-h-24 sm:gap-3 sm:px-6 sm:text-3xl"
-          >
-            <span className="animate-float-slow shrink-0 text-2xl sm:text-4xl">📖</span>
-            <span className="shrink-0 whitespace-nowrap [text-shadow:0_2px_0_rgba(160,82,20,0.35)]">
-              聽『{item.symbol}』的繪本故事
-            </span>
-            <span className="animate-twinkle shrink-0 text-2xl sm:text-4xl">🌟</span>
-          </button>
-        )}
-
-        {/* ───── 去描紅大按鈕 ───── */}
-        <button
-          type="button"
-          onClick={handleGoTrace}
-          className="btn-candy mt-2 flex min-h-24 items-center justify-center gap-3 rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#FF9FC8] to-[#FF7EB6] px-6 text-3xl font-extrabold text-white"
-        >
-          <PencilLine className="h-10 w-10" strokeWidth={2.8} />
-          去描紅寫寫看
-          <span className="animate-float-slow text-4xl">✨</span>
-        </button>
+        </div>
       </div>
     </div>
   );

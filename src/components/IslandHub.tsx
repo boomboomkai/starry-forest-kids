@@ -118,8 +118,8 @@ export const IslandHub: React.FC<IslandHubProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full" style={{ background: meta.bg }}>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pb-12 sm:pt-4">
+    <div className="min-h-[100dvh] w-full" style={{ background: meta.bg }}>
+      <div className="safe-pt safe-pb mx-auto flex w-full max-w-6xl flex-col gap-3.5 px-3 sm:gap-5 sm:px-5 lg:px-8 xl:max-w-7xl">
         {/* ───── 頂部：返回鍵與島嶼標題 ───── */}
         <header className="flex items-center gap-3 sm:gap-4">
           <button
@@ -178,7 +178,7 @@ export const IslandHub: React.FC<IslandHubProps> = ({
 
         {/* ───── 學習項目大卡片 ───── */}
         {current ? (
-          <section key={current.group} className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+          <section key={current.group} className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {current.items.map((item, idx) => {
               const isLearned = learned.has(item.id);
               const isTraced = traced.has(item.id);
