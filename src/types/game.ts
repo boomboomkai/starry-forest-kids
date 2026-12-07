@@ -136,8 +136,14 @@ export interface TracingCanvasProps {
 /** 繪本頁面上的可點擊互動彩蛋 */
 export interface StoryHotspot {
   id: string;
-  /** 對應繪本元素視覺類型（由 StorySceneStage 渲染動畫） */
-  visualKey: 'dad' | 'cup' | 'icecream' | 'bear' | 'bopomofo-b' | 'sun' | 'butterfly';
+  /** 對應繪本元素視覺類型（'word-art' 透過 visualWord/visualEmoji 顯示水彩插畫；'symbol-magic' 顯示發光符號） */
+  visualKey: 'dad' | 'cup' | 'icecream' | 'bear' | 'owl' | 'bopomofo-b' | 'sun' | 'butterfly' | 'word-art' | 'symbol-magic';
+  /** 對應生活詞彙名稱（用於查詢原創水彩插畫，如 '葡萄'、'Apple'） */
+  visualWord?: string;
+  /** 備用或查表用 Emoji */
+  visualEmoji?: string;
+  /** 魔法符號徽章顯示文字（當 visualKey === 'symbol-magic' 時顯示，如 'ㄆ'、'A'、'3'） */
+  symbolBadge?: string;
   /** 畫布相對位置百分比 (0..100) */
   x: number;
   y: number;
@@ -147,11 +153,22 @@ export interface StoryHotspot {
   speechText: string;
 }
 
+/** 繪本場景主題 */
+export type StorySceneId =
+  | 'sunny-park'
+  | 'picnic-cup'
+  | 'icecream-magic'
+  | 'b-hug-ending'
+  | 'starry-night'
+  | 'ocean-breeze'
+  | 'rainbow-garden'
+  | 'train-meadow';
+
 /** 繪本單頁資料 */
 export interface StoryPage {
   pageNumber: number;
   /** 舞台場景主題（由 Antigravity 動畫舞台渲染） */
-  sceneId: 'sunny-park' | 'picnic-cup' | 'icecream-magic' | 'b-hug-ending';
+  sceneId: StorySceneId;
   /** 頁面小標題 */
   title: string;
   /** 說故事旁白文字（溫柔短句，適合 3-5 歲） */

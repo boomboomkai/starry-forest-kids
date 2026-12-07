@@ -1,0 +1,111 @@
+/**
+ * 星星森林小樂園 — 專區頁面共用外框
+ * 由 Claude 負責：提供「繪本故事書屋／練習寫寫看／歡樂遊樂場」三個專區共用的
+ * 頂部返回鍵＋標題列，以及三島頁籤列（手機三欄並排不折行）。
+ */
+
+import React from 'react';
+import { ArrowLeft } from 'lucide-react';
+import type { IslandId } from '../types/game';
+import { ExampleVisual } from './ExampleVisual';
+
+/** 三座島的主題色（頁籤與卡片共用） */
+export const ISLAND_THEME: Record<IslandId, { color: string; soft: string; emoji: string; name: string }> = {
+  bopomofo: { color: '#FF7EB6', soft: '#FFE3EF', emoji: '🐱', name: '注音' },
+  alphabet: { color: '#4D96FF', soft: '#E1EEFF', emoji: '🐶', name: '字母' },
+  numbers: { color: '#6BCB77', soft: '#E3F7E6', emoji: '🐰', name: '數字' },
+};
+
+export const ISLAND_ORDER: IslandId[] = ['bopomofo', 'alphabet', 'numbers'];
+
+interface HubShellProps {
+  /** 專區標題（不含 Emoji） */
+  title: string;
+  /** 標題下方的一句話說明 */
+  subtitle: string;
+  /** 標題圖示：優先以 word 查水彩插畫，找不到時顯示 emoji */
+  iconWord?: string;
+  iconEmoji: string;
+  color: string;
+  background: string;
+  onBack: () => void;
+  children: React.ReactNode;
+}
+
+export const HubShell: React.FC<HubShellProps> = ({
+  title,
+  subtitle,
+  iconWord,
+  iconEmoji,
+  color,
+  background,
+  onBack,
+  children,
+}) => (
+  <div className="min-h-screen w-full" style={{ background }}>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-3 pb-24 pt-3 sm:gap-5 sm:px-8 sm:pt-4">
+      <header className="flex items-center gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="回到地圖"
+          className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-[#6B4A1E] sm:h-16 sm:w-16"
+        >
+          <ArrowLeft className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={3} />
+        </button>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-white bg-white shadow-md sm:h-16 sm:w-16">
+          <ExampleVisual
+            word={iconWord}
+            emoji={iconEmoji}
+            alt={title}
+            shape="circle"
+            sizeClass="h-full w-full"
+            emojiClass="text-2xl sm:text-4xl"
+          />
+        </span>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-extrabold leading-tight sm:text-5xl" style={{ color }}>
+            {title}
+          </h1>
+          <p className="truncate text-sm font-bold text-[#8A6A4F] sm:text-lg">{subtitle}</p>
+        </div>
+      </header>
+      {children}
+    </div>
+  </div>
+);
+
+interface IslandTabsProps {
+  active: IslandId;
+  /** 每個頁籤的主標與副標（例如「注音故事」／「37 本」） */
+  labels: Record<IslandId, { label: string; sub?: string }>;
+  onChange: (island: IslandId) => void;
+}
+
+/** 三島頁籤：手機固定三欄並排，文字不折行 */
+export const IslandTabs: React.FC<IslandTabsProps> = ({ active, labels, onChange }) => (
+  <nav className="grid grid-cols-3 gap-2 sm:gap-3" aria-label="選擇小島">
+    {ISLAND_ORDER.map((island) => {
+      const theme = ISLAND_THEME[island];
+      const isActive = island === active;
+      const { label, sub } = labels[island];
+      return (
+        <button
+          key={island}
+          type="button"
+          onClick={() => onChange(island)}
+          aria-pressed={isActive}
+          className={`btn-candy flex min-h-14 min-w-0 shrink-0 flex-col items-center justify-center whitespace-nowrap rounded-3xl border-4 border-white px-1 py-1.5 text-base font-extrabold sm:min-h-16 sm:px-4 sm:text-xl ${
+            isActive ? 'text-white' : 'bg-white/85 text-[#8A6A4F]'
+          }`}
+          style={isActive ? { backgroundColor: theme.color } : undefined}
+        >
+          <span>{label}</span>
+          {sub && (
+            <span className={`text-xs font-bold sm:text-sm ${isActive ? 'text-white/90' : 'text-[#B9A089]'}`}>{sub}</span>
+          )}
+        </button>
+      );
+    })}
+  </nav>
+);

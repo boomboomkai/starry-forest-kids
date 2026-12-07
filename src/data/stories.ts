@@ -1,16 +1,20 @@
 /**
  * 星星森林小樂園 — 互動繪本資料
  * 由 Claude 負責：每個學習項目可擁有一本專屬互動繪本（嚴格遵守 StoryBook / StoryPage / StoryHotspot 契約）。
- * 目前先提供第一本示範繪本 'bpmf-b'，之後可依相同格式擴充到全部注音、字母與數字。
+ * 本檔保留第一本手工示範繪本 'bpmf-b'，並合併 storiesBopomofo（注音）與
+ * storiesAlphabetNumbers（字母、數字）的繪本，統一由此匯出給全站使用。
  *
  * 彩蛋座標守則：x 介於 22..78、y 介於 30..72，同一頁的彩蛋左右至少相隔 28，
  * 高低交錯擺放，確保手機窄螢幕上圓形角色卡不會互相重疊。
  */
 
-import type { StoryBook } from '../types/game';
+import type { IslandId, StoryBook } from '../types/game';
+import { getItemById, getItemsByIsland } from './index';
+import { BOPOMOFO_STORIES } from './storiesBopomofo';
+import { ALPHABET_STORIES, NUMBER_STORIES } from './storiesAlphabetNumbers';
 
-/** 全部繪本（以繪本 id 為鍵值，目前與學習項目 id 相同） */
-export const STORY_BOOKS: Record<string, StoryBook> = {
+/** 第一本手工示範繪本（已有完整預錄語音，合併時優先保留） */
+const HANDCRAFTED_STORIES: Record<string, StoryBook> = {
   'bpmf-b': {
     id: 'bpmf-b',
     itemId: 'bpmf-b',
@@ -160,9 +164,47 @@ export const STORY_BOOKS: Record<string, StoryBook> = {
   },
 };
 
+/**
+ * 合併全部繪本（以繪本 id 為鍵值）。
+ * 同一個學習項目只保留一本：手工示範繪本優先，其餘依注音 → 字母 → 數字的順序收錄。
+ */
+function mergeStoryBooks(...sources: Record<string, StoryBook>[]): Record<string, StoryBook> {
+  const merged: Record<string, StoryBook> = {};
+  const usedItemIds = new Set<string>();
+  for (const source of sources) {
+    for (const story of Object.values(source)) {
+      if (usedItemIds.has(story.itemId) || merged[story.id]) continue;
+      usedItemIds.add(story.itemId);
+      merged[story.id] = story;
+    }
+  }
+  return merged;
+}
+
+/** 全部繪本（注音 + 字母 + 數字） */
+export const STORY_BOOKS: Record<string, StoryBook> = mergeStoryBooks(
+  HANDCRAFTED_STORIES,
+  BOPOMOFO_STORIES,
+  ALPHABET_STORIES,
+  NUMBER_STORIES,
+);
+
+// 以學習項目 id 建立索引，加速查詢
+const STORY_BY_ITEM_ID: Map<string, StoryBook> = new Map(
+  Object.values(STORY_BOOKS).map((story) => [story.itemId, story]),
+);
+
 /** 依學習項目 id 找出專屬繪本，沒有時回傳 undefined */
-export function getStoryByItemId(itemId: string): StoryBook | undefined {
-  return Object.values(STORY_BOOKS).find((story) => story.itemId === itemId);
+export function getStoryByItemId(id: string): StoryBook | undefined {
+  return STORY_BY_ITEM_ID.get(id);
+}
+
+/** 取得指定島嶼的全部繪本（依課綱學習順序排列，只收錄找得到學習項目的繪本） */
+export function getStoriesByIsland(island: IslandId): StoryBook[] {
+  const order = new Map(getItemsByIsland(island).map((item, index) => [item.id, index]));
+  return Object.values(STORY_BOOKS)
+    .filter((story) => getItemById(story.itemId)?.island === island)
+    .sort((a, b) => (order.get(a.itemId) ?? 0) - (order.get(b.itemId) ?? 0));
 }
 
 /**

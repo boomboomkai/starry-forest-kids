@@ -18,7 +18,44 @@ interface HomeMapProps {
   onSelectIsland: (island: IslandId) => void;
   onOpenStickers: () => void;
   onOpenSettings: () => void;
+  onOpenStories: () => void;
+  onOpenTrace: () => void;
+  onOpenGames: () => void;
 }
+
+/** 三個快速入口（聽故事／練習寫／玩遊戲） */
+const QUICK_ENTRIES: {
+  id: 'stories' | 'trace' | 'games';
+  label: string;
+  hint: string;
+  word?: string;
+  emoji: string;
+  gradient: string;
+}[] = [
+  {
+    id: 'stories',
+    label: '聽故事',
+    hint: '繪本書屋',
+    word: '書本',
+    emoji: '📖',
+    gradient: 'linear-gradient(160deg, #FFC36B 0%, #FF8A5B 100%)',
+  },
+  {
+    id: 'trace',
+    label: '練習寫',
+    hint: '寫寫看',
+    emoji: '✏️',
+    gradient: 'linear-gradient(160deg, #C9A8FF 0%, #9B6BFF 100%)',
+  },
+  {
+    id: 'games',
+    label: '玩遊戲',
+    hint: '遊樂場',
+    word: '氣球',
+    emoji: '🎮',
+    gradient: 'linear-gradient(160deg, #7FD8FF 0%, #4D96FF 100%)',
+  },
+];
 
 /** 三座島嶼的顯示資訊 */
 const ISLANDS: {
@@ -71,7 +108,14 @@ const WELCOME_LINES = [
   '打開貼紙簿，看看你收集了哪些可愛貼紙！',
 ];
 
-export const HomeMap: React.FC<HomeMapProps> = ({ onSelectIsland, onOpenStickers, onOpenSettings }) => {
+export const HomeMap: React.FC<HomeMapProps> = ({
+  onSelectIsland,
+  onOpenStickers,
+  onOpenSettings,
+  onOpenStories,
+  onOpenTrace,
+  onOpenGames,
+}) => {
   const { progress, updateSettings } = useGameProgress();
   const { stars, learnedIds, tracedIds, unlockedStickers, settings } = progress;
   const [lineIndex, setLineIndex] = useState(0);
@@ -133,6 +177,14 @@ export const HomeMap: React.FC<HomeMapProps> = ({ onSelectIsland, onOpenStickers
     soundEngine.init();
     soundEngine.playClick();
     onOpenStickers();
+  };
+
+  const handleQuickEntry = (id: (typeof QUICK_ENTRIES)[number]['id']) => {
+    soundEngine.init();
+    soundEngine.playClick();
+    if (id === 'stories') onOpenStories();
+    else if (id === 'trace') onOpenTrace();
+    else onOpenGames();
   };
 
   const handleSettings = () => {
@@ -209,6 +261,38 @@ export const HomeMap: React.FC<HomeMapProps> = ({ onSelectIsland, onOpenStickers
       <div className="flex justify-center">
         <MascotCompanion character="bear" mood={mood} size="lg" message={WELCOME_LINES[lineIndex]} onTap={handleMascotTap} />
       </div>
+
+      {/* ───── 三欄快速入口：聽故事／練習寫／玩遊戲 ───── */}
+      <nav className="grid grid-cols-3 gap-2.5 sm:gap-5" aria-label="快速入口">
+        {QUICK_ENTRIES.map((entry, idx) => (
+          <div key={entry.id} className="animate-pop-in min-w-0" style={{ animationDelay: `${idx * 0.08}s`, opacity: 0 }}>
+            <button
+              type="button"
+              onClick={() => handleQuickEntry(entry.id)}
+              aria-label={`${entry.label}：${entry.hint}`}
+              className="btn-candy flex min-h-32 w-full shrink-0 flex-col items-center justify-center gap-1.5 whitespace-nowrap rounded-[1.75rem] border-4 border-white px-1 py-3 text-white sm:min-h-36 sm:rounded-[2.25rem] lg:flex-row lg:gap-4 lg:px-5"
+              style={{ background: entry.gradient }}
+            >
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white shadow-md sm:h-20 sm:w-20">
+                <ExampleVisual
+                  word={entry.word}
+                  emoji={entry.emoji}
+                  alt={entry.label}
+                  shape="circle"
+                  sizeClass="h-full w-full"
+                  emojiClass="text-3xl sm:text-5xl"
+                />
+              </span>
+              <span className="flex flex-col items-center lg:items-start">
+                <span className="text-xl font-extrabold leading-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.15)] sm:text-3xl">
+                  {entry.label}
+                </span>
+                <span className="text-xs font-bold text-white/90 sm:text-base">{entry.hint}</span>
+              </span>
+            </button>
+          </div>
+        ))}
+      </nav>
 
       {/* ───── 三座島嶼卡片 ───── */}
       <main className="grid grid-cols-1 gap-6 md:grid-cols-3">

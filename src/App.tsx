@@ -1,6 +1,7 @@
 /**
  * 星星森林小樂園 — 應用程式主殼
- * 由 Claude 負責：以簡單的畫面狀態機串起地圖、島嶼、學習卡、描紅、三種應用小遊戲、貼紙簿與家長設定。
+ * 由 Claude 負責：以簡單的畫面狀態機串起地圖、島嶼、學習卡、描紅、三種應用小遊戲、貼紙簿與家長設定，
+ * 以及首頁三個快速入口專區（繪本故事書屋、練習寫寫看、歡樂遊樂場）。
  * - 首次使用者互動時啟動音效引擎（瀏覽器自動播放政策要求）
  * - 依目前所在島嶼切換背景音樂與背景場景
  */
@@ -19,21 +20,30 @@ import { LearnCard } from './components/LearnCard';
 import { TracePracticeView } from './components/TracePracticeView';
 import { StoryBookPlayer } from './components/StoryBookPlayer';
 import { StickerBook } from './components/StickerBook';
+import { StoryLibraryHub } from './components/StoryLibraryHub';
+import { TraceHub } from './components/TraceHub';
+import { GameArcadeHub } from './components/GameArcadeHub';
 import { ParentModal } from './components/ParentModal';
 import { BubblePopGame } from './components/games/BubblePopGame';
 import { NumberApplyGame } from './components/games/NumberApplyGame';
 import { MatchTrainGame } from './components/games/MatchTrainGame';
+
+/** 從哪個專區進來的（返回時回到該專區；未設定代表走一般的島嶼流程） */
+type HubOrigin = 'story-hub' | 'trace-hub' | 'game-hub';
 
 /** 畫面狀態 */
 type View =
   | { name: 'home' }
   | { name: 'island'; island: IslandId }
   | { name: 'learn'; item: LearningItem }
-  | { name: 'trace'; item: LearningItem }
-  | { name: 'story'; item: LearningItem; story: StoryBook }
-  | { name: 'bubble'; island: IslandId; group?: number }
-  | { name: 'apply'; island: IslandId; group?: number }
-  | { name: 'stickers' };
+  | { name: 'trace'; item: LearningItem; origin?: 'story-hub' | 'trace-hub' }
+  | { name: 'story'; item: LearningItem; story: StoryBook; origin?: 'story-hub' }
+  | { name: 'bubble'; island: IslandId; group?: number; origin?: 'game-hub' }
+  | { name: 'apply'; island: IslandId; group?: number; origin?: 'game-hub' }
+  | { name: 'stickers' }
+  | { name: 'story-hub'; island?: IslandId }
+  | { name: 'trace-hub'; island?: IslandId }
+  | { name: 'game-hub' };
 
 /** 取得畫面所屬的島嶼（決定背景場景；繪本畫面的背景音樂另外切換為故事音樂盒） */
 function islandOfView(view: View): IslandId | null {
@@ -106,6 +116,16 @@ function AppContent() {
   const goHome = useCallback(() => go({ name: 'home' }), [go]);
   const goIsland = useCallback((island: IslandId) => go({ name: 'island', island }), [go]);
 
+  /** 返回：從專區進來的回到該專區（並停在原本那座島的頁籤），否則回到島嶼大廳 */
+  const goBackFrom = useCallback(
+    (origin: HubOrigin | undefined, island: IslandId) => {
+      if (origin === 'game-hub') go({ name: 'game-hub' });
+      else if (origin) go({ name: origin, island });
+      else goIsland(island);
+    },
+    [go, goIsland],
+  );
+
   const renderView = () => {
     switch (view.name) {
       case 'home':
@@ -114,6 +134,9 @@ function AppContent() {
             onSelectIsland={goIsland}
             onOpenStickers={() => go({ name: 'stickers' })}
             onOpenSettings={() => setParentOpen(true)}
+            onOpenStories={() => go({ name: 'story-hub' })}
+            onOpenTrace={() => go({ name: 'trace-hub' })}
+            onOpenGames={() => go({ name: 'game-hub' })}
           />
         );
 
@@ -150,8 +173,12 @@ function AppContent() {
           <StoryBookPlayer
             key={view.story.id}
             story={view.story}
-            onBack={() => go({ name: 'learn', item: view.item })}
-            onGoTrace={() => go({ name: 'trace', item: view.item })}
+            onBack={() =>
+              view.origin
+                ? go({ name: 'story-hub', island: view.item.island })
+                : go({ name: 'learn', item: view.item })
+            }
+            onGoTrace={() => go({ name: 'trace', item: view.item, origin: view.origin })}
           />
         );
 
@@ -161,9 +188,9 @@ function AppContent() {
           <TracePracticeView
             key={view.item.id}
             item={view.item}
-            onBack={() => goIsland(view.item.island)}
+            onBack={() => goBackFrom(view.origin, view.item.island)}
             onGoLearn={() => go({ name: 'learn', item: view.item })}
-            onNext={next ? () => go({ name: 'trace', item: next }) : undefined}
+            onNext={next ? () => go({ name: 'trace', item: next, origin: view.origin }) : undefined}
           />
         );
       }
@@ -174,25 +201,52 @@ function AppContent() {
             key={`${view.island}-${view.group ?? 'all'}`}
             island={view.island}
             items={pickItemsForGroup(view.island, view.group)}
-            onBack={() => goIsland(view.island)}
+            onBack={() => goBackFrom(view.origin, view.island)}
           />
         );
 
       case 'apply':
         // 數字島玩數字大冒險，注音／字母島玩配對小火車
         return view.island === 'numbers' ? (
-          <NumberApplyGame challenges={NUMBER_CHALLENGES} onBack={() => goIsland('numbers')} />
+          <NumberApplyGame challenges={NUMBER_CHALLENGES} onBack={() => goBackFrom(view.origin, 'numbers')} />
         ) : (
           <MatchTrainGame
             key={`${view.island}-${view.group ?? 'all'}`}
             island={view.island}
             items={pickItemsForGroup(view.island, view.group)}
-            onBack={() => goIsland(view.island)}
+            onBack={() => goBackFrom(view.origin, view.island)}
           />
         );
 
       case 'stickers':
         return <StickerBook onBack={goHome} />;
+
+      case 'story-hub':
+        return (
+          <StoryLibraryHub
+            initialIsland={view.island}
+            onBack={goHome}
+            onSelectStory={(item, story) => go({ name: 'story', item, story, origin: 'story-hub' })}
+          />
+        );
+
+      case 'trace-hub':
+        return (
+          <TraceHub
+            initialIsland={view.island}
+            onBack={goHome}
+            onSelectItem={(item) => go({ name: 'trace', item, origin: 'trace-hub' })}
+          />
+        );
+
+      case 'game-hub':
+        return (
+          <GameArcadeHub
+            onBack={goHome}
+            onStartBubble={(island) => go({ name: 'bubble', island, origin: 'game-hub' })}
+            onStartApply={(island) => go({ name: 'apply', island, origin: 'game-hub' })}
+          />
+        );
     }
   };
 
