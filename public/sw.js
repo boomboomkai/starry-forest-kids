@@ -3,7 +3,8 @@
  * - 靜態資源與音檔／水彩圖片採用 Cache-First（首次聽過／看過即可離線使用）
  * - HTML 頁面採用 Network-First（確保有網路時立刻取得最新版本，斷網時回退快取）
  */
-const CACHE_NAME = 'starry-forest-v1';
+const CACHE_PREFIX = 'starry-forest-';
+const CACHE_NAME = `${CACHE_PREFIX}v1`;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -16,7 +17,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      // Cache Storage is shared by all apps on the same origin, even under different paths.
+      .then((keys) => Promise.all(
+        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
