@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "dot/fix-starry-offline-cache": false
+    }
+  }
+}
