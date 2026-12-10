@@ -6,7 +6,7 @@
  * - 依目前所在島嶼切換背景音樂與背景場景
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type { IslandId, LearningItem, StoryBook } from './types/game';
 import { GameProgressProvider, useGameProgress } from './store/gameStore';
 import { NUMBER_CHALLENGES, getItemsByIsland } from './data';
@@ -17,16 +17,18 @@ import { FloatingScenery } from './components/animations/FloatingScenery';
 import { HomeMap } from './components/HomeMap';
 import { IslandHub } from './components/IslandHub';
 import { LearnCard } from './components/LearnCard';
-import { TracePracticeView } from './components/TracePracticeView';
-import { StoryBookPlayer } from './components/StoryBookPlayer';
-import { StickerBook } from './components/StickerBook';
-import { StoryLibraryHub } from './components/StoryLibraryHub';
-import { TraceHub } from './components/TraceHub';
-import { GameArcadeHub } from './components/GameArcadeHub';
-import { ParentModal } from './components/ParentModal';
-import { BubblePopGame } from './components/games/BubblePopGame';
-import { NumberApplyGame } from './components/games/NumberApplyGame';
-import { MatchTrainGame } from './components/games/MatchTrainGame';
+
+// 次要畫面採延遲載入，大幅縮小首頁初次載入的 JS 體積
+const TracePracticeView = lazy(() => import('./components/TracePracticeView'));
+const StoryBookPlayer = lazy(() => import('./components/StoryBookPlayer'));
+const StickerBook = lazy(() => import('./components/StickerBook'));
+const StoryLibraryHub = lazy(() => import('./components/StoryLibraryHub'));
+const TraceHub = lazy(() => import('./components/TraceHub'));
+const GameArcadeHub = lazy(() => import('./components/GameArcadeHub'));
+const ParentModal = lazy(() => import('./components/ParentModal'));
+const BubblePopGame = lazy(() => import('./components/games/BubblePopGame'));
+const NumberApplyGame = lazy(() => import('./components/games/NumberApplyGame'));
+const MatchTrainGame = lazy(() => import('./components/games/MatchTrainGame'));
 
 /** 從哪個專區進來的（返回時回到該專區；未設定代表走一般的島嶼流程） */
 type HubOrigin = 'story-hub' | 'trace-hub' | 'game-hub';
@@ -90,10 +92,14 @@ function AppContent() {
 
   const theme: 'home' | IslandId = islandOfView(view) ?? 'home';
 
-  // 同步深色／淺色背景主題到 <html>，供全域樣式即時切換
+  // 同步深色／淺色背景主題到 <html> 與行動裝置瀏覽器工具列主題色
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.theme = themeMode;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', themeMode === 'dark' ? '#181D38' : '#FFF9EC');
+      }
     }
   }, [themeMode]);
 
@@ -262,8 +268,18 @@ function AppContent() {
   return (
     <div className="relative min-h-screen select-none">
       <FloatingScenery variant={theme} themeMode={themeMode} />
-      {renderView()}
-      <ParentModal isOpen={parentOpen} onClose={() => setParentOpen(false)} />
+      <Suspense
+        fallback={
+          <div className="flex min-h-[100dvh] items-center justify-center">
+            <div className="storybook-card animate-pop-in rounded-full px-6 py-3 text-lg font-extrabold text-[#6B4A1E]">
+              小樂園準備中…
+            </div>
+          </div>
+        }
+      >
+        {renderView()}
+        {parentOpen && <ParentModal isOpen={parentOpen} onClose={() => setParentOpen(false)} />}
+      </Suspense>
     </div>
   );
 }

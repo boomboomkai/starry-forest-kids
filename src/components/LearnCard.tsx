@@ -188,7 +188,11 @@ export const LearnCard: React.FC<LearnCardProps> = ({ item, onBack, onGoTrace, o
   return (
     <div
       className="w-full"
-      style={{ background: `linear-gradient(180deg, ${item.color}33 0%, #FFF9EC 55%)` }}
+      style={
+        progress.settings.themeMode === 'dark'
+          ? undefined
+          : { background: `linear-gradient(180deg, ${item.color}33 0%, #FFF9EC 55%)` }
+      }
     >
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl">
         {/* ───── 頂部：返回與小熊 ───── */}

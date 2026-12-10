@@ -50,6 +50,7 @@ export const ExampleVisual: React.FC<ExampleVisualProps> = ({
           src={url}
           alt={alt ?? word ?? emoji}
           loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className={`h-full w-full ${isUiPng ? 'object-contain p-1' : 'object-cover'} ${silhouette ? 'opacity-20 brightness-0' : ''}`}
         />

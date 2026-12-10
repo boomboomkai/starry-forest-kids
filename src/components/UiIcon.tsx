@@ -123,6 +123,7 @@ export const UiIcon: React.FC<UiIconProps> = ({
     src={getUiIconUrl(name)}
     alt={alt}
     aria-hidden={alt === '' ? true : undefined}
+    decoding="async"
     draggable={false}
     style={style}
     className={`inline-block shrink-0 select-none object-contain align-middle ${className}`}

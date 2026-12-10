@@ -202,7 +202,11 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
   return (
     <div
       className="w-full"
-      style={{ background: `linear-gradient(180deg, ${story.accentColor}33 0%, #FFF9EC 60%)` }}
+      style={
+        progress.settings.themeMode === 'dark'
+          ? undefined
+          : { background: `linear-gradient(180deg, ${story.accentColor}33 0%, #FFF9EC 60%)` }
+      }
     >
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-5xl flex-col gap-2 px-3 pb-4 safe-pt safe-pb sm:gap-3 sm:px-5 sm:pb-6 sm:[padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))]! lg:px-8 xl:max-w-6xl [&>*]:lg:mx-auto [&>*]:lg:w-full [&>*]:lg:max-w-5xl">
         {/* ───── 頂部：返回、書名與播放模式切換 ───── */}
@@ -264,7 +268,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
               <span className="text-base font-extrabold leading-snug text-[#4A3728] sm:text-xl">{bubble.text}</span>
             </div>
           ) : (
-            <p className="text-center text-sm font-bold text-[#8A6A4F] sm:text-lg"><UiIcon name="wand" className="h-5 w-5" /> {page.interactionHint}</p>
+            <p className="theme-surface-subtext text-center text-sm font-bold text-[#8A6A4F] sm:text-lg"><UiIcon name="wand" className="h-5 w-5" /> {page.interactionHint}</p>
           )}
         </div>
 
