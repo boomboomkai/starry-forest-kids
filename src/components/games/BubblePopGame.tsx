@@ -286,15 +286,15 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
                   popped ? 'scale-150 opacity-0' : 'hover:scale-105 active:scale-95'
                 } ${shaking ? 'animate-mascot-wiggle' : ''}`}
                 style={{
-                  background: `radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95) 0 12%, ${bubble.color}cc 45%, ${bubble.color} 100%)`,
-                  boxShadow: `0 10px 24px ${bubble.color}66, inset -8px -10px 18px rgba(0,0,0,0.08)`,
+                  background: `radial-gradient(circle at 26% 20%, rgba(255,255,255,0.65) 0 9%, ${bubble.color}e6 42%, ${bubble.color} 100%)`,
+                  boxShadow: `0 10px 24px ${bubble.color}66, inset -8px -10px 18px rgba(0,0,0,0.12)`,
                 }}
               >
-                <span className="text-4xl font-black text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.18)] sm:text-6xl">
+                <span className="text-4xl font-black text-[#2D1B36] [text-shadow:0_2px_0_rgba(255,255,255,0.9),0_0_8px_rgba(255,255,255,0.75)] sm:text-6xl">
                   {bubble.item.symbol}
                 </span>
                 {island === 'alphabet' && bubble.item.secondarySymbol && (
-                  <span className="absolute bottom-2.5 right-3.5 text-lg font-black text-white/90 sm:bottom-4 sm:right-6 sm:text-2xl">
+                  <span className="absolute bottom-2.5 right-3.5 text-lg font-black text-[#2D1B36]/90 [text-shadow:0_1px_0_rgba(255,255,255,0.85)] sm:bottom-4 sm:right-6 sm:text-2xl">
                     {bubble.item.secondarySymbol}
                   </span>
                 )}
