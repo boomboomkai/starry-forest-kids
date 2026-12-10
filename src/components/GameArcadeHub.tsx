@@ -17,11 +17,13 @@ interface GameArcadeHubProps {
   onBack: () => void;
   onStartBubble: (island: IslandId) => void;
   onStartApply: (island: IslandId) => void;
+  onStartMemory?: (island: IslandId) => void;
+  onStartBlender?: () => void;
 }
 
 interface ArcadeGame {
   id: string;
-  kind: 'bubble' | 'apply';
+  kind: 'bubble' | 'apply' | 'memory' | 'blender';
   island: IslandId;
   title: string;
   description: string;
@@ -105,9 +107,63 @@ const GAMES: ArcadeGame[] = [
     emoji: '🧺',
     gradient: 'linear-gradient(135deg, #FFE27A 0%, #FFB02E 100%)',
   },
+  {
+    id: 'memory-bopomofo',
+    kind: 'memory',
+    island: 'bopomofo',
+    title: '注音記憶翻翻牌',
+    description: '隨機翻牌，幫注音找到圖卡好朋友！',
+    symbols: 'ㄅㄆㄇ',
+    badge: '✨',
+    word: '貓咪',
+    emoji: '🐱',
+    gradient: 'linear-gradient(135deg, #FF9EC4 0%, #E85D9C 100%)',
+  },
+  {
+    id: 'memory-alphabet',
+    kind: 'memory',
+    island: 'alphabet',
+    title: '字母記憶翻翻牌',
+    description: '隨機翻牌，配對字母與水彩單字圖！',
+    symbols: 'ABC',
+    badge: '✨',
+    word: 'Dog',
+    emoji: '🐶',
+    gradient: 'linear-gradient(135deg, #74B9FF 0%, #3B7DDD 100%)',
+  },
+  {
+    id: 'memory-numbers',
+    kind: 'memory',
+    island: 'numbers',
+    title: '數字記憶翻翻牌',
+    description: '隨機翻牌，配對數字與可愛圖案！',
+    symbols: '123',
+    badge: '✨',
+    word: '小兔子',
+    emoji: '🐰',
+    gradient: 'linear-gradient(135deg, #7CE09B 0%, #3CA85C 100%)',
+  },
+  {
+    id: 'phonics-blender',
+    kind: 'blender',
+    island: 'bopomofo',
+    title: '拼一拼小工坊',
+    description: '把注音和字母拼起來，變出生活詞彙！',
+    symbols: 'ㄅ+ㄚ',
+    badge: '🔢',
+    word: '飛機',
+    emoji: '✈️',
+    gradient: 'linear-gradient(135deg, #A29BFE 0%, #6C5CE7 100%)',
+  },
 ];
 
-export const GameArcadeHub: React.FC<GameArcadeHubProps> = ({ onBack, onStartBubble, onStartApply }) => {
+export const GameArcadeHub: React.FC<GameArcadeHubProps> = ({
+  onBack,
+  onStartBubble,
+  onStartApply,
+  onStartMemory,
+  onStartBlender,
+}) => {
   const handleBack = () => {
     soundEngine.playClick();
     speechEngine.stop();
@@ -119,7 +175,9 @@ export const GameArcadeHub: React.FC<GameArcadeHubProps> = ({ onBack, onStartBub
     soundEngine.playPop();
     speechEngine.stop();
     if (game.kind === 'bubble') onStartBubble(game.island);
-    else onStartApply(game.island);
+    else if (game.kind === 'apply') onStartApply(game.island);
+    else if (game.kind === 'memory') onStartMemory?.(game.island);
+    else onStartBlender?.();
   };
 
   return (

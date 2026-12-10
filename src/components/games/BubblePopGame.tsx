@@ -1,7 +1,9 @@
 /**
  * 星星森林小樂園 — 泡泡聽音找一找
- * 由 Claude 負責：聽發音、在漂浮泡泡中找出正確符號，一輪 5 題。
- * 點對：戳破泡泡音效＋加分；點錯：泡泡輕輕晃一晃，再聽一次就好，不責備。
+ * 由 Claude 負責：一輪 5 題由動態關卡生成器隨機產生，混合兩種玩法：
+ * - symbol：聽符號發音，找出正確泡泡
+ * - example：聽生活詞彙，找出這個詞的開頭泡泡
+ * 點對：戳破泡泡音效＋加分；點錯：泡泡輕輕晃一晃，再聽一次就好，不責備（並記入錯題複習）。
  */
 
 import { ArrowLeft } from 'lucide-react';
@@ -10,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { IslandId, LearningItem } from '../../types/game';
 import { soundEngine } from '../../audio/soundEngine';
 import { speechEngine } from '../../engine/speechEngine';
+import { generateDynamicBubbleRound } from '../../engine/gameGenerator';
 import { useGameProgress } from '../../store/gameStore';
 import { CelebrationOverlay } from '../animations/CelebrationOverlay';
 import { MascotCompanion, type MascotMood } from '../animations/MascotCompanion';
@@ -54,39 +57,34 @@ interface Bubble {
 
 interface Question {
   target: LearningItem;
+  mode: 'symbol' | 'example';
+  exampleIndex: number;
   bubbles: Bubble[];
 }
 
-/** 產生一輪 5 題（題目盡量不重複，每題 4~6 顆泡泡，越後面泡泡越多） */
-function buildRound(items: LearningItem[]): Question[] {
-  if (items.length === 0) return [];
-  const targets: LearningItem[] = [];
-  while (targets.length < ROUND_SIZE) {
-    const batch = shuffle(items).filter((it) => it.id !== targets[targets.length - 1]?.id);
-    targets.push(...batch.slice(0, ROUND_SIZE - targets.length));
-    if (batch.length === 0) break;
-  }
-
-  return targets.map((target, qi) => {
-    const wanted = Math.min(items.length, 4 + (qi >= 2 ? 1 : 0) + (qi >= 4 ? 1 : 0));
-    const distractors = shuffle(items.filter((it) => it.id !== target.id)).slice(0, Math.max(0, wanted - 1));
+/** 以動態生成器產生一輪題目，並為每顆泡泡加上隨機顏色與漂浮節奏 */
+function buildRound(items: LearningItem[], recentIds: ReadonlySet<string>): Question[] {
+  return generateDynamicBubbleRound(items, recentIds, ROUND_SIZE).map((q) => {
     const colors = shuffle(BUBBLE_COLORS);
-    const bubbles = shuffle([target, ...distractors]).map((item, i) => ({
+    const bubbles = q.choices.map((item, i) => ({
       item,
       color: colors[i % colors.length],
       delay: -Math.random() * 3.4,
       offset: Math.round(Math.random() * 28 - 14),
     }));
-    return { target, bubbles };
+    return { target: q.target, mode: q.mode, exampleIndex: q.exampleIndex, bubbles };
   });
 }
 
 export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
-  const { progress, markApplied, addStars } = useGameProgress();
+  const { progress, markApplied, addStars, recordMistake, resolveMistake } = useGameProgress();
   const speechRate = progress.settings.speechRate;
 
+  /** 上一輪出過的目標 id，傳給生成器避免連續重複 */
+  const recentIdsRef = useRef<Set<string>>(new Set());
   const [round, setRound] = useState(0);
-  const questions = useMemo(() => buildRound(items), [items, round]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const questions = useMemo(() => buildRound(items, recentIdsRef.current), [items, round]);
   const [qIndex, setQIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [poppedId, setPoppedId] = useState<string | null>(null);
@@ -112,21 +110,35 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
     []
   );
 
-  /** 朗讀目標：「請找出」＋符號發音 */
+  /** 本題的生活詞彙（僅 example 模式且確實有例詞時才有值） */
+  const example =
+    question && question.mode === 'example' ? question.target.examples[question.exampleIndex] ?? null : null;
+
+  /**
+   * 朗讀目標：
+   * - symbol 模式：「請找出」＋符號發音
+   * - example 模式：生活詞彙＋「哪一個泡泡是這個詞的開頭呢？」
+   */
   const speakTarget = useCallback(
     (withPrompt = true) => {
       if (!question) return;
       const seq: { text: string; lang: 'zh-TW' | 'en-US' }[] = [];
-      if (withPrompt) seq.push({ text: '請找出', lang: 'zh-TW' });
-      seq.push({ text: question.target.speechText, lang: question.target.lang });
+      if (example) {
+        seq.push({ text: example.speechText, lang: example.lang });
+        if (withPrompt) seq.push({ text: '哪一個泡泡是這個詞的開頭呢？', lang: 'zh-TW' });
+      } else {
+        if (withPrompt) seq.push({ text: '請找出', lang: 'zh-TW' });
+        seq.push({ text: question.target.speechText, lang: question.target.lang });
+      }
       speechEngine.speakSequence(seq, speechRate);
     },
-    [question, speechRate]
+    [question, example, speechRate]
   );
 
-  // 每換一題自動朗讀
+  // 每換一題自動朗讀（example 模式同步更新提示訊息）
   useEffect(() => {
     if (!question || finished) return;
+    if (example) setMessage(`哪一個泡泡是「${example.word}」的開頭呢？`);
     const t = window.setTimeout(() => speakTarget(true), 450);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,6 +163,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
       setLocked(true);
       setPoppedId(bubble.item.id);
       speechEngine.stop();
+      resolveMistake(question.target.id);
       // 答對播放清脆泡泡爆裂＋叮咚＋星星閃亮效果音（不朗讀語音，讓節奏更輕快）
       soundEngine.playPop();
       later(() => soundEngine.playStrokeComplete(), 110);
@@ -171,6 +184,7 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
       }, 950);
     } else {
       soundEngine.playGentleOops();
+      recordMistake(question.target.id);
       setShakingId(bubble.item.id);
       setMood('encourage');
       const cheer = pick(WRONG_CHEERS);
@@ -183,6 +197,8 @@ export function BubblePopGame({ island, items, onBack }: BubblePopGameProps) {
   const restart = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
+    // 記錄本輪目標，下一輪優先挑選其他項目
+    recentIdsRef.current = new Set(questions.map((q) => q.target.id));
     setFinished(false);
     setSticker(null);
     setScore(0);

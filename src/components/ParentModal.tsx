@@ -1,12 +1,13 @@
 /**
  * 星星森林小樂園 — 家長進度與設定彈窗
  * 由 Claude 負責：顯示三座島的認識／描紅進度、星星與貼紙總覽，
- * 提供背景音樂與音效開關、音量滑桿、語速調整（0.65 ~ 1.0），以及需二次確認的重置進度。
+ * 提供多位小朋友檔案切換／新增／刪除、護眼定時提醒、背景音樂與音效開關、音量滑桿、
+ * 語速調整（0.65 ~ 1.0），以及需二次確認的重置進度。
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, Music, RotateCcw, Volume2, X } from 'lucide-react';
-import type { IslandId } from '../types/game';
+import { AlertTriangle, Check, Music, Plus, RotateCcw, Trash2, Volume2, X } from 'lucide-react';
+import type { ChildAvatarId, IslandId, UserProgress } from '../types/game';
 import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
 import { speechEngine } from '../engine/speechEngine';
@@ -23,6 +24,26 @@ const ISLANDS: { id: IslandId; title: string; emoji: string; color: string }[] =
   { id: 'bopomofo', title: '注音島', emoji: '🐱', color: '#FF7EB6' },
   { id: 'alphabet', title: '字母島', emoji: '🐶', color: '#4D96FF' },
   { id: 'numbers', title: '數字島', emoji: '🐰', color: '#6BCB77' },
+];
+
+/** 小朋友頭像：emoji 欄位僅作為水彩插畫查表鍵值，由 ExampleVisual 顯示水彩頭像 */
+const AVATARS: { id: ChildAvatarId; label: string; emoji: string; color: string }[] = [
+  { id: 'bear', label: '小熊', emoji: '🐻', color: '#E0A060' },
+  { id: 'owl', label: '貓頭鷹', emoji: '🦉', color: '#9C7BD6' },
+  { id: 'bunny', label: '小兔', emoji: '🐰', color: '#FF9EC7' },
+  { id: 'cat', label: '小貓', emoji: '🐱', color: '#FFB347' },
+];
+const AVATAR_BY_ID = Object.fromEntries(AVATARS.map((a) => [a.id, a])) as Record<ChildAvatarId, (typeof AVATARS)[number]>;
+
+/** 最多可建立的小朋友檔案數 */
+const MAX_PROFILES = 5;
+
+/** 護眼定時選項 */
+const EYE_REST_OPTIONS: { value: UserProgress['settings']['eyeRestMinutes']; label: string }[] = [
+  { value: 0, label: '關閉' },
+  { value: 15, label: '15 分鐘' },
+  { value: 20, label: '20 分鐘' },
+  { value: 30, label: '30 分鐘' },
 ];
 
 /** 小型進度條 */
@@ -60,18 +81,40 @@ const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label
 );
 
 export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => {
-  const { progress, updateSettings, resetProgress } = useGameProgress();
+  const {
+    progress,
+    profiles,
+    activeProfile,
+    switchProfile,
+    addProfile,
+    deleteProfile,
+    updateSettings,
+    resetProgress,
+  } = useGameProgress();
   const { settings } = progress;
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  // 新增檔案表單
+  const [newName, setNewName] = useState('');
+  const [newAvatar, setNewAvatar] = useState<ChildAvatarId>('bunny');
+  // 刪除檔案需二次確認（記錄正在確認的檔案 ID）
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  // 關閉時重設確認狀態
+  // 關閉時重設確認狀態與表單
   useEffect(() => {
     if (!isOpen) {
       setConfirmReset(false);
       setResetDone(false);
+      setConfirmDeleteId(null);
+      setNewName('');
     }
   }, [isOpen]);
+
+  // 切換檔案後，重置提示改為針對新檔案，先收起
+  useEffect(() => {
+    setConfirmReset(false);
+    setResetDone(false);
+  }, [activeProfile.id]);
 
   // Esc 鍵關閉
   useEffect(() => {
@@ -145,7 +188,44 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
     soundEngine.playClick();
   };
 
-  const rateLabel = settings.speechRate <= 0.72 ? '很慢' : settings.speechRate <= 0.85 ? '慢慢的' : '一般';
+  const canAddProfile = profiles.length < MAX_PROFILES;
+
+  const handleSwitchProfile = (profileId: string) => {
+    if (profileId === activeProfile.id) return;
+    soundEngine.playClick();
+    setConfirmDeleteId(null);
+    switchProfile(profileId);
+  };
+
+  const handleAddProfile = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!canAddProfile) return;
+    soundEngine.init();
+    soundEngine.playPop();
+    // 新增後 store 會自動切換到新檔案
+    addProfile(newName, newAvatar);
+    setNewName('');
+    setConfirmDeleteId(null);
+  };
+
+  const handleDeleteProfile = (profileId: string) => {
+    if (profiles.length <= 1 || profileId === activeProfile.id) return;
+    if (confirmDeleteId !== profileId) {
+      soundEngine.playGentleOops();
+      setConfirmDeleteId(profileId);
+      return;
+    }
+    soundEngine.playClick();
+    deleteProfile(profileId);
+    setConfirmDeleteId(null);
+  };
+
+  const handleEyeRest = (value: UserProgress['settings']['eyeRestMinutes']) => {
+    soundEngine.playClick();
+    updateSettings({ eyeRestMinutes: value });
+  };
+
+  const rateLabel =settings.speechRate <= 0.72 ? '很慢' : settings.speechRate <= 0.85 ? '慢慢的' : '一般';
 
   return (
     <div
@@ -176,6 +256,130 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
         </header>
 
         <div className="flex flex-col gap-6 overflow-y-auto px-6 py-5">
+          {/* ───── 小朋友檔案 ───── */}
+          <section className="flex flex-col gap-3">
+            <h3 className="text-xl font-extrabold text-[#4A3728]">
+              <UiIcon name="family" className="h-7 w-7" /> 小朋友檔案
+              <span className="ml-2 text-sm font-bold text-[#8A6A4F]">
+                {profiles.length}/{MAX_PROFILES} 位
+              </span>
+            </h3>
+
+            {/* 檔案列表：點選即可切換 */}
+            <div className="grid gap-2 sm:grid-cols-2">
+              {profiles.map((p) => {
+                const avatar = AVATAR_BY_ID[p.avatar] ?? AVATARS[0];
+                const isActive = p.id === activeProfile.id;
+                const canDelete = profiles.length > 1 && !isActive;
+                const confirming = confirmDeleteId === p.id;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center gap-2 rounded-3xl border-3 p-2 pr-2.5 transition-colors ${
+                      isActive ? 'border-[#6BCB77] bg-[#EFFBF0]' : 'border-[#FFE4B5] bg-white'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchProfile(p.id)}
+                      aria-pressed={isActive}
+                      aria-label={isActive ? `目前使用：${p.name}` : `切換到 ${p.name}`}
+                      className="btn-candy flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl text-left"
+                    >
+                      <ExampleVisual emoji={avatar.emoji} alt={avatar.label} shape="circle" sizeClass="h-12 w-12" />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-lg font-extrabold text-[#4A3728]">{p.name}</span>
+                        <span className="flex items-center gap-1 text-xs font-bold text-[#8A6A4F]">
+                          <UiIcon name="star" className="h-4 w-4" /> {p.progress.stars} 顆
+                          {isActive && (
+                            <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-[#6BCB77] px-2 py-0.5 text-white">
+                              <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
+                              使用中
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProfile(p.id)}
+                        aria-label={confirming ? `確定刪除 ${p.name} 的檔案？再按一次確認` : `刪除 ${p.name} 的檔案`}
+                        className={`btn-candy flex h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border-3 border-white px-3 text-sm font-extrabold text-white ${
+                          confirming ? 'bg-[#E53935]' : 'bg-[#FF8A80]'
+                        }`}
+                      >
+                        <Trash2 className="h-4 w-4" strokeWidth={2.8} />
+                        {confirming ? '確定？' : ''}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {confirmDeleteId && (
+              <p className="text-sm font-bold text-[#D35445]">
+                刪除後該位小朋友的星星、貼紙與學習紀錄都會消失，無法復原。
+              </p>
+            )}
+
+            {/* 新增檔案 */}
+            {canAddProfile ? (
+              <form
+                onSubmit={handleAddProfile}
+                className="flex flex-col gap-3 rounded-3xl border-2 border-dashed border-[#FFD08A] bg-[#FFFBF2] p-3"
+              >
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-sm font-bold text-[#8A6A4F]">新增小朋友（最多 {MAX_PROFILES} 位）</span>
+                  <input
+                    type="text"
+                    value={newName}
+                    maxLength={10}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="輸入名字，例如：小米"
+                    className="h-12 rounded-2xl border-3 border-[#FFE4B5] bg-white px-4 text-lg font-bold text-[#4A3728] outline-none focus:border-[#FFB347]"
+                  />
+                </label>
+                <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="選擇頭像">
+                  {AVATARS.map((a) => {
+                    const selected = newAvatar === a.id;
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        aria-label={a.label}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setNewAvatar(a.id);
+                        }}
+                        className={`btn-candy flex flex-col items-center gap-1 rounded-2xl border-3 p-1.5 text-xs font-extrabold sm:text-sm ${
+                          selected ? 'bg-white text-[#4A3728]' : 'border-transparent bg-white/60 text-[#8A6A4F]'
+                        }`}
+                        style={selected ? { borderColor: a.color } : undefined}
+                      >
+                        <ExampleVisual emoji={a.emoji} alt="" shape="circle" sizeClass="h-12 w-12 sm:h-14 sm:w-14" />
+                        {a.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="submit"
+                  className="btn-candy flex h-12 items-center justify-center gap-1.5 rounded-full border-4 border-white bg-[#6BCB77] px-5 text-base font-extrabold text-white"
+                >
+                  <Plus className="h-5 w-5" strokeWidth={3} />
+                  新增檔案
+                </button>
+              </form>
+            ) : (
+              <p className="rounded-2xl bg-[#FFF3D6] px-4 py-2 text-sm font-bold text-[#B9771E]">
+                已經有 {MAX_PROFILES} 位小朋友囉，若要新增請先刪除一個檔案。
+              </p>
+            )}
+          </section>
+
           {/* ───── 學習總覽 ───── */}
           <section className="flex flex-col gap-3">
             <h3 className="text-xl font-extrabold text-[#4A3728]"><UiIcon name="chart" className="h-7 w-7" /> 學習進度</h3>
@@ -238,6 +442,42 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
                 <UiIcon name="sun" className="h-6 w-6" />
                 淺色晴天
               </button>
+            </div>
+          </section>
+
+          {/* ───── 護眼定時提醒 ───── */}
+          <section className="flex flex-col gap-3">
+            <h3 className="text-xl font-extrabold text-[#4A3728]">
+              <UiIcon name="eyes" className="h-7 w-7" /> 護眼定時提醒
+            </h3>
+            <div className="flex flex-col gap-2 rounded-3xl border-2 border-[#FFE4B5] bg-white p-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="護眼定時提醒">
+                {EYE_REST_OPTIONS.map((opt) => {
+                  const selected = settings.eyeRestMinutes === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => handleEyeRest(opt.value)}
+                      className={`btn-candy flex min-h-12 items-center justify-center gap-1 whitespace-nowrap rounded-2xl border-3 px-3 text-base font-extrabold ${
+                        selected
+                          ? 'border-[#4FB286] bg-[#E3F7E6] text-[#2E7D4F]'
+                          : 'border-[#F0E3CE] bg-[#FFFDF8] text-[#6E5644]'
+                      }`}
+                    >
+                      {selected && <Check className="h-4 w-4 shrink-0" strokeWidth={3.2} aria-hidden="true" />}
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-sm font-bold text-[#8A6A4F]">
+                {settings.eyeRestMinutes === 0
+                  ? '目前關閉。開啟後，連續使用到設定時間會溫柔提醒小朋友休息眼睛。'
+                  : `每連續使用 ${settings.eyeRestMinutes} 分鐘，會提醒小朋友看看遠方、休息一下眼睛。`}
+              </p>
             </div>
           </section>
 
@@ -339,7 +579,7 @@ export const ParentModal: React.FC<ParentModalProps> = ({ isOpen, onClose }) => 
               重置學習進度
             </h3>
             <p className="text-sm font-bold text-[#8A6A4F]">
-              會清除所有認識、描紅、遊戲紀錄、星星與貼紙（聲音與語速設定會保留），無法復原。
+              會清除「{activeProfile.name}」的所有認識、描紅、遊戲紀錄、星星與貼紙（聲音與語速設定會保留），其他小朋友的檔案不受影響，無法復原。
             </p>
             {resetDone && (
               <p className="animate-pop-in text-base font-extrabold text-[#4CAF50]"><Check className="inline-block h-5 w-5 align-middle" aria-hidden="true" /> 進度已重置，可以重新開始冒險囉！</p>

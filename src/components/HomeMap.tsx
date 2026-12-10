@@ -4,8 +4,8 @@
  * 右上角星星總數、貼紙簿入口、音樂開關與家長設定按鈕。
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { BookHeart, Music, Settings, VolumeX } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { BookHeart, Check, Lock, Music, Settings, VolumeX } from 'lucide-react';
 import type { IslandId } from '../types/game';
 import { useGameProgress } from '../store/gameStore';
 import { soundEngine } from '../audio/soundEngine';
@@ -22,6 +22,8 @@ interface HomeMapProps {
   onOpenStories: () => void;
   onOpenTrace: () => void;
   onOpenGames: () => void;
+  onOpenBlender?: () => void;
+  onStartReview?: () => void;
 }
 
 /** 三個快速入口（聽故事／練習寫／玩遊戲） */
@@ -116,11 +118,18 @@ export const HomeMap: React.FC<HomeMapProps> = ({
   onOpenStories,
   onOpenTrace,
   onOpenGames,
+  onOpenBlender,
+  onStartReview,
 }) => {
-  const { progress, updateSettings } = useGameProgress();
-  const { stars, learnedIds, tracedIds, unlockedStickers, settings } = progress;
+  const { progress, activeProfile, updateSettings } = useGameProgress();
+  const { stars, learnedIds, tracedIds, unlockedStickers, settings, dailyQuest, reviewIds } = progress;
   const [lineIndex, setLineIndex] = useState(0);
   const [mood, setMood] = useState<MascotMood>('idle');
+  // 家長鎖：長按 1.8 秒才開啟家長設定，避免幼兒誤觸
+  const [holdingParent, setHoldingParent] = useState(false);
+  const [parentLockHint, setParentLockHint] = useState(false);
+  const parentHoldTimer = useRef<number | null>(null);
+  const parentHintTimer = useRef<number | null>(null);
 
   // 進入首頁播放首頁背景音樂（離開時不中斷朗讀，讓「前往某島」的語音能唸完）
   useEffect(() => {
@@ -188,11 +197,38 @@ export const HomeMap: React.FC<HomeMapProps> = ({
     else onOpenGames();
   };
 
-  const handleSettings = () => {
-    soundEngine.init();
-    soundEngine.playClick();
-    onOpenSettings();
+  const cancelParentHold = () => {
+    if (parentHoldTimer.current) {
+      window.clearTimeout(parentHoldTimer.current);
+      parentHoldTimer.current = null;
+    }
+    setHoldingParent(false);
   };
+
+  const startParentHold = () => {
+    soundEngine.init();
+    setHoldingParent(true);
+    parentHoldTimer.current = window.setTimeout(() => {
+      parentHoldTimer.current = null;
+      setHoldingParent(false);
+      soundEngine.playClick();
+      onOpenSettings();
+    }, 1800);
+  };
+
+  const handleParentTapHint = () => {
+    setParentLockHint(true);
+    if (parentHintTimer.current) window.clearTimeout(parentHintTimer.current);
+    parentHintTimer.current = window.setTimeout(() => setParentLockHint(false), 2400);
+  };
+
+  useEffect(
+    () => () => {
+      if (parentHoldTimer.current) window.clearTimeout(parentHoldTimer.current);
+      if (parentHintTimer.current) window.clearTimeout(parentHintTimer.current);
+    },
+    []
+  );
 
   const isDark = settings.themeMode === 'dark';
   const handleToggleTheme = () => {
@@ -235,13 +271,33 @@ export const HomeMap: React.FC<HomeMapProps> = ({
           </button>
           <button
             type="button"
-            onClick={handleSettings}
-            aria-label="家長設定"
-            className="btn-candy flex h-12 w-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border-4 border-white bg-[#FFD166] text-lg font-bold text-[#6B4A1E] sm:h-16 sm:w-auto sm:px-4 lg:h-14 2xl:h-16"
+            onPointerDown={startParentHold}
+            onPointerUp={() => {
+              if (parentHoldTimer.current) {
+                cancelParentHold();
+                handleParentTapHint();
+              }
+            }}
+            onPointerLeave={cancelParentHold}
+            onPointerCancel={cancelParentHold}
+            onContextMenu={(e) => e.preventDefault()}
+            aria-label="長按兩秒進入家長設定"
+            className={`btn-candy relative flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-4 border-white px-2.5 text-sm font-bold text-[#6B4A1E] transition-transform sm:h-16 sm:px-4 sm:text-lg lg:h-14 2xl:h-16 ${
+              holdingParent ? 'scale-95 bg-[#FFB347] text-white ring-4 ring-[#FFD166]' : 'bg-[#FFD166]'
+            }`}
           >
-            <Settings className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.6} />
-            <span className="hidden sm:inline">家長</span>
+            {holdingParent ? (
+              <Lock className="h-5 w-5 animate-bounce sm:h-6 sm:w-6" strokeWidth={2.8} />
+            ) : (
+              <Settings className="h-5 w-5 sm:h-7 sm:w-7" strokeWidth={2.6} />
+            )}
+            <span className="hidden sm:inline">{holdingParent ? '解鎖中…' : '家長'}</span>
           </button>
+          {parentLockHint && (
+            <span className="animate-pop-in rounded-full bg-white/95 px-2.5 py-1 text-xs font-extrabold text-[#B9771E] shadow">
+              長按 2 秒進入家長設定
+            </span>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
@@ -277,7 +333,9 @@ export const HomeMap: React.FC<HomeMapProps> = ({
           <span className="text-[#4D96FF] drop-shadow-[0_4px_0_rgba(255,255,255,1)]">小樂園</span>
           <UiIcon name="star" className="animate-twinkle ml-2 h-7 w-7 sm:h-10 sm:w-10" />
         </h1>
-        <p className="theme-surface-subtext text-base font-bold text-[#8A6A4F] sm:text-xl">選一座小島，開始今天的探險吧！</p>
+        <p className="theme-surface-subtext text-base font-bold text-[#8A6A4F] sm:text-xl">
+          嗨，{activeProfile.name}！選一座小島，開始今天的探險吧！
+        </p>
       </div>
 
       {/* ───── 小熊波波歡迎互動 ───── */}
@@ -310,6 +368,83 @@ export const HomeMap: React.FC<HomeMapProps> = ({
           </div>
         ))}
       </nav>
+
+      {/* ───── 每日小花園任務 ＋ 拼讀工坊／錯題溫柔複習快捷列 ───── */}
+      <section className="storybook-card flex flex-col gap-2.5 rounded-[1.75rem] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:rounded-[2rem] sm:px-5 sm:py-3.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span className="inline-flex items-center gap-1.5 text-sm font-black text-[#4A3728] sm:text-base">
+            <UiIcon name="daisy" className="h-5 w-5 sm:h-6 sm:w-6" />
+            今日小花園
+            <span className="rounded-full bg-[#FFF3C4] px-2 py-0.5 text-xs font-black text-[#C97A00]">
+              {dailyQuest.flowers} 朵花
+            </span>
+            {dailyQuest.streak > 0 && (
+              <span className="rounded-full bg-[#E8F5E9] px-2 py-0.5 text-xs font-black text-[#2E7D32]">
+                連續 {dailyQuest.streak} 天
+              </span>
+            )}
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { key: 'story', label: '聽故事', done: dailyQuest.storyDone, action: onOpenStories },
+                { key: 'trace', label: '練習寫', done: dailyQuest.traceDone, action: onOpenTrace },
+                { key: 'game', label: '玩遊戲', done: dailyQuest.gameDone, action: onOpenGames },
+              ] as const
+            ).map((task) => (
+              <button
+                key={task.key}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  task.action();
+                }}
+                className={`inline-flex items-center gap-1 rounded-full border-2 px-2.5 py-1 text-xs font-extrabold transition-transform active:scale-95 sm:text-sm ${
+                  task.done
+                    ? 'border-[#6BCB77] bg-[#E8F5E9] text-[#2E7D32]'
+                    : 'border-[#FFE4B5] bg-white text-[#8A6A4F]'
+                }`}
+              >
+                {task.done ? (
+                  <Check className="h-3.5 w-3.5" strokeWidth={3.2} />
+                ) : (
+                  <UiIcon name="sprout" className="h-3.5 w-3.5" />
+                )}
+                {task.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenBlender && (
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPop();
+                onOpenBlender();
+              }}
+              className="btn-candy inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-gradient-to-r from-[#A29BFE] to-[#6C5CE7] px-3.5 py-1.5 text-xs font-black text-white sm:text-sm"
+            >
+              <UiIcon name="blocks" className="h-4 w-4 sm:h-5 sm:w-5" />
+              拼一拼小工坊
+            </button>
+          )}
+          {onStartReview && reviewIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPop();
+                onStartReview();
+              }}
+              className="btn-candy inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-gradient-to-r from-[#FF9F45] to-[#FF6B9D] px-3.5 py-1.5 text-xs font-black text-white sm:text-sm"
+            >
+              <UiIcon name="heart" className="h-4 w-4 sm:h-5 sm:w-5" />
+              溫柔複習 ({reviewIds.length})
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* ───── 三座島嶼卡片 ───── */}
       <main className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3 md:gap-4 lg:grid-cols-3 lg:gap-5 xl:gap-6">

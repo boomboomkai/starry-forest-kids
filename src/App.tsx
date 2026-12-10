@@ -9,14 +9,15 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type { IslandId, LearningItem, StoryBook } from './types/game';
 import { GameProgressProvider, useGameProgress } from './store/gameStore';
-import { NUMBER_CHALLENGES, getItemsByIsland } from './data';
-import { getStoryByItemId } from './data/stories';
+import { NUMBER_CHALLENGES, getItemById, getItemsByIsland } from './data';
+import { getStoriesByIsland, getStoryByItemId } from './data/stories';
 import { soundEngine } from './audio/soundEngine';
 import { speechEngine } from './engine/speechEngine';
 import { FloatingScenery } from './components/animations/FloatingScenery';
 import { HomeMap } from './components/HomeMap';
 import { IslandHub } from './components/IslandHub';
 import { LearnCard } from './components/LearnCard';
+import { EyeRestOverlay } from './components/EyeRestOverlay';
 
 // 次要畫面採延遲載入，大幅縮小首頁初次載入的 JS 體積
 const TracePracticeView = lazy(() => import('./components/TracePracticeView'));
@@ -29,6 +30,8 @@ const ParentModal = lazy(() => import('./components/ParentModal'));
 const BubblePopGame = lazy(() => import('./components/games/BubblePopGame'));
 const NumberApplyGame = lazy(() => import('./components/games/NumberApplyGame'));
 const MatchTrainGame = lazy(() => import('./components/games/MatchTrainGame'));
+const MemoryMatchGame = lazy(() => import('./components/games/MemoryMatchGame'));
+const PhonicsBlender = lazy(() => import('./components/PhonicsBlender'));
 
 /** 從哪個專區進來的（返回時回到該專區；未設定代表走一般的島嶼流程） */
 type HubOrigin = 'story-hub' | 'trace-hub' | 'game-hub';
@@ -39,9 +42,11 @@ type View =
   | { name: 'island'; island: IslandId }
   | { name: 'learn'; item: LearningItem }
   | { name: 'trace'; item: LearningItem; origin?: 'story-hub' | 'trace-hub' }
-  | { name: 'story'; item: LearningItem; story: StoryBook; origin?: 'story-hub' }
-  | { name: 'bubble'; island: IslandId; group?: number; origin?: 'game-hub' }
+  | { name: 'story'; item: LearningItem; story: StoryBook; origin?: 'story-hub'; autoPlayChain?: boolean }
+  | { name: 'bubble'; island: IslandId; group?: number; origin?: 'game-hub'; customItems?: LearningItem[] }
   | { name: 'apply'; island: IslandId; group?: number; origin?: 'game-hub' }
+  | { name: 'memory'; island: IslandId; origin?: 'game-hub' }
+  | { name: 'blender' }
   | { name: 'stickers' }
   | { name: 'story-hub'; island?: IslandId }
   | { name: 'trace-hub'; island?: IslandId }
@@ -53,6 +58,7 @@ function islandOfView(view: View): IslandId | null {
     case 'island':
     case 'bubble':
     case 'apply':
+    case 'memory':
       return view.island;
     case 'learn':
     case 'trace':
@@ -86,9 +92,21 @@ function pickItemsForGroup(island: IslandId, group?: number): LearningItem[] {
 function AppContent() {
   const { progress } = useGameProgress();
   const themeMode = progress.settings.themeMode;
+  const eyeRestMinutes = progress.settings.eyeRestMinutes;
   const [view, setView] = useState<View>({ name: 'home' });
   const [parentOpen, setParentOpen] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
+  const [eyeRestVisible, setEyeRestVisible] = useState(false);
+  const [eyeTimerEpoch, setEyeTimerEpoch] = useState(0);
+
+  // 護眼定時提醒（依家長設定 15 / 20 / 30 分鐘觸發）
+  useEffect(() => {
+    if (!eyeRestMinutes || eyeRestVisible) return;
+    const timer = window.setTimeout(() => {
+      setEyeRestVisible(true);
+    }, eyeRestMinutes * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [eyeRestMinutes, eyeRestVisible, eyeTimerEpoch]);
 
   const theme: 'home' | IslandId = islandOfView(view) ?? 'home';
 
@@ -152,6 +170,20 @@ function AppContent() {
             onOpenStories={() => go({ name: 'story-hub' })}
             onOpenTrace={() => go({ name: 'trace-hub' })}
             onOpenGames={() => go({ name: 'game-hub' })}
+            onOpenBlender={() => go({ name: 'blender' })}
+            onStartReview={() => {
+              const reviewItems = progress.reviewIds
+                .map((id) => getItemById(id))
+                .filter((it): it is LearningItem => Boolean(it));
+              if (reviewItems.length > 0) {
+                const firstIsland = reviewItems[0].island;
+                const extras = getItemsByIsland(firstIsland).filter(
+                  (it) => !reviewItems.some((r) => r.id === it.id)
+                );
+                const pool = [...reviewItems, ...extras].slice(0, Math.max(5, reviewItems.length));
+                go({ name: 'bubble', island: firstIsland, customItems: pool });
+              }
+            }}
           />
         );
 
@@ -183,11 +215,29 @@ function AppContent() {
         );
       }
 
-      case 'story':
+      case 'story': {
+        const islandStories = getStoriesByIsland(view.item.island);
+        const curIdx = islandStories.findIndex((s) => s.id === view.story.id);
+        const nextStoryObj =
+          curIdx >= 0 && curIdx + 1 < islandStories.length ? islandStories[curIdx + 1] : undefined;
+        const nextItemObj = nextStoryObj ? getItemById(nextStoryObj.itemId) : undefined;
         return (
           <StoryBookPlayer
             key={view.story.id}
             story={view.story}
+            autoPlayChain={view.autoPlayChain}
+            onNextStory={
+              nextStoryObj && nextItemObj
+                ? () =>
+                    go({
+                      name: 'story',
+                      item: nextItemObj,
+                      story: nextStoryObj,
+                      origin: view.origin,
+                      autoPlayChain: view.autoPlayChain,
+                    })
+                : undefined
+            }
             onBack={() =>
               view.origin
                 ? go({ name: 'story-hub', island: view.item.island })
@@ -196,6 +246,7 @@ function AppContent() {
             onGoTrace={() => go({ name: 'trace', item: view.item, origin: view.origin })}
           />
         );
+      }
 
       case 'trace': {
         const { next } = neighborItemsOf(view.item);
@@ -213,10 +264,10 @@ function AppContent() {
       case 'bubble':
         return (
           <BubblePopGame
-            key={`${view.island}-${view.group ?? 'all'}`}
+            key={`${view.island}-${view.group ?? 'all'}-${view.customItems ? 'review' : 'std'}`}
             island={view.island}
-            items={pickItemsForGroup(view.island, view.group)}
-            onBack={() => goBackFrom(view.origin, view.island)}
+            items={view.customItems ?? pickItemsForGroup(view.island, view.group)}
+            onBack={() => (view.customItems ? goHome() : goBackFrom(view.origin, view.island))}
           />
         );
 
@@ -233,6 +284,19 @@ function AppContent() {
           />
         );
 
+      case 'memory':
+        return (
+          <MemoryMatchGame
+            key={`memory-${view.island}`}
+            island={view.island}
+            items={getItemsByIsland(view.island)}
+            onBack={() => goBackFrom(view.origin, view.island)}
+          />
+        );
+
+      case 'blender':
+        return <PhonicsBlender onBack={goHome} />;
+
       case 'stickers':
         return <StickerBook onBack={goHome} />;
 
@@ -242,6 +306,20 @@ function AppContent() {
             initialIsland={view.island}
             onBack={goHome}
             onSelectStory={(item, story) => go({ name: 'story', item, story, origin: 'story-hub' })}
+            onPlayAllStories={(island) => {
+              const list = getStoriesByIsland(island);
+              const first = list[0];
+              const firstItem = first ? getItemById(first.itemId) : undefined;
+              if (first && firstItem) {
+                go({
+                  name: 'story',
+                  item: firstItem,
+                  story: first,
+                  origin: 'story-hub',
+                  autoPlayChain: true,
+                });
+              }
+            }}
           />
         );
 
@@ -260,6 +338,8 @@ function AppContent() {
             onBack={goHome}
             onStartBubble={(island) => go({ name: 'bubble', island, origin: 'game-hub' })}
             onStartApply={(island) => go({ name: 'apply', island, origin: 'game-hub' })}
+            onStartMemory={(island) => go({ name: 'memory', island, origin: 'game-hub' })}
+            onStartBlender={() => go({ name: 'blender' })}
           />
         );
     }
@@ -279,6 +359,15 @@ function AppContent() {
       >
         {renderView()}
         {parentOpen && <ParentModal isOpen={parentOpen} onClose={() => setParentOpen(false)} />}
+        <EyeRestOverlay
+          visible={eyeRestVisible}
+          minutes={eyeRestMinutes}
+          speechRate={progress.settings.speechRate}
+          onContinue={() => {
+            setEyeRestVisible(false);
+            setEyeTimerEpoch((n) => n + 1);
+          }}
+        />
       </Suspense>
     </div>
   );

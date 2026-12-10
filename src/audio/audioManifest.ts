@@ -1,6 +1,6 @@
 /**
  * 預先生成的 Neural 真人感語音資產對照表（自動產生）
- * 鍵值格式：`${lang}|${text}` -> `public/assets/audio/` 底下的 MP3 檔名
+ * 鍵值格式：${lang}| -> public/assets/audio/ 底下的 MP3 檔名
  */
 export const AUDIO_MANIFEST: Record<string, string> = {
   "en-US|A": "en-3a6107401b.mp3",
@@ -689,6 +689,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|再拱起第二座小橋": "zh-6cfbf76518.mp3",
   "zh-TW|再數一次看看，點一下水果一個一個數喔！": "zh-e2d1f4d1a8.mp3",
   "zh-TW|再畫 0：從上面往左繞一個大大的蛋": "zh-5f0e1e5f83.mp3",
+  "zh-TW|再翻翻看別張卡片喔！": "zh-9f1ed97b05.mp3",
   "zh-TW|再聽一次": "zh-1dc9da011e.mp3",
   "zh-TW|再聽一次聲音，找找看是哪一個喔！": "zh-3f505e560d.mp3",
   "zh-TW|再聽一次，你一定找得到！": "zh-69a934dd60.mp3",
@@ -737,6 +738,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|吃飯": "zh-6c9de054ef.mp3",
   "zh-TW|吃飯囉！一口飯，一口菜，慢慢嚼，身體壯！": "zh-47bdaacaf3.mp3",
   "zh-TW|吃飽飽，爸爸張開手臂，給寶寶一個大大的抱抱。爸爸、杯子、冰淇淋，都有ㄅ的聲音喔！": "zh-b259640112.mp3",
+  "zh-TW|合起來有幾個呢？點點看一起數！": "zh-6c4cc35856.mp3",
   "zh-TW|吱吱吱，繩子好冰，我的手好冷！": "zh-7b7903b587.mp3",
   "zh-TW|吹累了，寶寶和阿姨一起坐在軟軟的沙發上，抱一抱，啊～好舒服！": "zh-17abce5916.mp3",
   "zh-TW|呱呱呱，前面是什麼？我看不清楚。": "zh-682b2914d4.mp3",
@@ -813,6 +815,8 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|哥哥在烤盤上排了五塊，小熊也排了五塊。十塊星星餅乾排成兩排，等著進烤箱。": "zh-b2f2b5d63a.mp3",
   "zh-TW|哥哥帶著一包麵包屑來到公園，想要餵鴿子，可是廣場上一隻也沒有。": "zh-7fcd44869c.mp3",
   "zh-TW|哥哥說：咦？鴿子都跑到哪裡去了呢？": "zh-da233fba19.mp3",
+  "zh-TW|哪一個泡泡是這個詞的開頭呢？": "zh-fa7b4cc1a9.mp3",
+  "zh-TW|哪一邊比較多呢？點一下比較多的籃子！": "zh-424a5fd15f.mp3",
   "zh-TW|唱歌": "zh-f1c0287ddf.mp3",
   "zh-TW|唱著唱著，喉嚨乾乾的，聲音變得沙沙啞啞，白鵝唱不出歌來了。": "zh-5abffcb8fd.mp3",
   "zh-TW|啊": "zh-75989c937f.mp3",
@@ -972,6 +976,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|小恐龍穿上新買的藍色褲子，高高興興地出門，要到朋友家吃麵。": "zh-d57a9eb05a.mp3",
   "zh-TW|小朋友好，我們一起來學習吧！": "zh-de7bbcb801.mp3",
   "zh-TW|小松鼠沿著像 N 的樹枝爬上去，看見 Nest 鳥巢裡有隻小鳥張開了眼睛。": "zh-ff3dd35a4e.mp3",
+  "zh-TW|小火車中間少了哪一個數字呢？": "zh-5a92f177ba.mp3",
   "zh-TW|小火車嘟嘟嘟開過來，車廂上寫著數字二，一次可以坐兩個好朋友。": "zh-3f059bead6.mp3",
   "zh-TW|小烏龜慢慢爬出門，今天的風好冷呀，他的小腳丫凍得一直發抖。": "zh-aaf6ced11b.mp3",
   "zh-TW|小烏龜，這雙襪子送給你穿。": "zh-a19f551346.mp3",
@@ -1178,6 +1183,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|摸摸": "zh-cf2a93b29b.mp3",
   "zh-TW|摸摸頭，摸摸手，婆婆最愛你了！": "zh-47f0ba5c5b.mp3",
   "zh-TW|故事說完了，大家拿出水果一起分享，獅子大王交到了好多好朋友。": "zh-d62f77cb4f.mp3",
+  "zh-TW|數一數，一共有幾個呢？點出正確的數字！": "zh-a5c2f4fd91.mp3",
   "zh-TW|數到 Six，剛好六顆星星，小兔和小狐狸把紙星串起來，掛在窗邊陪他們睡覺。": "zh-11fb8da07e.mp3",
   "zh-TW|數字一。張開雙手，送出一個抱抱，再點數字卡。": "zh-5616545545.mp3",
   "zh-TW|數字一。點太陽卡，再舉起一根手指說「一」。": "zh-4905558a2d.mp3",
@@ -1342,6 +1348,8 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|盤子": "zh-6ea1ada151.mp3",
   "zh-TW|盤子圓圓的，裝著甜甜的蘋果！": "zh-aadaf07773.mp3",
   "zh-TW|盪高高，我也要一起玩！": "zh-6e15869b3b.mp3",
+  "zh-TW|看一看這張圖，找出對的符號車廂！": "zh-d36f2b6acf.mp3",
+  "zh-TW|眼睛累累了，我們先去喝口水、看看遠方休息一下吧！": "zh-453b382933.mp3",
   "zh-TW|眼鏡": "zh-9202f69a66.mp3",
   "zh-TW|眼鏡圓圓的，戴上去看得好清楚！": "zh-5d4d54bc51.mp3",
   "zh-TW|知": "zh-1e861a4fd1.mp3",
@@ -1379,6 +1387,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|紙做的 Airplane 載著生日卡飛到奶奶腳邊，小兔也提著蘋果跑來抱抱她。": "zh-5d94c43242.mp3",
   "zh-TW|紫色": "zh-e002b36f4f.mp3",
   "zh-TW|紫色紫色，像葡萄一樣漂亮的紫色！": "zh-6de9ee5894.mp3",
+  "zh-TW|翻開兩張卡片，幫符號找到好朋友！": "zh-8eb76bc689.mp3",
   "zh-TW|老虎": "zh-bea8c1deac.mp3",
   "zh-TW|老虎說：吼——我找到球了，我好勇敢！": "zh-e513a05458.mp3",
   "zh-TW|老鷹": "zh-bf2a4ffc76.mp3",
@@ -1466,6 +1475,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|訥": "zh-667dbd877a.mp3",
   "zh-TW|詩": "zh-f35aa0d093.mp3",
   "zh-TW|請找出": "zh-eedbef7ad1.mp3",
+  "zh-TW|請餵小動物": "zh-f76f4a830f.mp3",
   "zh-TW|謝謝你們，我喝飽水開花了！": "zh-9bcea9610e.mp3",
   "zh-TW|謝謝妹妹，我覺得好多了！": "zh-493a21ff87.mp3",
   "zh-TW|貓咪": "zh-67a0870328.mp3",
@@ -1520,6 +1530,7 @@ export const AUDIO_MANIFEST: Record<string, string> = {
   "zh-TW|這張貼紙還沒拿到喔，認識數字 1 到 4，就可以得到它！": "zh-6956360a79.mp3",
   "zh-TW|選一張卡片，聽聽看它怎麼唸吧！": "zh-389c0e93cc.mp3",
   "zh-TW|還不夠喔，再多餵幾個吧！": "zh-4b2d4f475d.mp3",
+  "zh-TW|配對成功！你好棒！": "zh-3aadbd677a.mp3",
   "zh-TW|野餐回家後，小熊送給媽媽一個抱抱。媽媽笑得暖暖的，就像早上那個太陽。": "zh-2944fb3eb0.mp3",
   "zh-TW|金魚": "zh-4092192213.mp3",
   "zh-TW|金魚說：啵啵啵，那兩個圓圓的是什麼呀？": "zh-43f812dfa0.mp3",

@@ -1,10 +1,11 @@
 /**
  * 星星森林小樂園 — 數字概念大冒險
- * 由 Claude 負責：每輪 5 題，優先挑選 1~4 的題目，完整支援四種題型：
+ * 由 Claude 負責：每輪 5 題由動態關卡生成器隨機產生，完整支援五種題型：
  * - count-feed：一顆一顆餵小動物，邊點邊數
  * - compare-more：左右籃子比多少
  * - simple-add：水果圖像加法（可點水果輔助計數）
  * - find-missing：小火車找缺少的車廂號碼
+ * - count-select：點一點數一數，再選出正確數字
  * 答對大聲歡呼，答錯溫柔提示，絕不責備。
  */
 
@@ -14,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NumberChallenge } from '../../types/game';
 import { soundEngine } from '../../audio/soundEngine';
 import { speechEngine } from '../../engine/speechEngine';
+import { generateDynamicNumberRound } from '../../engine/gameGenerator';
 import { useGameProgress } from '../../store/gameStore';
 import { CelebrationOverlay } from '../animations/CelebrationOverlay';
 import { MascotCompanion, type MascotMood } from '../animations/MascotCompanion';
@@ -44,7 +46,11 @@ const TYPE_LABEL = {
   'compare-more': <><UiIcon name="basket" className="size-[1em]" /> 比一比多少</>,
   'simple-add': <><Plus aria-hidden="true" className="inline-block size-[1em] align-middle" /> 合起來有幾個</>,
   'find-missing': <><UiIcon name="train" className="size-[1em]" /> 小火車找號碼</>,
+  'count-select': <><UiIcon name="blocks" className="size-[1em]" /> 數一數有幾個</>,
 };
+
+/** 近期題目簽章最多保留筆數（避免下一輪重複出題） */
+const RECENT_LIMIT = 10;
 
 function shuffle<T>(list: T[]): T[] {
   const arr = [...list];
@@ -79,6 +85,13 @@ function pickRound(all: NumberChallenge[]): NumberChallenge[] {
     if (!chosen.includes(c)) chosen.push(c);
   }
   return shuffle(chosen);
+}
+
+/** 產生一輪題目：優先使用動態生成器，萬一產生失敗再退回既有題庫挑題 */
+function buildRound(all: NumberChallenge[], recent: ReadonlySet<string>): { round: NumberChallenge[]; signatures: string[] } {
+  const { challenges, signatures } = generateDynamicNumberRound(recent, ROUND_SIZE);
+  if (challenges.length > 0) return { round: challenges, signatures };
+  return { round: pickRound(all), signatures: [] };
 }
 
 // ───────── 共用小元件 ─────────
@@ -437,13 +450,92 @@ function FindMissing({ challenge, solved, onCorrect, onWrong }: ChallengeProps) 
   );
 }
 
+// ───────── 題型五：數一數有幾個 ─────────
+
+function CountSelect({ challenge, solved, onCorrect, onWrong, speak }: ChallengeProps) {
+  const total = challenge.targetNumber;
+  /** 每個物品被點到時的計數順序（0 表示還沒數） */
+  const [marks, setMarks] = useState<number[]>(() => Array(total).fill(0));
+  const counted = marks.filter((m) => m > 0).length;
+
+  const tapItem = (idx: number) => {
+    if (marks[idx] > 0) return;
+    const n = counted + 1;
+    setMarks((prev) => prev.map((m, i) => (i === idx ? n : m)));
+    soundEngine.playStrokeStep(n - 1);
+    speak(zh(n));
+  };
+
+  const resetCount = () => {
+    soundEngine.playClick();
+    setMarks(Array(total).fill(0));
+  };
+
+  const pickAnswer = (n: number) => {
+    if (solved) return;
+    if (n === total) onCorrect();
+    else onWrong('再數一次看看，點一下每一個，一個一個數喔！');
+  };
+
+  return (
+    <div className="flex w-full flex-1 flex-col items-center justify-center gap-3 sm:gap-6">
+      {/* 可點擊計數的水彩物品區 */}
+      <div className="flex max-w-2xl flex-wrap justify-center gap-2 rounded-2xl bg-[#FFF3E0] p-2.5 sm:gap-3 sm:rounded-[2rem] sm:p-4">
+        {marks.map((mark, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => tapItem(idx)}
+            className={`relative flex h-14 w-14 items-center justify-center rounded-2xl shadow-md transition-transform active:scale-90 sm:h-20 sm:w-20 sm:rounded-3xl ${
+              mark > 0 ? 'bg-[#FFF3C4]' : 'bg-white'
+            }`}
+            aria-label={mark > 0 ? `第 ${mark} 個` : '數一數這一個'}
+          >
+            <ExampleVisual emoji={challenge.emoji} shape="rounded" sizeClass="h-11 w-11 sm:h-16 sm:w-16" emojiClass="text-3xl sm:text-5xl" />
+            {mark > 0 && (
+              <span className="animate-pop-in absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#4D96FF] text-xs font-black text-white sm:-right-2 sm:-top-2 sm:h-8 sm:w-8 sm:text-base">
+                {mark}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex min-h-11 items-center gap-3 sm:min-h-14 sm:gap-4">
+        <span className="whitespace-nowrap text-lg font-black text-[#6E5644] sm:text-2xl" aria-live="polite">
+          <UiIcon name="wand" className="size-[1em]" /> 數到了：<span className="text-3xl text-[#4D96FF] sm:text-4xl">{counted}</span>
+        </span>
+        {counted > 0 && (
+          <button
+            type="button"
+            onClick={resetCount}
+            className="btn-candy min-h-11 shrink-0 whitespace-nowrap rounded-full bg-[#FFE0E0] px-4 text-base font-black text-[#C62828] sm:min-h-14 sm:px-5 sm:text-lg"
+          >
+            <UiIcon name="replay" className="size-[1em]" /> 重新數
+          </button>
+        )}
+      </div>
+
+      <NumberOptions options={challenge.options} disabled={solved} onPick={pickAnswer} />
+    </div>
+  );
+}
+
 // ───────── 主遊戲 ─────────
 
 export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
   const { progress, markApplied, addStars } = useGameProgress();
   const speechRate = progress.settings.speechRate;
 
-  const [round, setRound] = useState(() => pickRound(challenges));
+  /** 近期出過的題目簽章（最多 RECENT_LIMIT 筆），傳給生成器避免重複 */
+  const recentRef = useRef<Set<string>>(new Set());
+  /** 本輪題目簽章，restart 時併入 recentRef */
+  const roundSigsRef = useRef<string[]>([]);
+  const [round, setRound] = useState(() => {
+    const built = buildRound(challenges, recentRef.current);
+    roundSigsRef.current = built.signatures;
+    return built.round;
+  });
   const [qIndex, setQIndex] = useState(0);
   const [solved, setSolved] = useState(false);
   const [mood, setMood] = useState<MascotMood>('idle');
@@ -458,6 +550,21 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
 
   const speak = useCallback((text: string) => speechEngine.speak(text, 'zh-TW', speechRate), [speechRate]);
 
+  /** 朗讀題目：有預錄短句組合時依序播放，否則朗讀整句 */
+  const speakPrompt = useCallback(
+    (c: NumberChallenge) => {
+      if (c.speechParts && c.speechParts.length > 0) {
+        speechEngine.speakSequence(
+          c.speechParts.map((text) => ({ text, lang: 'zh-TW' as const })),
+          speechRate
+        );
+      } else {
+        speak(c.speechPrompt);
+      }
+    },
+    [speak, speechRate]
+  );
+
   useEffect(
     () => () => {
       timers.current.forEach((t) => window.clearTimeout(t));
@@ -470,7 +577,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
   useEffect(() => {
     if (!challenge || finished) return;
     setMessage(challenge.prompt);
-    const t = window.setTimeout(() => speak(challenge.speechPrompt), 400);
+    const t = window.setTimeout(() => speakPrompt(challenge), 400);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qIndex, roundId]);
@@ -513,7 +620,11 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
     firstSticker.current = null;
-    setRound(pickRound(challenges));
+    // 將上一輪簽章放在最前面，只保留最近 RECENT_LIMIT 筆
+    recentRef.current = new Set([...roundSigsRef.current, ...recentRef.current].slice(0, RECENT_LIMIT));
+    const built = buildRound(challenges, recentRef.current);
+    roundSigsRef.current = built.signatures;
+    setRound(built.round);
     setQIndex(0);
     setSolved(false);
     setFinished(false);
@@ -573,14 +684,14 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
             mood={mood}
             message={message}
             size="sm"
-            onTap={() => speak(challenge.speechPrompt)}
+            onTap={() => speakPrompt(challenge)}
           />
         </div>
         <button
           type="button"
           onClick={() => {
             soundEngine.playClick();
-            speak(challenge.speechPrompt);
+            speakPrompt(challenge);
           }}
           className="btn-candy flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FFD166] px-3.5 text-sm font-black text-[#5D4037] sm:min-h-16 sm:gap-3 sm:px-7 sm:text-xl"
           aria-label="再聽一次題目"
@@ -600,6 +711,7 @@ export function NumberApplyGame({ challenges, onBack }: NumberApplyGameProps) {
         {challenge.type === 'compare-more' && <CompareMore key={key} {...props} />}
         {challenge.type === 'simple-add' && <SimpleAdd key={key} {...props} />}
         {challenge.type === 'find-missing' && <FindMissing key={key} {...props} />}
+        {challenge.type === 'count-select' && <CountSelect key={key} {...props} />}
       </main>
 
       <CelebrationOverlay

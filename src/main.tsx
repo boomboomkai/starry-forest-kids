@@ -19,3 +19,12 @@ createRoot(container).render(
     <App />
   </StrictMode>
 );
+
+// 註冊離線快取 Service Worker（僅於正式建置啟用，避免本機開發快取干擾）
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // 不支援或受限環境時靜默略過
+    });
+  });
+}

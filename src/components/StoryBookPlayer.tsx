@@ -1,7 +1,8 @@
 /**
  * 星星森林小樂園 — 互動繪本播放器
  * 由 Claude 負責：整合 Antigravity 的 StorySceneStage 動畫舞台，
- * 自動朗讀每頁旁白、高亮學習關鍵字、點彩蛋聽台詞，讀完整本送 2 顆星星並歡呼。
+ * 自動朗讀每頁旁白、高亮學習關鍵字、點彩蛋聽台詞，讀完整本送 2 顆星星、記錄已讀並歡呼。
+ * 連播模式（autoPlayChain）下自動播完最後一頁會停留 2 秒，再自動接聽下一本。
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +19,10 @@ interface StoryBookPlayerProps {
   story: StoryBook;
   onBack: () => void;
   onGoTrace?: () => void;
+  /** 接聽下一本繪本（連播模式自動呼叫；手動模式可在慶祝畫面點擊） */
+  onNextStory?: () => void;
+  /** 連播模式：預設自動播放，播完最後一頁停留 2 秒後自動呼叫 onNextStory */
+  autoPlayChain?: boolean;
 }
 
 /** 讀完一本繪本得到的星星數 */
@@ -28,6 +33,9 @@ const BUBBLE_MS = 4500;
 
 /** 自動播放模式下，唸完旁白後停留多久自動翻頁（毫秒） */
 const AUTO_ADVANCE_DELAY_MS = 1500;
+
+/** 連播模式下，慶祝畫面停留多久後自動接聽下一本（毫秒） */
+const CHAIN_NEXT_DELAY_MS = 2000;
 
 /** 把旁白依關鍵字切成片段，方便逐段高亮（較長的關鍵字優先比對） */
 function splitByHighlights(text: string, words: string[]): { text: string; highlight: boolean }[] {
@@ -41,22 +49,43 @@ function splitByHighlights(text: string, words: string[]): { text: string; highl
     .map((part) => ({ text: part, highlight: keys.includes(part) }));
 }
 
-export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack, onGoTrace }) => {
-  const { progress, addStars } = useGameProgress();
+export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({
+  story,
+  onBack,
+  onGoTrace,
+  onNextStory,
+  autoPlayChain = false,
+}) => {
+  const { progress, addStars, markStoryRead } = useGameProgress();
   const rate = progress.settings.speechRate;
   const rateRef = useRef(rate);
   rateRef.current = rate;
+  // 以 ref 保存最新的回呼，避免計時器觸發時拿到過期的函式
+  const onNextStoryRef = useRef(onNextStory);
+  onNextStoryRef.current = onNextStory;
+  const autoPlayChainRef = useRef(autoPlayChain);
+  autoPlayChainRef.current = autoPlayChain;
 
   const [pageIndex, setPageIndex] = useState(0);
-  // 播放模式：true = 自動朗讀並自動翻頁；false = 手動翻頁
+  // 播放模式：true = 自動朗讀並自動翻頁；false = 手動翻頁（一般與連播模式皆預設自動播放）
   const [autoPlay, setAutoPlay] = useState(true);
   const autoPlayRef = useRef(autoPlay);
   autoPlayRef.current = autoPlay;
   const autoTimerRef = useRef<number | null>(null);
+  const chainTimerRef = useRef<number | null>(null);
   // 重新從頭閱讀的次數（確保只有一頁的繪本也能重新朗讀）
   const [readRound, setReadRound] = useState(0);
   const [bubble, setBubble] = useState<{ label: string; text: string; stamp: number } | null>(null);
   const [celebration, setCelebration] = useState<{ sticker: { emoji: string; name: string } | null } | null>(null);
+
+  // 連播時父層可能直接換一本新故事（元件不重新掛載）：換書時從第一頁重新開始
+  const [shownStoryId, setShownStoryId] = useState(story.id);
+  if (shownStoryId !== story.id) {
+    setShownStoryId(story.id);
+    setPageIndex(0);
+    setBubble(null);
+    setCelebration(null);
+  }
 
   const clearAutoTimer = () => {
     if (autoTimerRef.current !== null) {
@@ -64,6 +93,41 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
       autoTimerRef.current = null;
     }
   };
+
+  const clearChainTimer = () => {
+    if (chainTimerRef.current !== null) {
+      window.clearTimeout(chainTimerRef.current);
+      chainTimerRef.current = null;
+    }
+  };
+
+  /** 讀完整本：送星星、記錄已讀（同時勾選今日聽故事任務）並開啟慶祝畫面 */
+  const finishStory = () => {
+    const starResult = addStars(STORY_STARS);
+    const readResult = markStoryRead(story.id);
+    const unlockedSticker = starResult.unlockedSticker ?? readResult.unlockedSticker;
+    soundEngine.playStarCollect();
+    setCelebration({
+      sticker: unlockedSticker ? { emoji: unlockedSticker.emoji, name: unlockedSticker.name } : null,
+    });
+  };
+
+  /** 接聽下一本：收起慶祝畫面並交給父層切換故事 */
+  const goNextStory = () => {
+    clearAutoTimer();
+    clearChainTimer();
+    speechEngine.stop();
+    setCelebration(null);
+    onNextStoryRef.current?.();
+  };
+
+  // 離開播放器時清掉連播計時器
+  useEffect(
+    () => () => {
+      if (chainTimerRef.current !== null) window.clearTimeout(chainTimerRef.current);
+    },
+    []
+  );
 
   const totalPages = story.pages.length;
   const page = story.pages[Math.min(pageIndex, totalPages - 1)];
@@ -96,11 +160,16 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
           soundEngine.playPageTurn();
           setPageIndex((i) => Math.min(totalPages - 1, i + 1));
         } else {
-          const { unlockedSticker } = addStars(STORY_STARS);
-          soundEngine.playStarCollect();
-          setCelebration({
-            sticker: unlockedSticker ? { emoji: unlockedSticker.emoji, name: unlockedSticker.name } : null,
-          });
+          finishStory();
+          // 連播模式：慶祝畫面停留 2 秒後自動接聽下一本
+          if (autoPlayChainRef.current && onNextStoryRef.current) {
+            clearChainTimer();
+            chainTimerRef.current = window.setTimeout(() => {
+              chainTimerRef.current = null;
+              if (!autoPlayRef.current) return;
+              goNextStory();
+            }, CHAIN_NEXT_DELAY_MS);
+          }
         }
       }, AUTO_ADVANCE_DELAY_MS);
     };
@@ -126,6 +195,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
   const handleToggleAutoPlay = () => {
     soundEngine.playClick();
     clearAutoTimer();
+    clearChainTimer();
     setAutoPlay((prev) => {
       const next = !prev;
       // 從手動切回自動時，立即重新唸本頁並接著自動翻頁
@@ -138,6 +208,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
 
   const handleBack = () => {
     clearAutoTimer();
+    clearChainTimer();
     soundEngine.playClick();
     speechEngine.stop();
     onBack();
@@ -159,11 +230,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
       return;
     }
     speechEngine.stop();
-    const { unlockedSticker } = addStars(STORY_STARS);
-    soundEngine.playStarCollect();
-    setCelebration({
-      sticker: unlockedSticker ? { emoji: unlockedSticker.emoji, name: unlockedSticker.name } : null,
-    });
+    finishStory();
   };
 
   const handleReplayNarration = () => {
@@ -186,6 +253,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
   /** 歡呼畫面的「再聽一次」：整本從第一頁重新開始 */
   const handleReadAgain = () => {
     clearAutoTimer();
+    clearChainTimer();
     setCelebration(null);
     soundEngine.playPageTurn();
     setPageIndex(0);
@@ -194,6 +262,7 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
 
   const handleGoTrace = () => {
     clearAutoTimer();
+    clearChainTimer();
     speechEngine.stop();
     setCelebration(null);
     onGoTrace?.();
@@ -349,18 +418,26 @@ export const StoryBookPlayer: React.FC<StoryBookPlayerProps> = ({ story, onBack,
         </div>
       </div>
 
-      {/* ───── 讀完歡呼：再聽一次／去描紅寫寫看 ───── */}
+      {/* ───── 讀完歡呼：再聽一次／接聽下一本（或去描紅寫寫看） ───── */}
+      {/* 按鈕文字中的符號由 CelebrationOverlay 自動轉換為水彩 UiIcon，不會顯示系統 Emoji */}
       <CelebrationOverlay
         visible={!!celebration}
         title={`讀完「${story.symbol}」的故事了！`}
-        subtitle="小熊波波說：你聽得好專心，送你兩顆星星！"
+        subtitle={
+          autoPlayChain && onNextStory && autoPlay
+            ? '小熊波波說：你聽得好專心！下一本故事馬上開始囉～'
+            : '小熊波波說：你聽得好專心，送你兩顆星星！'
+        }
         starsEarned={STORY_STARS}
         stickerUnlocked={celebration?.sticker ?? null}
         onReplay={handleReadAgain}
         replayLabel="🔊 再聽一次"
-        onNext={onGoTrace ? handleGoTrace : undefined}
-        nextLabel="✏️ 去描紅寫寫看"
-        onClose={() => setCelebration(null)}
+        onNext={onNextStory ? goNextStory : onGoTrace ? handleGoTrace : undefined}
+        nextLabel={onNextStory ? '📖 接著聽下一本' : '✏️ 去描紅寫寫看'}
+        onClose={() => {
+          clearChainTimer();
+          setCelebration(null);
+        }}
       />
     </div>
   );

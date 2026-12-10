@@ -76,7 +76,7 @@ export interface LearningItem {
 /** 數字應用概念題（多與少、數數餵食、簡單圖像加法） */
 export interface NumberChallenge {
   id: string;
-  type: 'count-feed' | 'compare-more' | 'simple-add' | 'find-missing';
+  type: 'count-feed' | 'compare-more' | 'simple-add' | 'find-missing' | 'count-select';
   prompt: string;
   speechPrompt: string;
   emoji: string;
@@ -86,6 +86,8 @@ export interface NumberChallenge {
   rightCount?: number;
   options: number[];
   animal: 'bear' | 'bunny' | 'fox' | 'owl';
+  /** 動態題目用的分段語音序列（全部使用預錄短句，確保 100% 有聲） */
+  speechParts?: string[];
 }
 
 /** 貼紙獎勵項目 */
@@ -98,6 +100,32 @@ export interface StickerItem {
   unlockRequirement: string;
 }
 
+/** 每日任務與小花園進度 */
+export interface DailyQuestProgress {
+  /** 任務日期 YYYY-MM-DD */
+  date: string;
+  storyDone: boolean;
+  traceDone: boolean;
+  gameDone: boolean;
+  /** 連續達標天數 */
+  streak: number;
+  /** 累積種出的水彩花朵數 */
+  flowers: number;
+  /** 今日是否已領取花朵獎勵 */
+  rewardClaimed: boolean;
+}
+
+/** 貼紙畫板上擺放的貼紙 */
+export interface PlacedSticker {
+  id: string;
+  stickerId: string;
+  x: number;
+  y: number;
+}
+
+/** 小朋友檔案頭像類型 */
+export type ChildAvatarId = 'bear' | 'owl' | 'bunny' | 'cat';
+
 /** 使用者進度與設定 */
 export interface UserProgress {
   /** 已認識的項目 ID */
@@ -106,6 +134,14 @@ export interface UserProgress {
   tracedIds: string[];
   /** 已透過應用遊戲通關的項目 ID */
   appliedIds: string[];
+  /** 已讀完的繪本 ID */
+  readStoryIds: string[];
+  /** 待溫柔複習的項目 ID（答錯時加入，答對時移出） */
+  reviewIds: string[];
+  /** 每日小花園任務進度 */
+  dailyQuest: DailyQuestProgress;
+  /** 自由貼紙畫板擺放紀錄 */
+  stickerCanvas: PlacedSticker[];
   /** 總星星數 */
   stars: number;
   /** 已解鎖貼紙 ID */
@@ -120,7 +156,17 @@ export interface UserProgress {
     brushColor: string;
     /** 背景主題模式：預設深色星空（dark），可切換為淺色晴天（light） */
     themeMode: 'dark' | 'light';
+    /** 護眼定時提醒（分鐘，0 代表關閉） */
+    eyeRestMinutes: 0 | 15 | 20 | 30;
   };
+}
+
+/** 多小孩檔案結構 */
+export interface ChildProfile {
+  id: string;
+  name: string;
+  avatar: ChildAvatarId;
+  progress: UserProgress;
 }
 
 /** 描紅畫布回呼與屬性 */
